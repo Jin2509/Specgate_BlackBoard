@@ -1,17 +1,26 @@
-// Tests the sidebar link: its count badge and its unread or mention dot.
+// Tests the sidebar link: its count and its red unread badge.
 import { render, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { NavItem } from "./NavItem";
 
 describe("NavItem", () => {
-  it("should label the dot so screen readers announce it", () => {
+  it("should show the number of unread messages", () => {
     const { container } = render(
-      <NavItem href="/w/1/c/general" isActive={false} icon={null} dot="mention" dotLabel="someone mentioned you">
+      <NavItem href="/w/1/c/general" isActive={false} icon={null} dot={{ kind: "unread", count: 4 }}>
         general
       </NavItem>,
     );
-    expect(within(container).getByRole("img", { name: "someone mentioned you" })).toBeInTheDocument();
+    expect(within(container).getByRole("img")).toHaveTextContent("4");
+  });
+
+  it("should mark the count with @ when someone mentioned the viewer", () => {
+    const { container } = render(
+      <NavItem href="/w/1/c/general" isActive={false} icon={null} dot={{ kind: "mention", count: 2 }}>
+        general
+      </NavItem>,
+    );
+    expect(within(container).getByRole("img")).toHaveTextContent("@2");
   });
 
   it("should render no dot when none is given", () => {

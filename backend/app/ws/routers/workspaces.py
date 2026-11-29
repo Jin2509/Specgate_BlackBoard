@@ -129,10 +129,30 @@ def create_channel(ws_id: str, body: NewChannel, user: m.User = Depends(current_
         raise ApiError(400, "Tên kênh gồm chữ thường không dấu, số và dấu gạch ngang, tối đa 40 ký tự.", "INVALID_NAME")
     if s.scalar(select(m.Channel.id).where(m.Channel.workspace_id == ws.id, m.Channel.name == name)):
         raise ApiError(409, f"Kênh #{name} đã có.", "CHANNEL_EXISTS")
-    ch = m.Channel(workspace_id=ws.id, name=name)
+    last = s.scalar(select(func.max(m.Channel.position)).where(m.Channel.workspace_id == ws.id)) or 0
+    ch = m.Channel(workspace_id=ws.id, name=name, position=last + 1)
     s.add(ch)
     s.commit()
     return {"id": ch.id, "name": ch.name}
+
+
+class ChannelOrder(BaseModel):
+    channelIds: list[str] = Field(max_length=500)
+
+
+@router.put("/{ws_id}/channel-order")
+def update_channel_order(ws_id: str, body: ChannelOrder, user: m.User = Depends(current_user),
+                         s: Session = Depends(db)) -> list[dict]:
+    """The owner drags channels into a new order; every member sees the list in that order."""
+    ws = require_owner(s, ws_id, user, "sắp xếp kênh")
+    current = sv.channels(s, ws.id)
+    by_id = {c.id: c for c in current}
+    if len(body.channelIds) != len(by_id) or set(body.channelIds) != set(by_id):
+        raise ApiError(400, "Danh sách kênh không khớp với các kênh hiện có. Hãy tải lại trang.", "CHANNEL_ORDER_MISMATCH")
+    for position, channel_id in enumerate(body.channelIds):
+        by_id[channel_id].position = position
+    s.commit()
+    return [{"id": c.id, "name": c.name} for c in sv.channels(s, ws.id)]
 
 
 # ---------- members, team role ----------

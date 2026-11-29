@@ -6,14 +6,14 @@ import { PageBody } from "@/components/PageBody";
 import { PageHeader } from "@/components/PageHeader";
 import { PageLayout } from "@/components/PageLayout";
 import { format, t } from "@/lib/i18n";
-import type { Brief } from "@/types/board";
+import type { Brief, BriefRow as BriefIdea } from "@/types/board";
 import { cn } from "@/utils/cn";
 import { toContentWidthClassName } from "@/utils/content-width";
+import { TONE_CLASSES, type Tone } from "@/utils/tone";
 
 import { BriefActions, BriefRebuildButton } from "./BriefActions";
 import { BriefRow } from "./BriefRow";
 import { BriefSection } from "./BriefSection";
-import { toLowerFirst } from "../utils/lower-first";
 
 export function BriefView({
   workspaceId,
@@ -62,54 +62,122 @@ export function BriefView({
   );
 }
 
-function BriefArticle({ brief, meta, rebuild }: { brief: Brief; meta: string; rebuild: ReactNode }) {
-  return (
-    <article className={cn(toContentWidthClassName("wide"), "rounded-lg bg-card px-6 py-6 md:px-10 md:py-8")}>
-      <p className="text-[0.8125rem] font-semibold text-subtle">{t.brief.eyebrow}</p>
-      <h2 className="mt-1 text-2xl font-bold text-sidebar-accent-foreground">{brief.title}</h2>
-      <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-2">
-        <p className="text-xs text-subtle">{meta}</p>
-        {rebuild ?? <p className="text-xs text-subtle">{t.brief.ownerBuilds}</p>}
-      </div>
-      {rebuild ? <p className="mt-1 text-xs text-subtle">{t.brief.rebuildHint}</p> : null}
-      <p className="mt-3 text-sm text-muted-foreground">{format(t.brief.briefLine, { brief: brief.brief })}</p>
+interface BriefPart {
+  id: string;
+  icon: ReactNode;
+  title: string;
+  tone: Tone;
+  rows: BriefIdea[];
+  emptyText: string;
+}
 
-      <div className="mt-6 grid gap-x-12 gap-y-6 border-t border-border pt-6 @3xl:grid-cols-2">
-        <div className="space-y-6">
-          <BriefSection icon={<Check />} title={t.brief.decided} toneClassName="text-decided">
-            {brief.decided.map((idea) => (
-              <BriefRow key={idea.number} title={`#${idea.number} ${idea.body}`} isStrong>
-                {format(t.brief.because, { reason: toLowerFirst(idea.reason) })}{" "}
-                {idea.deciderName ? format(t.brief.decidedBy, { name: idea.deciderName }) : ""}
-              </BriefRow>
-            ))}
-            {brief.decided.length === 0 ? <p className="text-[0.8125rem] text-subtle">{t.brief.noneDecided}</p> : null}
-          </BriefSection>
-          <BriefSection icon={<X />} title={t.brief.rejected} toneClassName="text-rejected">
-            {brief.rejected.map((idea) => (
-              <BriefRow key={idea.number} title={`#${idea.number} ${idea.body}`}>
-                {format(t.brief.becauseNoPeriod, { reason: toLowerFirst(idea.reason) })}
-              </BriefRow>
-            ))}
-            {brief.rejected.length === 0 ? <p className="text-[0.8125rem] text-subtle">{t.brief.noneRejected}</p> : null}
-          </BriefSection>
+function toParts(brief: Brief): BriefPart[] {
+  return [
+    {
+      id: "brief-decided",
+      icon: <Check />,
+      title: t.brief.decided,
+      tone: "decided",
+      rows: brief.decided,
+      emptyText: t.brief.noneDecided,
+    },
+    {
+      id: "brief-discussing",
+      icon: <MessagesSquare />,
+      title: t.brief.discussing,
+      tone: "discussing",
+      rows: brief.discussing,
+      emptyText: t.brief.noneDiscussing,
+    },
+    {
+      id: "brief-rejected",
+      icon: <X />,
+      title: t.brief.rejected,
+      tone: "rejected",
+      rows: brief.rejected,
+      emptyText: t.brief.noneRejected,
+    },
+    {
+      id: "brief-notes",
+      icon: <StickyNote />,
+      title: t.brief.notes,
+      tone: "neutral",
+      rows: brief.notes,
+      emptyText: t.brief.noNotes,
+    },
+  ];
+}
+
+function toReason(part: BriefPart, idea: BriefIdea): string | null {
+  if (!idea.reason || part.tone === "discussing" || part.tone === "neutral") return null;
+  return format(t.brief.reason, { reason: idea.reason });
+}
+
+function toPeople(part: BriefPart, idea: BriefIdea): string {
+  const raised = format(t.brief.raisedBy, { name: idea.authorName });
+  if ((part.tone === "decided" || part.tone === "rejected") && idea.deciderName) {
+    return `${raised} · ${format(part.tone === "decided" ? t.brief.decidedBy : t.brief.rejectedBy, { name: idea.deciderName })}`;
+  }
+  return raised;
+}
+
+function BriefArticle({ brief, meta, rebuild }: { brief: Brief; meta: string; rebuild: ReactNode }) {
+  const parts = toParts(brief);
+  return (
+    <article className={cn(toContentWidthClassName("reading"), "space-y-5")}>
+      <header className="rounded-xl border border-border bg-card px-5 py-5 md:px-7">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h2 className="text-xl font-bold text-sidebar-accent-foreground md:text-2xl">{brief.title}</h2>
+            <p className="mt-1 text-xs text-subtle">{meta}</p>
+          </div>
+          {rebuild ?? <p className="text-xs text-subtle">{t.brief.ownerBuilds}</p>}
         </div>
-        <div className="space-y-6">
-          <BriefSection icon={<MessagesSquare />} title={t.brief.discussing} toneClassName="text-discussing">
-            {brief.discussing.map((idea) => (
-              <BriefRow key={idea.number} title={`#${idea.number} ${idea.body}`}>
-                {format(t.brief.raisedBy, { name: idea.authorName })}
-              </BriefRow>
-            ))}
-            {brief.discussing.length === 0 ? <p className="text-[0.8125rem] text-subtle">{t.brief.noneDiscussing}</p> : null}
-          </BriefSection>
-          <BriefSection icon={<StickyNote />} title={t.brief.notes} toneClassName="text-muted-foreground">
-            <p className="text-[0.8125rem] text-muted-foreground">
-              {brief.notes.length ? brief.notes.map((note) => note.body).join(" ") : t.brief.noNotes}
-            </p>
-          </BriefSection>
+        <div className="mt-4 rounded-lg border-l-[3px] border-primary bg-muted px-4 py-3">
+          <p className="text-xs font-semibold text-subtle">{t.brief.problem}</p>
+          <p className="mt-1 text-[0.9375rem] leading-relaxed whitespace-pre-line text-foreground">{brief.brief}</p>
         </div>
-      </div>
+        {rebuild ? <p className="mt-3 text-xs text-subtle">{t.brief.rebuildHint}</p> : null}
+        <nav aria-label={t.brief.overview} className="mt-4 grid grid-cols-2 gap-2 @2xl:grid-cols-4">
+          {parts.map((part) => (
+            <a
+              key={part.id}
+              href={`#${part.id}`}
+              className={cn(
+                "rounded-lg border px-3 py-2 transition-colors hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                TONE_CLASSES[part.tone].line,
+              )}
+            >
+              <span className={cn("tabular block text-xl font-bold", TONE_CLASSES[part.tone].text)}>{part.rows.length}</span>
+              <span className="block text-xs text-muted-foreground">{part.title}</span>
+            </a>
+          ))}
+        </nav>
+      </header>
+
+      {parts.map((part) => (
+        <BriefSection
+          key={part.id}
+          id={part.id}
+          icon={part.icon}
+          title={part.title}
+          count={part.rows.length}
+          tone={part.tone}
+          emptyText={part.emptyText}
+        >
+          {part.rows.map((idea, index) => (
+            <BriefRow
+              key={`${part.id}-${idea.number}-${index}`}
+              number={part.tone === "neutral" ? undefined : idea.number}
+              body={idea.body}
+              reason={toReason(part, idea)}
+              people={toPeople(part, idea)}
+              tone={part.tone}
+              isMuted={part.tone === "rejected"}
+            />
+          ))}
+        </BriefSection>
+      ))}
     </article>
   );
 }

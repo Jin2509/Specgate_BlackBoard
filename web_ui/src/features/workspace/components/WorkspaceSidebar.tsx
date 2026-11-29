@@ -1,6 +1,6 @@
 "use client";
 // Renders the channel column of a shared workspace: menu, brief, channels, boards, management and agents.
-import { ClipboardList, FileText, Hash, KanbanSquare, Plus, Settings, UserPlus } from "lucide-react";
+import { ClipboardList, FileText, KanbanSquare, Plus, Settings, UserPlus } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 
@@ -12,10 +12,10 @@ import type { PersonalAgent } from "@/types/agent";
 import type { JoinCode } from "@/types/join";
 import type { SharedWorkspace } from "@/types/workspace";
 
+import { ChannelList } from "./ChannelList";
 import { CreateChannelDialog } from "./CreateChannelDialog";
 import { WorkspaceMenu } from "./WorkspaceMenu";
 import { useWorkspaceBadges } from "../hooks/use-workspace-badges";
-import { toChannelDot } from "../utils/channel-dot";
 
 export interface SidebarCounts {
   ideas: number;
@@ -63,22 +63,13 @@ export function WorkspaceSidebar({
         </div>
 
         <NavGroup label={t.workspace.channels}>
-          {workspace.channels.map((channel) => {
-            const isActive = isAt(`/c/${channel.name}`) || isAt(`/c/${channel.id}`);
-            const dot = toChannelDot(channel, liveChannels, isActive);
-            return (
-              <NavItem
-                key={channel.id}
-                href={`${basePath}/c/${channel.name}`}
-                isActive={isActive}
-                icon={<Hash />}
-                dot={dot}
-                dotLabel={dot === "mention" ? t.workspace.mentionDot : t.workspace.unreadDot}
-              >
-                {channel.name}
-              </NavItem>
-            );
-          })}
+          <ChannelList
+            workspaceId={workspace.id}
+            channels={workspace.channels}
+            liveChannels={liveChannels}
+            canReorder={isViewerOwner}
+            isChannelActive={(channel) => isAt(`/c/${channel.name}`) || isAt(`/c/${channel.id}`)}
+          />
           {isViewerOwner ? (
             <button
               type="button"

@@ -323,8 +323,11 @@ def team(s: Session, ws: m.Workspace) -> list[dict]:
     return out
 
 
+CHANNEL_ORDER = (m.Channel.position, m.Channel.created_at, m.Channel.name)
+
+
 def channels(s: Session, ws_id: str) -> list[m.Channel]:
-    return list(s.scalars(select(m.Channel).where(m.Channel.workspace_id == ws_id).order_by(m.Channel.created_at, m.Channel.name)))
+    return list(s.scalars(select(m.Channel).where(m.Channel.workspace_id == ws_id).order_by(*CHANNEL_ORDER)))
 
 
 def workspace_out(s: Session, ws: m.Workspace, me: m.Member | None) -> dict:
@@ -584,10 +587,10 @@ UNREAD_SCAN_MAX = 200
 
 
 def channels_with_unread(s: Session, members: list[m.Member]) -> dict[str, list[tuple[m.Channel, dict]]]:
-    """Each workspace of one person's memberships, as its channels in order with {unread, mentioned}: messages of
-    other people (not the system) after what they last read; before they ever opened a channel, after the moment
-    they joined. One query whatever the number of workspaces and channels: every channel, joined to its newest
-    unread messages."""
+    """Each workspace of one person's memberships, as its channels in order with {unread, unreadCount, mentioned}:
+    messages of other people (not the system) after what they last read; before they ever opened a channel, after
+    the moment they joined. The count stops at UNREAD_SCAN_MAX. One query whatever the number of workspaces and
+    channels: every channel, joined to its newest unread messages."""
     if not members:
         return {}
     user_id = members[0].user_id
@@ -606,17 +609,18 @@ def channels_with_unread(s: Session, members: list[m.Member]) -> dict[str, list[
     rows = s.execute(select(m.Channel, unread.c.rank, unread.c.body)
                      .outerjoin(unread, and_(unread.c.channel_id == m.Channel.id, unread.c.rank <= UNREAD_SCAN_MAX))
                      .where(m.Channel.workspace_id.in_(workspace_ids))
-                     .order_by(m.Channel.created_at, m.Channel.name, unread.c.rank))
+                     .order_by(*CHANNEL_ORDER, unread.c.rank))
     out: dict[str, list[tuple[m.Channel, dict]]] = {wid: [] for wid in workspace_ids}
     dots: dict[str, dict] = {}
     for ch, rank, body in rows:
         if ch.id not in dots:
-            dots[ch.id] = {"unread": False, "mentioned": False}
+            dots[ch.id] = {"unread": False, "unreadCount": 0, "mentioned": False}
             out[ch.workspace_id].append((ch, dots[ch.id]))
         if rank is None:
             continue
         dot = dots[ch.id]
         dot["unread"] = True
+        dot["unreadCount"] += 1
         if not dot["mentioned"]:
             me = base_name(s, user_id, ch.workspace_id).casefold()
             dot["mentioned"] = any(seg.get("t") == "mention" and str(seg.get("v", "")).casefold() == me
@@ -651,6 +655,7 @@ def workspace_badges(s: Session, members: list[m.Member], pending_by_workspace_i
     for mem in members:
         per = {ch.id: dot for ch, dot in per_workspace.get(mem.workspace_id, [])}
         out[mem.workspace_id] = {"unread": any(v["unread"] for v in per.values()),
+                                 "unreadCount": sum(v["unreadCount"] for v in per.values()),
                                  "mentioned": any(v["mentioned"] for v in per.values()),
                                  "pendingRequests": pending_by_workspace_id.get(mem.workspace_id, 0)
                                  if mem.role == "owner" else 0,

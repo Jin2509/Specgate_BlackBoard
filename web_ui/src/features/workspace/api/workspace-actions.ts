@@ -1,5 +1,5 @@
 "use server";
-// Creates shared workspaces and their channels.
+// Creates shared workspaces and their channels, and saves the owner's channel order.
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
@@ -44,4 +44,21 @@ export async function createChannel(_previous: WorkspaceFormState, formData: For
   }
   revalidatePath("/", "layout");
   redirect(toChannelPath(workspaceId, channel.name));
+}
+
+export type ChannelOrderOutcome = { ok: true } | { ok: false; error: string };
+
+/** Owner only: every member then sees the channels in this order. */
+export async function updateChannelOrder(workspaceId: string, channelIds: string[]): Promise<ChannelOrderOutcome> {
+  await requireSession();
+  try {
+    await callApi<Channel[]>(`/workspaces/${encodeURIComponent(workspaceId)}/channel-order`, {
+      method: "PUT",
+      body: { channelIds },
+    });
+  } catch (error) {
+    return { ok: false, error: toErrorMessage(error, t.workspace.channelOrderFailed) };
+  }
+  revalidatePath("/", "layout");
+  return { ok: true };
 }

@@ -113,6 +113,8 @@ class Channel(Base):
     id: Mapped[str] = mapped_column(String, primary_key=True, default=lambda: new_id("ch"))
     workspace_id: Mapped[str] = mapped_column(ForeignKey("ws_workspaces.id"), index=True)
     name: Mapped[str] = mapped_column(String(40))
+    # Order in the channel list, set by the owner by dragging; channels with the same position keep creation order.
+    position: Mapped[int] = mapped_column(Integer, default=0)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
 
 

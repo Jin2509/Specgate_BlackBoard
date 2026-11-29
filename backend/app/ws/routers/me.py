@@ -66,7 +66,8 @@ def _rail(s: Session, user: m.User) -> list[dict]:
     for mem, ws, _ in rows:
         b = badges[ws.id]
         out.append({"id": ws.id, "name": ws.name, "short": sv.initial(ws.name), "role": mem.role,
-                    "unread": b["unread"], "mentioned": b["mentioned"], "pendingRequests": b["pendingRequests"],
+                    "unread": b["unread"], "unreadCount": b["unreadCount"], "mentioned": b["mentioned"],
+                    "pendingRequests": b["pendingRequests"],
                     "channels": [{"id": cid, **v} for cid, v in b["channels"].items()]})
     return out
 

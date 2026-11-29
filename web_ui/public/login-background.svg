@@ -1,0 +1,168 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="board" cx="62%" cy="40%" r="85%">
+      <stop offset="0" stop-color="#1f2421"/>
+      <stop offset="0.55" stop-color="#171a18"/>
+      <stop offset="1" stop-color="#111312"/>
+    </radialGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M48 0H0V48" fill="none" stroke="#ffffff" stroke-opacity="0.035" stroke-width="1"/>
+    </pattern>
+    <linearGradient id="window" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#262927"/>
+      <stop offset="1" stop-color="#1c1e1d"/>
+    </linearGradient>
+    <filter id="soft" x="-10%" y="-10%" width="120%" height="120%">
+      <feGaussianBlur stdDeviation="22"/>
+    </filter>
+  </defs>
+
+  <rect width="1920" height="1080" fill="url(#board)"/>
+  <rect width="1920" height="1080" fill="url(#grid)"/>
+
+  <!-- Glows behind the window: the accent blue and the decided green. -->
+  <circle cx="1420" cy="420" r="260" fill="#8fb0ec" opacity="0.10" filter="url(#soft)"/>
+  <circle cx="1650" cy="820" r="200" fill="#7cc79a" opacity="0.08" filter="url(#soft)"/>
+  <circle cx="380" cy="860" r="220" fill="#e3b263" opacity="0.06" filter="url(#soft)"/>
+
+  <!-- Chalk lines tying people's ideas to the board. -->
+  <g fill="none" stroke="#e8e6e1" stroke-opacity="0.10" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 10">
+    <path d="M150 210 C 420 160, 620 300, 980 260"/>
+    <path d="M120 640 C 380 560, 700 700, 980 600"/>
+    <path d="M260 960 C 560 900, 760 1000, 1060 940"/>
+  </g>
+
+  <!-- Sticky notes on the left: ideas raised before they reach the board. -->
+  <g opacity="0.55">
+    <g transform="translate(110 150) rotate(-6)">
+      <rect width="150" height="96" rx="10" fill="#352c1d" stroke="#6b5530"/>
+      <rect x="18" y="24" width="96" height="8" rx="4" fill="#e3b263" opacity="0.7"/>
+      <rect x="18" y="44" width="114" height="6" rx="3" fill="#e8e6e1" opacity="0.25"/>
+      <rect x="18" y="60" width="78" height="6" rx="3" fill="#e8e6e1" opacity="0.25"/>
+    </g>
+    <g transform="translate(80 580) rotate(4)">
+      <rect width="160" height="100" rx="10" fill="#1d2d37" stroke="#2f5a72"/>
+      <rect x="18" y="24" width="104" height="8" rx="4" fill="#74b9e0" opacity="0.7"/>
+      <rect x="18" y="44" width="122" height="6" rx="3" fill="#e8e6e1" opacity="0.25"/>
+      <rect x="18" y="60" width="90" height="6" rx="3" fill="#e8e6e1" opacity="0.25"/>
+    </g>
+    <g transform="translate(200 900) rotate(-3)">
+      <rect width="150" height="92" rx="10" fill="#262d3a" stroke="#3f4f6e"/>
+      <circle cx="30" cy="30" r="10" fill="#a3bdf0" opacity="0.7"/>
+      <rect x="50" y="25" width="72" height="8" rx="4" fill="#a3bdf0" opacity="0.6"/>
+      <rect x="18" y="56" width="112" height="6" rx="3" fill="#e8e6e1" opacity="0.25"/>
+    </g>
+  </g>
+
+  <!-- The shared workspace window. -->
+  <g transform="translate(960 150)">
+    <rect width="880" height="780" rx="22" fill="url(#window)" stroke="#ffffff" stroke-opacity="0.08"/>
+
+    <!-- Rail with workspaces; one carries a red unread count. -->
+    <rect width="76" height="780" rx="22" fill="#161616"/>
+    <rect x="16" y="24" width="44" height="44" rx="12" fill="#34363b"/>
+    <rect x="16" y="92" width="44" height="44" rx="12" fill="#ffffff" fill-opacity="0.06"/>
+    <rect x="16" y="160" width="44" height="44" rx="12" fill="#ffffff" fill-opacity="0.06"/>
+    <circle cx="58" cy="94" r="11" fill="#ef7d7d" stroke="#161616" stroke-width="3"/>
+
+    <!-- Channel list. -->
+    <rect x="76" width="190" height="780" fill="#1b1b1a"/>
+    <rect x="100" y="34" width="120" height="10" rx="5" fill="#e8e6e1" opacity="0.5"/>
+    <g fill="#b5b1aa" opacity="0.45">
+      <rect x="100" y="96" width="96" height="8" rx="4"/>
+      <rect x="100" y="128" width="78" height="8" rx="4"/>
+      <rect x="100" y="160" width="104" height="8" rx="4"/>
+    </g>
+    <rect x="90" y="86" width="164" height="28" rx="6" fill="#2c2f34" opacity="0.8"/>
+    <rect x="100" y="96" width="96" height="8" rx="4" fill="#f2f0eb" opacity="0.7"/>
+    <circle cx="236" cy="132" r="9" fill="#ef7d7d"/>
+    <g fill="#b5b1aa" opacity="0.35">
+      <rect x="100" y="232" width="88" height="8" rx="4"/>
+      <rect x="100" y="264" width="110" height="8" rx="4"/>
+      <rect x="100" y="296" width="70" height="8" rx="4"/>
+    </g>
+
+    <!-- Channel messages: one passage marked as a highlight, one quote card from a private agent. -->
+    <g transform="translate(290 40)">
+      <circle cx="16" cy="16" r="16" fill="#74b9e0" opacity="0.6"/>
+      <rect x="44" y="6" width="90" height="8" rx="4" fill="#e8e6e1" opacity="0.55"/>
+      <rect x="44" y="24" width="230" height="7" rx="3.5" fill="#e8e6e1" opacity="0.25"/>
+
+      <circle cx="16" cy="86" r="16" fill="#7cc79a" opacity="0.6"/>
+      <rect x="44" y="76" width="70" height="8" rx="4" fill="#e8e6e1" opacity="0.55"/>
+      <rect x="40" y="90" width="176" height="18" rx="4" fill="#eab308" opacity="0.28"/>
+      <rect x="44" y="96" width="250" height="7" rx="3.5" fill="#e8e6e1" opacity="0.3"/>
+      <rect x="44" y="114" width="180" height="7" rx="3.5" fill="#e8e6e1" opacity="0.25"/>
+
+      <circle cx="16" cy="176" r="16" fill="#e3b263" opacity="0.6"/>
+      <rect x="44" y="166" width="84" height="8" rx="4" fill="#e8e6e1" opacity="0.55"/>
+      <rect x="44" y="186" width="250" height="88" rx="8" fill="#2f2f2d"/>
+      <rect x="44" y="186" width="4" height="88" rx="2" fill="#8fb0ec"/>
+      <rect x="62" y="202" width="110" height="7" rx="3.5" fill="#a3bdf0" opacity="0.7"/>
+      <rect x="62" y="222" width="210" height="6" rx="3" fill="#e8e6e1" opacity="0.25"/>
+      <rect x="62" y="238" width="180" height="6" rx="3" fill="#e8e6e1" opacity="0.25"/>
+      <rect x="62" y="254" width="140" height="6" rx="3" fill="#e8e6e1" opacity="0.25"/>
+
+      <circle cx="16" cy="326" r="16" fill="#b9a1f2" opacity="0.6"/>
+      <rect x="44" y="316" width="64" height="8" rx="4" fill="#e8e6e1" opacity="0.55"/>
+      <rect x="44" y="334" width="210" height="7" rx="3.5" fill="#e8e6e1" opacity="0.25"/>
+
+      <rect x="0" y="660" width="300" height="48" rx="12" fill="#2a2a28" stroke="#ffffff" stroke-opacity="0.06"/>
+      <rect x="20" y="680" width="120" height="8" rx="4" fill="#8c8880" opacity="0.6"/>
+    </g>
+
+    <!-- Idea board: proposed, discussing, decided, rejected. -->
+    <g transform="translate(616 40)">
+      <g>
+        <rect width="236" height="10" rx="5" fill="#e8e6e1" opacity="0.4"/>
+      </g>
+      <g transform="translate(0 36)">
+        <rect width="236" height="96" rx="10" fill="#2a2a28"/>
+        <rect width="236" height="4" rx="2" fill="#e3b263"/>
+        <rect x="16" y="22" width="120" height="7" rx="3.5" fill="#e8e6e1" opacity="0.45"/>
+        <rect x="16" y="42" width="190" height="6" rx="3" fill="#e8e6e1" opacity="0.22"/>
+        <rect x="16" y="68" width="54" height="14" rx="7" fill="#352c1d"/>
+      </g>
+      <g transform="translate(0 150)">
+        <rect width="236" height="96" rx="10" fill="#2a2a28"/>
+        <rect width="236" height="4" rx="2" fill="#74b9e0"/>
+        <rect x="16" y="22" width="140" height="7" rx="3.5" fill="#e8e6e1" opacity="0.45"/>
+        <rect x="16" y="42" width="170" height="6" rx="3" fill="#e8e6e1" opacity="0.22"/>
+        <rect x="16" y="68" width="62" height="14" rx="7" fill="#1d2d37"/>
+      </g>
+      <g transform="translate(0 264)">
+        <rect width="236" height="110" rx="10" fill="#2a2a28"/>
+        <rect width="236" height="4" rx="2" fill="#7cc79a"/>
+        <rect x="16" y="22" width="110" height="7" rx="3.5" fill="#e8e6e1" opacity="0.45"/>
+        <rect x="16" y="42" width="196" height="6" rx="3" fill="#e8e6e1" opacity="0.22"/>
+        <rect x="16" y="58" width="150" height="6" rx="3" fill="#e8e6e1" opacity="0.22"/>
+        <rect x="16" y="82" width="58" height="14" rx="7" fill="#1d3026"/>
+        <path d="M200 80 l8 8 l14 -16" fill="none" stroke="#7cc79a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <g transform="translate(0 392)">
+        <rect width="236" height="96" rx="10" fill="#2a2a28" opacity="0.8"/>
+        <rect width="236" height="4" rx="2" fill="#ef7d7d"/>
+        <rect x="16" y="22" width="130" height="7" rx="3.5" fill="#e8e6e1" opacity="0.3"/>
+        <rect x="16" y="26" width="130" height="2" fill="#ef7d7d" opacity="0.6"/>
+        <rect x="16" y="42" width="180" height="6" rx="3" fill="#e8e6e1" opacity="0.18"/>
+        <rect x="16" y="68" width="52" height="14" rx="7" fill="#3a2222"/>
+      </g>
+      <g transform="translate(0 512)">
+        <rect width="236" height="180" rx="10" fill="#1f2120" stroke="#ffffff" stroke-opacity="0.06"/>
+        <rect x="16" y="20" width="90" height="8" rx="4" fill="#e8e6e1" opacity="0.4"/>
+        <g fill="#7cc79a" opacity="0.6">
+          <rect x="16" y="48" width="8" height="8" rx="2"/>
+          <rect x="16" y="72" width="8" height="8" rx="2"/>
+        </g>
+        <rect x="16" y="96" width="8" height="8" rx="2" fill="#ef7d7d" opacity="0.6"/>
+        <rect x="16" y="120" width="8" height="8" rx="2" fill="#74b9e0" opacity="0.6"/>
+        <g fill="#e8e6e1" opacity="0.22">
+          <rect x="34" y="49" width="160" height="6" rx="3"/>
+          <rect x="34" y="73" width="130" height="6" rx="3"/>
+          <rect x="34" y="97" width="150" height="6" rx="3"/>
+          <rect x="34" y="121" width="110" height="6" rx="3"/>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

@@ -5,6 +5,7 @@ export { useSignOut } from "./hooks/use-sign-out";
 export { AuthScreen } from "./components/AuthScreen";
 export { JoinGuide } from "./components/JoinGuide";
 export { LoginForm } from "./components/LoginForm";
-export { PhotoBackdrop } from "./components/PhotoBackdrop";
+export { WorkspaceBackdrop } from "./components/WorkspaceBackdrop";
+export { WorkspaceFeatures } from "./components/WorkspaceFeatures";
 export { ProviderStep } from "./components/ProviderStep";
 export { isAuthProvider } from "./utils/auth-providers";

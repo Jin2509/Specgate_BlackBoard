@@ -10,6 +10,7 @@ export interface Channel {
   id: string;
   name: string;
   unread?: boolean;
+  unreadCount?: number;
   mentioned?: boolean;
 }
 
@@ -54,7 +55,8 @@ export interface RailWorkspace {
   short: string;
   role: MemberRole;
   unread?: boolean;
+  unreadCount?: number;
   mentioned?: boolean;
   pendingRequests?: number;
-  channels?: Array<{ id: string; unread: boolean; mentioned: boolean }>;
+  channels?: Array<{ id: string; unread: boolean; unreadCount?: number; mentioned: boolean }>;
 }

@@ -1,11 +1,15 @@
 "use server";
 // Saves, edits, deletes, cleans up and sends private highlights; a send posts one message with a quote card per item.
+import { requireMe } from "@/features/auth/server";
+import { toErrorMessage } from "@/lib/api/http-client";
 import { callApi } from "@/lib/api/server-api";
 import { t } from "@/lib/i18n";
 import type { HighlightColor, PrivateHighlight } from "@/types/conversation";
 import type { Message } from "@/types/message";
 
 import { runPersonalAction, type PersonalOutcome } from "./personal-action-runner";
+import { listSendTargets } from "./personal-queries";
+import type { SendTarget } from "../utils/private-highlight-item";
 
 const PRIVATE_HIGHLIGHTS_PATH = "/private-highlights";
 
@@ -74,4 +78,14 @@ export async function createDigestHighlight(workspaceId: string): Promise<Person
   return runPersonalAction(t.personal.digestSaveFailed, () =>
     callApi<PrivateHighlight>(`${PRIVATE_HIGHLIGHTS_PATH}/from-digest`, { method: "POST", body: { workspaceId } }),
   );
+}
+
+/** The channels a passage selected in the chat can go to straight away; a read, so nothing is revalidated. */
+export async function listHighlightSendTargets(): Promise<PersonalOutcome<SendTarget[]>> {
+  await requireMe();
+  try {
+    return { ok: true, value: await listSendTargets() };
+  } catch (error) {
+    return { ok: false, error: toErrorMessage(error, t.personal.sendTargetsFailed) };
+  }
 }

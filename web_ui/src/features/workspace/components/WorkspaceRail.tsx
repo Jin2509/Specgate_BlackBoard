@@ -7,6 +7,7 @@ import { useState, type ReactNode } from "react";
 
 import { LogoMark } from "@/components/LogoMark";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/Tooltip";
+import { UnreadBadge } from "@/components/UnreadBadge";
 import { JoinCodeDialog } from "@/features/join";
 import { useQueryParam } from "@/hooks/use-query-param";
 import { format, t } from "@/lib/i18n";
@@ -176,22 +177,16 @@ function RailTile({
   );
 }
 
-/** A dot for unread messages, a stronger one for a mention, and for the owner the number of join requests waiting. */
+/** The red count of unread messages (marked for a mention), and for the owner the number of join requests waiting. */
 function RailBadges({ workspace }: { workspace: RailWorkspace }) {
   const pendingCount = workspace.pendingRequests ?? 0;
   return (
     <>
-      {workspace.mentioned ? (
-        <span
-          role="img"
-          aria-label={t.workspace.mentionDot}
-          className="absolute -top-1 -right-1 size-3.5 rounded-full border-2 border-rail bg-destructive"
-        />
-      ) : workspace.unread ? (
-        <span
-          role="img"
-          aria-label={t.workspace.unreadDot}
-          className="absolute -top-0.5 -right-0.5 size-2.5 rounded-full border-2 border-rail bg-rail-foreground"
+      {workspace.unread || workspace.mentioned ? (
+        <UnreadBadge
+          count={workspace.unreadCount ?? 0}
+          isMention={Boolean(workspace.mentioned)}
+          className="absolute -top-1.5 -right-1.5 border-2 border-rail"
         />
       ) : null}
       {pendingCount > 0 ? (

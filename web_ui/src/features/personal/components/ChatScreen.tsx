@@ -1,9 +1,9 @@
 "use client";
-// Chats privately with the user's agent: streamed Markdown answers with stop and regenerate, and selection to highlight.
+// Chats privately with the user's agent: streamed Markdown answers, stop and regenerate, and selection to keep or send.
 import { FileText, LoaderCircle, SendHorizontal, Square } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, type ChangeEvent, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type KeyboardEvent } from "react";
 
 import { Button } from "@/components/ui/Button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/Dialog";
@@ -14,7 +14,7 @@ import { toErrorText } from "@/lib/api/error-text";
 import { toApiError } from "@/lib/api/http-client";
 import { format, t } from "@/lib/i18n";
 import { showErrorToast, showSuccessToast } from "@/stores/toast-store";
-import type { ConversationDocument, Turn } from "@/types/conversation";
+import type { ConversationDocument, PrivateHighlight, Turn } from "@/types/conversation";
 import { cn } from "@/utils/cn";
 import { toContentWidthClassName } from "@/utils/content-width";
 import { toClock } from "@/utils/date-format";
@@ -23,6 +23,7 @@ import { isImeComposing } from "@/utils/ime-composition";
 import { ChatEmptyState } from "./ChatEmptyState";
 import { ChatSelectionBar, type SelectionTip } from "./ChatSelectionBar";
 import { ChatTurnRow } from "./ChatTurnRow";
+import { DirectSendDialog } from "./DirectSendDialog";
 import { DocumentChips } from "./DocumentChips";
 import { NewChatContextSelect } from "./NewChatContextSelect";
 import { createConversation, type HighlightDisposal } from "../api/conversation-actions";
@@ -34,9 +35,10 @@ import type { WorkspaceOption } from "../utils/workspace-option";
 
 const UNAUTHORIZED_STATUS = 401;
 const REFRESH_AFTER_STREAM_MS = 400;
-const TIP_OFFSET_TOP_PX = 48;
-const TIP_HALF_WIDTH_PX = 150;
-const TIP_MAX_RIGHT_PX = 320;
+const TIP_OFFSET_TOP_PX = 92;
+const TIP_HALF_WIDTH_PX = 160;
+const TIP_MAX_RIGHT_PX = 336;
+const DIRECT_SEND_COLOR = "yellow";
 const TIP_MIN_LEFT_PX = 8;
 const STOPPED_TURN_PREFIX = "stopped-";
 /** The newest turns fill the first screen and render at once; older answers wait until scrolled near. */
@@ -95,6 +97,8 @@ export function ChatScreen({
   const [streamedText, setStreamedText] = useState<string | null>(null);
   const [question, setQuestion] = useDraft(`chat:${conversationId ?? "new"}`);
   const [tip, setTip] = useState<SelectionTip | null>(null);
+  const [directHighlight, setDirectHighlight] = useState<PrivateHighlight | null>(null);
+  const closeDirectSend = useCallback(() => setDirectHighlight(null), []);
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
   const [newLinkId, setNewLinkId] = useState("");
   const [turnToRegenerate, setTurnToRegenerate] = useState<Turn | null>(null);
@@ -279,6 +283,22 @@ export function ChatScreen({
     return null;
   }
 
+  /** Sending straight to a team still goes through a highlight, because a card in a channel always quotes one. */
+  async function handleSendSelection(selectionTip: SelectionTip) {
+    if (!conversationId) return t.personal.noConversation;
+    const outcome = await createPrivateHighlight({
+      conversationId,
+      turnId: selectionTip.turnId,
+      text: selectionTip.text,
+      color: DIRECT_SEND_COLOR,
+    });
+    if (!outcome.ok) return outcome.error;
+    setTip(null);
+    window.getSelection()?.removeAllRanges();
+    setDirectHighlight(outcome.value);
+    return null;
+  }
+
   function toHintText(): string {
     if (!isOnline) return t.personal.offline;
     if (isUploading) return t.personal.readingDocument;
@@ -333,8 +353,10 @@ export function ChatScreen({
             tip={tip}
             onCancel={() => setTip(null)}
             onSave={(color, note) => handleSaveSelection(tip, color, note)}
+            onSend={() => handleSendSelection(tip)}
           />
         ) : null}
+        {directHighlight ? <DirectSendDialog highlight={directHighlight} onDone={closeDirectSend} /> : null}
       </div>
 
       <div className={cn(toContentWidthClassName("reading"), "px-4 pb-3 sm:px-8")}>

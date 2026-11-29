@@ -7,10 +7,10 @@ import { PageBody } from "@/components/PageBody";
 import { PageHeader } from "@/components/PageHeader";
 import { PageLayout } from "@/components/PageLayout";
 import { requireMe } from "@/features/auth/server";
-import { PrivateHighlightsView, type SendTarget } from "@/features/personal";
-import { listConversations, listPrivateHighlights } from "@/features/personal/server";
+import { PrivateHighlightsView } from "@/features/personal";
+import { listConversations, listPrivateHighlights, listSendTargets } from "@/features/personal/server";
 import { ContentSkeleton } from "@/features/workspace";
-import { getWorkspace, requirePersonalWorkspace } from "@/features/workspace/server";
+import { requirePersonalWorkspace } from "@/features/workspace/server";
 import { format, t } from "@/lib/i18n";
 import { toDayClock } from "@/utils/date-format";
 import { toPersonalHomePath } from "@/utils/route-paths";
@@ -29,17 +29,8 @@ export default function PrivateHighlightsPage(props: PageProps<"/w/[workspaceId]
 async function PrivateHighlightsContent({ params, searchParams }: PageProps<"/w/[workspaceId]/chat/highlights">) {
   const pendingList = startEarly(listPrivateHighlights());
   const pendingConversations = startEarly(listConversations());
-  const [workspace, me, query] = await Promise.all([requirePersonalWorkspace(params), requireMe(), searchParams]);
-  const [list, conversations, sharedWorkspaces] = await Promise.all([
-    pendingList,
-    pendingConversations,
-    Promise.all(me.workspaces.map((shared) => getWorkspace(shared.id).catch(() => null))),
-  ]);
-  const targets: SendTarget[] = sharedWorkspaces.flatMap((shared) =>
-    shared && shared.channels
-      ? [{ id: shared.id, name: shared.name, myName: shared.myName ?? me.user.displayName, channels: shared.channels }]
-      : [],
-  );
+  const [workspace, , query] = await Promise.all([requirePersonalWorkspace(params), requireMe(), searchParams]);
+  const [list, conversations, targets] = await Promise.all([pendingList, pendingConversations, listSendTargets()]);
 
   return (
     <PageLayout>

@@ -1,11 +1,16 @@
-// Renders one sidebar navigation link with an icon and an optional count badge or unread dot.
+// Renders one sidebar navigation link with an icon and an optional count or red unread badge.
 import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { cn } from "@/utils/cn";
 
-/** `mention` is the stronger dot: someone named the viewer in an unread message. */
-export type NavItemDot = "unread" | "mention";
+import { UnreadBadge } from "./UnreadBadge";
+
+/** `mention` marks the badge: someone named the viewer in an unread message. */
+export interface NavItemDot {
+  kind: "unread" | "mention";
+  count: number;
+}
 
 export function NavItem({
   href,
@@ -14,7 +19,6 @@ export function NavItem({
   count,
   isCountUrgent,
   dot,
-  dotLabel,
   children,
 }: {
   href: string;
@@ -23,7 +27,6 @@ export function NavItem({
   count?: number;
   isCountUrgent?: boolean;
   dot?: NavItemDot;
-  dotLabel?: string;
   children: ReactNode;
 }) {
   return (
@@ -39,14 +42,8 @@ export function NavItem({
       )}
     >
       {icon}
-      <span className={cn("truncate", dot && !isActive && "text-sidebar-accent-foreground")}>{children}</span>
-      {dot ? (
-        <span
-          role="img"
-          aria-label={dotLabel}
-          className={cn("ml-auto shrink-0 rounded-full", dot === "mention" ? "size-2.5 bg-destructive" : "size-2 bg-subtle")}
-        />
-      ) : null}
+      <span className={cn("truncate", dot && !isActive && "font-semibold text-sidebar-accent-foreground")}>{children}</span>
+      {dot ? <UnreadBadge count={dot.count} isMention={dot.kind === "mention"} className="ml-auto" /> : null}
       {count !== undefined && count > 0 ? (
         <span
           className={cn(
