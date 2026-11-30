@@ -1,0 +1,27 @@
+# Defines the MCP server package metadata and its runtime dependencies.
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "specgate-mcp"
+version = "0.1.0"
+description = "MCP server that lets a coding harness read a SpecGate workspace with the caller's own token"
+requires-python = ">=3.11"
+dependencies = [
+    "mcp==2.3.0",
+    "httpx>=0.27",
+    "pydantic-settings>=2.2",
+    "uvicorn[standard]>=0.29",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "pytest-asyncio>=0.23", "httpx>=0.27"]
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"

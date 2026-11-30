@@ -1,0 +1,93 @@
+# Calls the SpecGate backend with the caller's own token and turns its error body into a readable tool error.
+import json
+from typing import Any
+
+import httpx
+from mcp.server.mcpserver.exceptions import ToolError
+
+from app.config import settings
+
+
+class BackendError(ToolError):
+    """A backend refusal, carrying the same code the web app would show."""
+
+    def __init__(self, status: int, code: str, message: str) -> None:
+        super().__init__(f"{code}: {message}")
+        self.status = status
+        self.code = code
+
+
+def bearer(ctx) -> str:
+    """The caller's token, forwarded verbatim. Every tool goes through here, so no call can lose it."""
+    for name, value in (ctx.headers or {}).items():
+        if name.lower() == "authorization" and value.lower().startswith("bearer "):
+            token = value[7:].strip()
+            if token:
+                return token
+    raise BackendError(
+        401,
+        "UNAUTHENTICATED",
+        "Thiếu token. Tạo token trong SpecGate rồi khai vào phần cấu hình MCP của harness.",
+    )
+
+
+class Backend:
+    """A thin HTTP client: no cache, no state, no service account. The token decides what comes back."""
+
+    def __init__(self) -> None:
+        self._client: httpx.AsyncClient | None = None
+
+    async def start(self) -> None:
+        self._client = httpx.AsyncClient(
+            base_url=settings.backend_url.rstrip("/"),
+            timeout=settings.request_timeout_s,
+        )
+
+    async def stop(self) -> None:
+        if self._client:
+            await self._client.aclose()
+            self._client = None
+
+    async def call(self, ctx, method: str, path: str, **kwargs: Any) -> Any:
+        """One backend request. Raises BackendError with the backend's own code on a refusal."""
+        if self._client is None:
+            raise BackendError(503, "BACKEND_DOWN", "Máy chủ SpecGate chưa sẵn sàng.")
+        headers = {"Authorization": f"Bearer {bearer(ctx)}"}
+        try:
+            response = await self._client.request(
+                method, settings.api_prefix + path, headers=headers, **kwargs
+            )
+        except httpx.TimeoutException as err:
+            raise BackendError(
+                504, "BACKEND_TIMEOUT", "Máy chủ SpecGate trả lời quá lâu."
+            ) from err
+        except httpx.HTTPError as err:
+            raise BackendError(
+                502, "BACKEND_UNREACHABLE", "Không gọi được máy chủ SpecGate."
+            ) from err
+        if response.status_code >= 400:
+            raise _error(response)
+        if not response.content:
+            return None
+        return response.json()
+
+
+def _error(response: httpx.Response) -> BackendError:
+    """Read the `{"error": {"code", "message"}}` body the backend sends, or fall back to the status."""
+    try:
+        body = response.json().get("error", {})
+    except (json.JSONDecodeError, ValueError):
+        body = {}
+    code = body.get("code") or f"HTTP_{response.status_code}"
+    message = body.get("message") or "Máy chủ SpecGate từ chối yêu cầu."
+    if response.status_code == 404:
+        # NFR-04: a private conversation answers "not found", and the tool says the same.
+        return BackendError(
+            404,
+            code,
+            "Không tìm thấy. Nếu đây là hội thoại riêng, nó không thuộc về bạn.",
+        )
+    return BackendError(response.status_code, code, message)
+
+
+backend = Backend()

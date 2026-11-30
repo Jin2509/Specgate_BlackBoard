@@ -2,11 +2,22 @@
 {$DOMAIN} {
 	encode zstd gzip
 
-	basic_auth {
+	# /mcp and the discovery paths cannot carry Basic auth: a client sends one Authorization header,
+	# so it can present either the site password or its own token, never both. These paths authenticate
+	# with the bearer token alone.
+	@protected not path /mcp /mcp/* /.well-known/*
+	basic_auth @protected {
 		{$BASIC_USER} {$BASIC_HASH}
 	}
 
-	@backend path /api/* /docs /openapi.json
+	@mcp path /mcp /mcp/*
+	handle @mcp {
+		reverse_proxy mcp:8080 {
+			flush_interval -1
+		}
+	}
+
+	@backend path /api/* /docs /openapi.json /.well-known/*
 	handle @backend {
 		reverse_proxy backend:8000 {
 			flush_interval -1
