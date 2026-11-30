@@ -50,5 +50,41 @@ services:
     cap_drop:
       - ALL
 
+  # The MCP server (flow §15). On a dev machine it listens on loopback only, so a harness running here
+  # reaches it at http://127.0.0.1:8080/mcp; the public server opens it through Caddy instead.
+  mcp:
+    build:
+      context: ./mcp_server
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      # The settings class reads MCP_-prefixed names, so this key must not be renamed.
+      MCP_BACKEND_URL: http://backend:8000
+      MCP_API_PREFIX: /api/v1
+      MCP_ALLOWED_HOSTS: ${MCP_ALLOWED_HOSTS:-localhost:8080,127.0.0.1:8080}
+      MCP_ALLOWED_ORIGINS: ${MCP_ALLOWED_ORIGINS:-https://app.lobehub.com,https://lobehub.com,https://ai.rhikaku.net}
+      MCP_PUBLIC_URL: ${MCP_PUBLIC_URL:-http://localhost:8080/mcp}
+      MCP_WRITE_TOOLS: ${MCP_WRITE_TOOLS:-false}
+      PYTHONDONTWRITEBYTECODE: "1"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp
+    pids_limit: 128
+    mem_limit: ${MCP_MEM:-256m}
+    cpus: ${MCP_CPUS:-1}
+
 volumes:
   backend-data:

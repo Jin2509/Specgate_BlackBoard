@@ -3,9 +3,10 @@ from contextlib import asynccontextmanager
 
 from mcp.server import MCPServer
 from mcp.server.transport_security import TransportSecuritySettings
+from starlette.middleware.cors import CORSMiddleware
 
 from app.config import settings
-from app.specgate import tools
+from app.specgate import prompts, resources, tools
 from app.specgate.client import backend
 
 
@@ -33,6 +34,8 @@ mcp = MCPServer(
 )
 
 tools.register(mcp)
+resources.register(mcp)
+prompts.register(mcp)
 
 
 @mcp.custom_route("/health", methods=["GET"])
@@ -45,7 +48,7 @@ async def health(_request):
 
 def build_app():
     """The ASGI app. The host allowlist is the one setting that turns every request into a 421 when wrong."""
-    return mcp.streamable_http_app(
+    app = mcp.streamable_http_app(
         streamable_http_path="/mcp",
         transport_security=TransportSecuritySettings(
             enable_dns_rebinding_protection=True,
@@ -53,6 +56,27 @@ def build_app():
             allowed_origins=settings.origins,
         ),
     )
+    if settings.origins:
+        # A harness running in a browser sends a preflight the transport itself answers 405 to. The token travels
+        # in a header, not a cookie, so only the listed origins are echoed back and credentials stay off.
+        app.add_middleware(
+            CORSMiddleware,
+            allow_origins=settings.origins,
+            allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
+            allow_headers=[
+                "Authorization",
+                "Content-Type",
+                "Accept",
+                "Mcp-Session-Id",
+                "Mcp-Protocol-Version",
+                "Last-Event-ID",
+            ],
+            expose_headers=["Mcp-Session-Id"],
+            # A page on a public origin may call a loopback address; without this the preflight is refused outright.
+            allow_private_network=True,
+            max_age=600,
+        )
+    return app
 
 
 app = build_app()

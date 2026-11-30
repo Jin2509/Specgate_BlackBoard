@@ -12,7 +12,11 @@ class Settings(BaseSettings):
     # The public URL of this server. The MCP client must send exactly this host, or the SDK refuses the request.
     public_url: str = "http://localhost:8080/mcp"
     allowed_hosts: str = "localhost:8080,127.0.0.1:8080"
-    allowed_origins: str = ""
+    # A browser sends Origin on every request, so a web harness needs its own origin here. The token is a bearer
+    # header, not a cookie, so an allowed origin still has to present a valid token.
+    allowed_origins: str = (
+        "https://app.lobehub.com,https://lobehub.com,https://ai.rhikaku.net"
+    )
 
     # Read tools only until a token can carry the write scope (flow §15).
     write_tools: bool = False

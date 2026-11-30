@@ -9,6 +9,14 @@ services:
   web:
     ports: !reset []
     restart: unless-stopped
+  mcp:
+    ports: !reset []
+    restart: unless-stopped
+    environment:
+      # Caddy forwards the request with the public name in Host, so that name must be on the allowlist.
+      # 127.0.0.1:8080 stays for the container's own health probe, which never leaves the container.
+      MCP_ALLOWED_HOSTS: 127.0.0.1:8080,localhost:8080,${DOMAIN}
+      MCP_PUBLIC_URL: https://${DOMAIN}/mcp
   caddy:
     image: caddy:2
     restart: unless-stopped
@@ -27,6 +35,7 @@ services:
     depends_on:
       - web
       - backend
+      - mcp
     security_opt:
       - no-new-privileges:true
 
