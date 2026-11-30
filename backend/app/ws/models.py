@@ -352,6 +352,28 @@ class Task(Base):
     done_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 
+class ApiToken(Base):
+    """A personal access token for the MCP server (flow §15). Only a hash is stored, so the token itself is
+    shown once at creation and cannot be recovered; revoking the row cuts the token off immediately."""
+
+    __tablename__ = "ws_api_tokens"
+
+    id: Mapped[str] = mapped_column(String, primary_key=True, default=lambda: new_id("tok"))
+    user_id: Mapped[str] = mapped_column(ForeignKey("ws_users.id"), index=True)
+    name: Mapped[str] = mapped_column(String(60))
+    # SHA-256 hex of the full token. Tokens are 32 random bytes, so there is nothing to brute force and a plain
+    # digest keeps lookup to a single index seek instead of a table scan.
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    # First characters of the token, so the owner can tell which row to revoke if one leaks.
+    prefix: Mapped[str] = mapped_column(String(12))
+    scopes: Mapped[str] = mapped_column(String(40), default="read")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    last_used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    # Null means the token does not expire: a deadline landing in the middle of a demo hurts more than it helps.
+    expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
 class Brief(Base):
     """Snapshot built by /brief (UC13). The latest one is what members view and download."""
 
