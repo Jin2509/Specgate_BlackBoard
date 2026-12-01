@@ -3,11 +3,11 @@
 | Mục | Nội dung |
 | --- | --- |
 | Tài liệu | Test Plan (TP) |
-| Phiên bản | 1.1 |
-| Ngày | 21/11/2026 |
+| Phiên bản | 1.2 |
+| Ngày | 01/12/2026 |
 | Dự án | SpecGate Workspace, website cho nhóm cùng lên ý tưởng với agent AI riêng của từng người |
 | Mẫu áp dụng | Cấu trúc Test Plan của môn Kiểm thử phần mềm (UIT, mẫu FPT Software): Giới thiệu, Yêu cầu kiểm thử, Chiến lược kiểm thử, Nguồn lực, Mốc kiểm thử, Sản phẩm bàn giao |
-| Căn cứ | [`flow.md`](flow.md), [SRS 0.4](SRS.md), mã nguồn `web_ui/` và `backend/` ở nhánh `dev` |
+| Căn cứ | [`flow.md`](flow.md), [SRS 0.7](SRS.md), [use-cases.md](use-cases.md) 1.3, [mcp-flow.md](mcp-flow.md), mã nguồn `web_ui/` và `backend/` ở nhánh `dev` (01/12/2026) |
 
 ## Mục lục
 
@@ -41,7 +41,9 @@ Khi một nhóm cùng lên ý tưởng, mỗi người hỏi một agent AI riê
 - agent của mỗi người tự đọc mọi tin chủ của nó đã nhắn trong kênh nhóm;
 - tin của người khác chỉ vào agent của mình khi mình **highlight cho agent**, luôn kèm tên người nói.
 
-**Workspace chung** có đề bài, kênh chat thời gian thực, bảng ý tưởng (Đề xuất, Đang bàn, Đã chốt, Đã loại), và bản tổng hợp.
+**Workspace chung** có đề bài, kênh chat thời gian thực (trả lời một tin, gửi tệp PDF hoặc Word), bảng ý tưởng (Đề xuất, Đang bàn, Đã chốt, Đã loại), bản tổng hợp và bảng phân công (chủ thêm việc và hạn chót, thành viên nhận việc).
+
+**Truy cập qua MCP** (UC18, UC19, đang ở mức kế hoạch, chưa có mã): người dùng tạo token cá nhân trên website và nối công cụ lập trình (Claude Code, Antigravity…) để agent ở đó đọc dữ liệu nhóm; đợt đầu chỉ đọc.
 
 **Kiến trúc đang chạy**
 
@@ -50,17 +52,21 @@ Khi một nhóm cùng lên ý tưởng, mỗi người hỏi một agent AI riê
 | Giao diện | Next.js 16, React 19, TypeScript, Tailwind CSS 4 (`web_ui/`) |
 | Máy chủ | FastAPI, SQLAlchemy 2, Python 3.13 (`backend/`), API có phiên bản `/api/v1` |
 | CSDL | SQLite khi phát triển; Postgres (Supabase) khi triển khai, xem [supabase-setup.md](supabase-setup.md) |
-| Thời gian thực | Server-Sent Events, nối lại bằng `?after=<seq>` |
-| Đăng nhập | OAuth Google, GitHub; cookie phiên ký HMAC 30 ngày; màn đăng nhập giả lập khi phát triển |
+| Thời gian thực | WebSocket, mỗi thẻ trình duyệt một kết nối, nối lại và lấy bù tin đã lỡ; câu trả lời của agent hiện dần qua luồng HTTP |
+| Đăng nhập | OAuth Google, GitHub hoặc mã một lần qua email; cookie phiên ký HMAC 30 ngày; màn đăng nhập giả lập khi phát triển |
 | Agent | Anthropic hoặc dịch vụ kiểu OpenAI, gọi từ máy chủ bằng key của từng người (lưu mã hóa Fernet); chế độ agent giả `LLM_FAKE=true` |
 | Triển khai | Docker Compose, Caddy (HTTPS), GitHub Actions |
+| MCP server (kế hoạch) | Dịch vụ Python riêng `mcp_server/`, gọi API của backend bằng token của người hỏi; token `sgt_…` lưu dạng băm ở backend |
 
 ### 1.3. Tài liệu tham khảo
 
 | Tài liệu | Dùng để |
 | --- | --- |
 | [`docs/flow.md`](flow.md) | Mô tả cách website hoạt động, nguồn chính cho kịch bản kiểm thử |
-| [`docs/SRS.md`](SRS.md) | 17 ca sử dụng, FR-01 đến FR-110, BR-01 đến BR-33, NFR-01 đến NFR-16; mã luồng A, E dùng làm mã Test Case |
+| [`docs/SRS.md`](SRS.md) | 19 ca sử dụng (UC18, UC19 về MCP), FR-01 đến FR-167, BR-01 đến BR-48, NFR-01 đến NFR-23; mã luồng A, E dùng làm mã Test Case |
+| [`docs/use-cases.md`](use-cases.md), [`docs/business-rules.md`](business-rules.md) | Bảng ca sử dụng và quy tắc nghiệp vụ đi cùng SRS 0.7 |
+| [`docs/mcp-flow.md`](mcp-flow.md) | Kế hoạch MCP server: thao tác, giới hạn, cách kiểm thử và nghiệm thu |
+| [`docs/Kichban_Kiemthu.md`](Kichban_Kiemthu.md) | Kịch bản kiểm thử theo từng ca, kể cả UC18, UC19 |
 | [`uml/README.md`](../uml/README.md), [`docs/diagram-reading-guide.md`](diagram-reading-guide.md) | Biểu đồ hoạt động, tuần tự, trạng thái của từng luồng: căn cứ thiết kế test theo luồng và theo chuyển trạng thái |
 | [`backend/WORKSPACE_API.md`](../backend/WORKSPACE_API.md), Swagger tại `/docs` | Hợp đồng API cho kiểm thử API và kiểm thử theo hợp đồng |
 | [`docs/checklist.md`](checklist.md) | Danh sách kiểm tra thủ công hiện có |
@@ -88,6 +94,7 @@ Function test, User interface test, Data and database integrity test, Business c
 - Đăng nhập trong kiểm thử dùng phiên giả lập (`AUTH_DEV_LOGIN=true`, `POST /api/v1/auth/dev-sessions`), không cần tài khoản Google, GitHub thật. Tài khoản đã có trong dữ liệu mẫu đăng nhập không cần mã; tạo tài khoản mới phải qua mã email, nên kiểm thử thay hàm gửi thư bằng bản giả (`monkeypatch` `mailer.send_login_code`, hoặc máy SMTP giả như MailHog trong kiểm thử đầu-cuối) để đọc mã. Luồng OAuth thật và gửi thư thật qua Gmail được kiểm một lần bằng tay trên môi trường staging.
 - Dữ liệu mẫu nạp bằng `python -m app.ws.seed` (mục 4.2.3).
 - Mỗi lượt kiểm thử tự động dùng CSDL riêng, tạo mới, không dùng chung với CSDL của người phát triển.
+- MCP chưa có mã: TC của UC18, UC19 đã viết sẵn và chạy khi tính năng xong. Bộ test của MCP server không cần mạng, dùng backend giả; phần token kiểm bằng pytest ở backend; nghiệm thu bằng hai harness thật (Claude Code và một harness khác) trên dữ liệu mẫu.
 
 #### 1.4.4. Kế hoạch quản lý lỗi
 
@@ -103,7 +110,7 @@ Function test, User interface test, Data and database integrity test, Business c
 | Trivial | Sai chữ, lệch giao diện | Sai chính tả, lệch khoảng cách | Khi tiện |
 
 - **Vòng đời lỗi:** Mới → Đã xác nhận → Đang sửa → Đã sửa → Đã kiểm lại (đóng) hoặc Mở lại. Mỗi lỗi đã sửa phải có một test tự động mới để không tái phát (mục 3.1.10).
-- **Số lỗi dự kiến:** khoảng 40 lỗi trong cả đợt, dựa trên 126 yêu cầu chức năng và mật độ khoảng 0,3 lỗi mỗi yêu cầu cho dự án nhỏ; dùng để theo dõi tiến độ phát hiện lỗi ở mục 6.
+- **Số lỗi dự kiến:** khoảng 40 lỗi trong cả đợt, dựa trên 167 yêu cầu chức năng và mật độ khoảng 0,3 lỗi mỗi yêu cầu cho dự án nhỏ; dùng để theo dõi tiến độ phát hiện lỗi ở mục 6.
 
 ### 1.5. Ràng buộc
 
@@ -120,11 +127,13 @@ Function test, User interface test, Data and database integrity test, Business c
 | Mã | Rủi ro | Ảnh hưởng | Cách giảm |
 | --- | --- | --- | --- |
 | R1 | Agent giả khác hành vi nhà cung cấp thật (định dạng luồng, mã lỗi) | Lỗi chỉ lộ khi dùng key thật | Một lượt kiểm thử thủ công với key thật có hạn mức nhỏ trên staging |
-| R2 | Kiểm thử đầu-cuối chập chờn do thời gian thực (SSE) và luồng trả lời dần | Kết quả CI không ổn định | Chờ theo điều kiện (`expect(...).toBeVisible()`), không dùng `sleep`; bật trace khi chạy lại |
+| R2 | Kiểm thử đầu-cuối chập chờn do thời gian thực (WebSocket) và luồng trả lời dần | Kết quả CI không ổn định | Chờ theo điều kiện (`expect(...).toBeVisible()`), không dùng `sleep`; bật trace khi chạy lại |
 | R3 | Giao diện Next.js giữ lại trang cũ ẩn trong DOM | Bộ chọn bắt nhầm phần tử ẩn | Dùng bộ chọn theo vai trò và trạng thái hiển thị (`getByRole`, `:visible`) |
 | R4 | Một số quyết định còn mở (ai được chốt ý, giới hạn số lượng; SRS mục 9) | Kết quả mong đợi đổi | Test đọc giới hạn từ cấu hình; ghi rõ phương án đang áp dụng trong TC |
 | R5 | SQLite khi kiểm thử khác Postgres khi triển khai | Lỗi chỉ có trên Postgres (ví dụ kiểu boolean khi thêm cột) | Một lượt chạy bộ test API với Postgres (container hoặc Supabase) trước khi phát hành |
 | R6 | Thiếu thời gian vì kiểm thử song song với phát triển | Bỏ sót loại kiểm thử ưu tiên thấp | Ưu tiên theo mục 2.4; tự động hóa sớm để chạy lại rẻ |
+| R7 | MCP chưa có mã, ước 5,5 người-ngày cho phần bắt buộc ([mcp-flow.md](mcp-flow.md) §9) | UC18, UC19 có thể chưa kiểm được trước buổi nộp | Kiểm trước bản tối thiểu (token, các thao tác đọc, test chuyển tiếp token); ghi rõ trạng thái trong Test Report |
+| R8 | Harness thật đổi cách nối MCP giữa các phiên bản | Nghiệm thu với harness thất bại dù máy chủ đúng | Ghi phiên bản harness trong TC; giữ cấu hình mẫu trong README của MCP server và một lượt thử với `curl` |
 
 ---
 
@@ -136,23 +145,25 @@ Mỗi dòng là một mục tiêu kiểm thử. Mã TC sẽ theo dạng `TC-UCxx
 
 | Ca sử dụng | Yêu cầu SRS | Nội dung cần kiểm (theo `flow.md`) | Độ phức tạp |
 | --- | --- | --- | --- |
-| UC01 Đăng nhập, đăng ký, đăng xuất | FR-01 – FR-06, FR-111 – FR-115 | Google/GitHub và mã email; mã 6 số một lần, hết hạn 10 phút, mã mới hủy mã cũ; 60 giây giữa hai lần gửi, 5 mã mỗi giờ, sai 5 lần thì hủy mã; email mới hỏi tên hiển thị; ô email ẩn khi chưa cấu hình SMTP; màn giả lập bắt xác thực email khi tạo mới; lần đầu tạo tài khoản kèm workspace riêng rồi mở màn nhập key; quay về đúng trang định mở; hủy ở nhà cung cấp thì không tạo gì; phiên 30 ngày; đăng xuất | Trung bình |
+| UC01 Đăng nhập, đăng ký, đăng xuất | FR-01 – FR-06, FR-111 – FR-115, FR-166 | Google/GitHub và mã email; mã 6 số một lần, hết hạn 10 phút, mã mới hủy mã cũ; 60 giây giữa hai lần gửi, 5 mã mỗi giờ, sai 5 lần thì hủy mã; email mới hỏi tên hiển thị; ô email ẩn khi chưa cấu hình SMTP; màn giả lập bắt xác thực email khi tạo mới; lần đầu tạo tài khoản kèm workspace riêng rồi mở màn nhập key; quay về đúng trang định mở; hủy ở nhà cung cấp thì không tạo gì; phiên 30 ngày; đăng xuất; trang đăng nhập có mascot đổi mẹo mỗi 6 giây, dừng khi trỏ chuột, nội dung nằm giữa màn hình | Trung bình |
 | UC02 Trang chủ, dấu báo | FR-07 – FR-09 | Trang chủ gọn, không thống kê; nút đổi theo trạng thái (chưa key, chưa nhóm); chấm tin chưa đọc, chấm nhắc @, số yêu cầu chờ, tự cập nhật và tự mất | Trung bình |
-| UC03 API key, mô hình | FR-10 – FR-14, FR-116 | Kiểm key ngay; gợi ý địa chỉ (có Gemini); danh sách mô hình bỏ mô hình không chat được; key sai, hết tiền, địa chỉ sai báo câu dễ hiểu và không lưu; chỉ hiện 4 ký tự cuối; đổi mô hình, đổi key, xóa key | Trung bình |
+| UC03 API key, mô hình | FR-10 – FR-14, FR-116, FR-165 | Tự nhận ra nhà cung cấp từ dạng key (OpenAI, Anthropic, Google AI Studio, OpenRouter, DeepSeek, Groq, xAI) và tự điền địa chỉ; không nhận ra thì nhập địa chỉ tùy chỉnh; kiểm key ngay; danh sách mô hình bỏ mô hình không chat được; key sai, hết tiền, địa chỉ sai báo câu dễ hiểu và không lưu; chỉ hiện 4 ký tự cuối; đổi mô hình, đổi key, xóa key | Trung bình |
 | UC04 Chat với agent | FR-15 – FR-23 | Câu hỏi lưu trước; trả lời hiện dần, có định dạng; Dừng giữ phần đã viết; lỗi nhà cung cấp hiện trong hội thoại và không gửi lại; Tạo lại giữ phiên bản cũ, agent chỉ đọc phiên bản đang hiện; đổi tên, xóa hội thoại hỏi giữ highlight; đoán đường dẫn của người khác chỉ thấy "không tìm thấy" | Phức tạp |
-| UC05 Highlight riêng | FR-24 – FR-30 | Bôi đen, chọn màu, ghi chú; giới hạn ~200; lọc, sửa, xóa, dọn dẹp; nhãn "(‹tên› đã chỉnh)" khi sửa chữ agent; không tự đi đâu | Trung bình |
+| UC05 Highlight riêng | FR-24 – FR-30, FR-167 | Bôi đen, chọn màu, ghi chú; giới hạn ~200; lọc, sửa, xóa, dọn dẹp; nhãn "(‹tên› đã chỉnh)" khi sửa chữ agent; không tự đi đâu; "Gửi vào nhóm" ngay trên đoạn bôi đen mở hộp thoại gửi và không để lại highlight tạm | Trung bình |
 | UC06 Ngữ cảnh nhóm | FR-31 – FR-41 | Khung "Agent đang đọc" đúng nội dung; một dòng thời gian tin của mình và highlight; ~50 tin gần nhất; tóm tắt tin cũ theo khối, một lần gọi, khối ngắn giữ nguyên văn; không còn là thành viên thì không gửi ngữ cảnh; bị nhắc tên không làm tin lọt vào | Phức tạp |
-| UC07 Gửi highlight riêng vào kênh | FR-42 – FR-49 | Không có nút gửi thẳng câu trả lời; gửi từ danh sách hoặc bằng @; ba mức trung thực (trọn câu, trích một phần, đã chỉnh); cảnh báo đã gửi, cảnh báo khác nhóm; thẻ là bản chụp | Phức tạp |
+| UC07 Gửi highlight riêng vào kênh | FR-42 – FR-49, FR-162 | Không có nút gửi thẳng câu trả lời; mọi đường gửi đều qua hộp thoại gửi; gửi từ danh sách hoặc bằng @; ba mức trung thực (trọn câu, trích một phần, đã chỉnh); cảnh báo đã gửi, cảnh báo khác nhóm; thẻ là bản chụp; thẻ giữ Markdown của đoạn gốc (danh sách, bảng, code, chữ đậm, link), đoạn đã chỉnh hiện chữ thuần | Phức tạp |
 | UC08 Tóm tắt hội thoại cho nhóm | FR-50 – FR-53 (mức T) | Khung bốn phần, mỗi ý ghi của ai; lưu vào Highlight riêng, chưa gửi; đính kèm tối đa 4 lượt; thẻ "chưa được lọc" | Trung bình |
 | UC09 Tạo workspace chung | FR-54 – FR-56 | Bắt buộc tên và đề bài; không trùng tên mình làm chủ; tối đa ~10; có kênh "chung" và mã | Đơn giản |
 | UC10 Xin tham gia | FR-57 – FR-64 | Mã 7 ký tự, chấp nhận chữ thường và dấu cách; mã cũ hết hiệu lực khi đổi; Khám phá chỉ hiện workspace công khai; một yêu cầu chờ mỗi workspace; hủy yêu cầu; trang chờ tự chuyển khi được duyệt | Trung bình |
 | UC11 Duyệt yêu cầu | FR-65 – FR-68 | Chỉ chủ thấy trang; duyệt, từ chối, lịch sử; gán màu không trùng; tên trùng thì đặt tên tạm và nhắc biệt danh; người cũ vào lại lấy lại tên | Trung bình |
-| UC12 Nhắn tin trong kênh | FR-69 – FR-76 | Tin hiện ngay cho người khác (dưới 2 giây); bốn loại tin phân biệt được; gợi ý @ và /; các lệnh và quyền của từng lệnh; lệnh trong lời agent không chạy; không agent nào tự trả lời | Phức tạp |
+| UC12 Nhắn tin trong kênh | FR-69 – FR-76, FR-160, FR-161, FR-163 | Tin hiện ngay cho người khác (dưới 2 giây); năm loại tin phân biệt được; gợi ý @ ("Highlight của tôi" đứng đầu) và /; các lệnh và quyền của từng lệnh; lệnh trong lời agent không chạy; không agent nào tự trả lời; trả lời một tin, bấm dòng trả lời để tới tin gốc, `/pin` khi đang trả lời; gửi tệp PDF hoặc Word, ai cũng xem được chữ đã đọc | Phức tạp |
 | UC13 Highlight cho agent | FR-77 – FR-84 | Nhiều đoạn qua nhiều tin; không highlight được tin của mình; không sửa chữ người khác, chỉ thu hẹp; ghi chú riêng; giới hạn ~30 mỗi workspace; chỉ mình thấy; vào ngữ cảnh kèm người nói | Phức tạp |
 | UC14 Bảng ý tưởng | FR-85 – FR-92 | /idea, /note, /pin (hỏi ghim phần nào); chỉ chủ đưa vào bàn; chốt, loại bắt buộc lý do, không quay ngược; agent không chốt được | Trung bình |
 | UC15 Tóm tắt kênh, bản tổng hợp | FR-93 – FR-97 | Chỉ chủ; /summarize chỉ đọc đề bài và tin của chính kênh, không tự vào ngữ cảnh của ai; /brief dựng từ bảng, tải Markdown | Trung bình |
-| UC16 Thành viên, cài đặt, bảng phân công | FR-98 – FR-106, FR-117 – FR-126 | Tên duy nhất, giữ chỗ mãi, "(đã rời)"; vai ≤ 40 ký tự; rời, xóa thành viên; sửa đề bài, đổi tên, đổi mã, tạo kênh chỉ chủ. Bảng phân công: cây 3 cấp (cấp 4 bị từ chối); thành viên chỉ tự nhận, chủ giao, sửa, xóa (xóa kèm việc con); khóa chặn thêm, sửa, xóa, giao, nhận và `/task` nhưng không chặn đánh dấu xong; người rời được gỡ khỏi việc chưa xong kể cả khi khóa; agent chỉ nhận việc chưa xong kèm việc cha | Phức tạp |
+| UC16 Thành viên, cài đặt, bảng phân công | FR-98 – FR-106, FR-117 – FR-126, FR-159, FR-164 | Tên duy nhất, giữ chỗ mãi, "(đã rời)"; vai ≤ 40 ký tự; rời, xóa thành viên; sửa đề bài, đổi tên, đổi mã, tạo kênh, kéo đổi thứ tự kênh chỉ chủ. Bảng phân công: chỉ chủ thêm việc (kể cả `/task`), việc mới ở "Cần làm"; thành viên nhận và bỏ nhận; ba cột Cần làm, Đang làm, Xong; cây 3 cấp (cấp 4 bị từ chối); hạn chót phải sau hiện tại, quá hạn thì #chung báo một lần; khóa từng việc và khóa cả bảng, người phụ trách vẫn chuyển cột; người rời được gỡ khỏi việc chưa xong kể cả khi khóa; agent nhận việc chưa xong kèm việc cha, hạn chót | Phức tạp |
 | UC17 Mạng chập chờn | FR-107 – FR-110 | Dải báo mất kết nối; khóa nút gửi; giữ chữ đang soạn; tự nối lại và hiện bù tin | Trung bình |
+| UC18 Quản lý token MCP (kế hoạch) | FR-133 – FR-138 | Token `sgt_…` hiện đúng một lần, lưu dạng băm, danh sách không có token đầy đủ; thu hồi có hiệu lực ngay; thu hồi token của người khác báo "không tìm thấy"; không tự hết hạn | Trung bình |
+| UC19 Đọc dữ liệu nhóm qua MCP (kế hoạch) | FR-139 – FR-158 | Mỗi thao tác chuyển đúng token của người hỏi; lỗi chưa đăng nhập, "chưa là thành viên", "không tìm thấy"; mười thao tác đọc trả đúng dữ liệu, cắt đúng trần (8 000 ký tự bản tổng hợp, 20 000 mỗi kết quả, 50/200 tin), chia trang; đóng khung nội dung người viết; không trả token, key, mật khẩu; thao tác ghi không có khi cờ tắt; các việc ở BR-47 không bao giờ có | Phức tạp |
 
 **Quy tắc nghiệp vụ trọng yếu** (mỗi quy tắc có ít nhất một test riêng, kể cả gọi thẳng API để vượt qua giao diện):
 
@@ -161,12 +172,14 @@ Mỗi dòng là một mục tiêu kiểm thử. Mã TC sẽ theo dạng `TC-UCxx
 | BR-05, NFR-01 | API key không bao giờ xuất hiện trong phản hồi API, log hay tab Network |
 | BR-07, NFR-05 | Hội thoại, Highlight riêng, Highlight cho agent của người khác trả 404 |
 | BR-11 | Tin của người khác chỉ vào ngữ cảnh agent qua highlight cho agent |
-| BR-15 | Không có đường nào đưa lời agent vào kênh ngoài Highlight riêng hoặc bản tóm tắt |
+| BR-15 | Mọi đường đưa lời agent vào kênh đều qua hộp thoại gửi (từ Highlight riêng, "Gửi vào nhóm" trên đoạn bôi đen, hoặc bản tóm tắt); "Gửi vào nhóm" không để lại highlight tạm |
 | BR-18 | Cả hai đường vào workspace đều phải chờ chủ duyệt |
 | BR-20, BR-23 | Agent không chốt, loại, đưa ý lên bảng; chốt, loại phải có lý do, không quay ngược |
 | BR-25 | Tên trong workspace không dùng lại được, kể cả của người đã rời |
 | BR-34 | Mã email chỉ lưu dạng băm; quá giới hạn gửi trả 429; sai 5 lần thì mã đúng cũng bị từ chối; câu trả lời khi gửi mã giống nhau dù email đã có tài khoản hay chưa |
-| BR-35, BR-38 | Agent không tạo hay đổi việc; bảng đang khóa thì mọi thay đổi phân công trả 409 `TASKS_LOCKED`, trừ người phụ trách đánh dấu xong |
+| BR-35 – BR-38 | Agent không tạo hay đổi việc; chỉ chủ thêm việc; bảng hoặc việc đang khóa thì thay đổi phân công trả 409, trừ người phụ trách chuyển cột; hạn chót trong quá khứ bị từ chối |
+| BR-42, BR-43, NFR-18, NFR-19 | Token MCP là của đúng người tạo, chỉ lưu dạng băm, thu hồi có hiệu lực ngay; MCP server chuyển nguyên token, không có token dùng chung, không lưu đệm kết quả chéo người; không kết quả hay log nào chứa token, key, mật khẩu |
+| BR-46, BR-47 | Đợt đầu MCP chỉ đọc; không có thao tác MCP nào đặt, xem, xóa key, chốt, loại, duyệt, đổi mã, khóa bảng, xóa hội thoại; tin gửi qua MCP bắt đầu bằng "/" bị từ chối |
 
 ### 2.2. Yêu cầu phi chức năng
 
@@ -188,6 +201,13 @@ Mỗi dòng là một mục tiêu kiểm thử. Mã TC sẽ theo dạng `TC-UCxx
 | NFR-14 | Quốc tế hóa | Mọi chữ hiển thị nằm trong tệp ngôn ngữ | `pnpm lint` (luật kiểm mã nguồn không có chữ tiếng Việt trong mã) |
 | NFR-15 | Kết nối | Xử lý mất mạng theo UC17 | Playwright `context.setOffline(true/false)` |
 | NFR-16 | API | Có `/api/v1`; lỗi dạng `{"error":{"code","message","details"}}` | Schemathesis kiểm mọi đường theo OpenAPI, không có lỗi 500, mọi lỗi đúng dạng |
+| NFR-17 | Chi phí | Phần prompt ít đổi đứng trước; lưu số token mỗi câu trả lời | pytest kiểm thứ tự khối prompt và số token lưu lại với agent giả |
+| NFR-18 | Bảo mật | MCP server không có token dùng chung, không giữ phiên, không lưu đệm chéo người | Test MCP server với hai token: mỗi lời gọi tới backend giả mang đúng token của người hỏi |
+| NFR-19 | Bảo mật | Token, key, mật khẩu không có trong log, kết quả, câu báo lỗi | Quét mọi kết quả và log khi chạy bộ test MCP |
+| NFR-20 | Bảo mật | Token MCP tách khỏi cookie phiên; chỉ lưu bản băm | Đọc CSDL thấy chỉ có bản băm; gọi API bằng cookie phiên vào đường MCP bị từ chối |
+| NFR-21 | Hiệu năng | MCP không làm chậm website; `last_used_at` tối đa một lần mỗi 60 giây | k6 gọi MCP song song với tải kênh, so p95 của website; đếm số lần ghi `last_used_at` |
+| NFR-22 | Tương thích | Nối được từ ít nhất hai harness; danh sách thao tác trong README khớp mã | Nghiệm thu thủ công với hai harness; test đếm thao tác tự động |
+| NFR-23 | Triển khai | `/mcp` không qua basic auth, truyền dữ liệu ngay, nhận đúng tên miền | `curl` trên staging: không bị 421, không chuyển hướng sang HTTP, nhận dữ liệu theo luồng |
 
 ### 2.3. Những gì không kiểm thử
 
@@ -195,15 +215,18 @@ Mỗi dòng là một mục tiêu kiểm thử. Mã TC sẽ theo dạng `TC-UCxx
 | --- | --- |
 | Chất lượng câu trả lời của mô hình AI (đúng, hay, an toàn) | Thuộc nhà cung cấp; SpecGate chỉ kiểm việc gửi đúng ngữ cảnh và hiển thị đúng |
 | Hạ tầng của Google, GitHub, máy chủ gửi thư, Anthropic, OpenAI | Hệ thống ngoài; chỉ kiểm cách SpecGate xử lý khi chúng lỗi (qua agent giả) |
-| Các mục SRS 8.1 "Không làm": quản trị viên, gói thuê bao, tải tệp vào chat, chế độ ngoại tuyến, nhiều key mỗi người | Ngoài phạm vi sản phẩm |
+| Các mục SRS 8.1 "Không làm": quản trị viên, gói thuê bao trên website, chế độ ngoại tuyến, nhiều key mỗi người, mức ưu tiên của việc | Ngoài phạm vi sản phẩm |
+| Thao tác ghi qua MCP (FR-156, FR-158, mức S) và đăng nhập MCP bằng OAuth | Tắt mặc định hoặc để làm sau (SRS 8.2); chỉ kiểm rằng chúng không xuất hiện khi cờ tắt |
+| Chất lượng câu trả lời của agent trong harness | Do harness và nhà cung cấp của nó quyết định (BR-44) |
 | Trình duyệt di động như ứng dụng chính, Internet Explorer | Ngoài NFR-13; chỉ kiểm bố cục co giãn ở độ rộng 390 px |
 
 ### 2.4. Thứ tự ưu tiên
 
-1. Bảo mật và phân quyền (BR-05, BR-07, BR-11, BR-15, BR-18, NFR-01 – NFR-05).
+1. Bảo mật và phân quyền (BR-05, BR-07, BR-11, BR-15, BR-18, NFR-01 – NFR-05); khi có MCP thì thêm BR-42, BR-43, BR-47, NFR-18 – NFR-20.
 2. Luồng lõi riêng sang chung: UC03, UC04, UC06, UC07, UC12, UC13.
 3. Tham gia và quản lý nhóm: UC09 – UC11, UC14, UC15, UC16.
-4. Phi chức năng còn lại: hiệu năng, tải, giao diện, truy cập.
+4. Truy cập qua MCP: UC18, UC19 (khi có mã).
+5. Phi chức năng còn lại: hiệu năng, tải, giao diện, truy cập.
 
 ---
 
@@ -322,11 +345,12 @@ Kiểm thử web tự động là trọng tâm của kế hoạch này: mọi lo
 
 | Tầng | Công cụ | Đang có |
 | --- | --- | --- |
-| Đơn vị giao diện | Vitest, Testing Library, jsdom | 17 tệp test, ví dụ `features/auth/components/LoginForm.test.tsx`, `features/tasks/utils/task-tree.test.ts`, ví dụ `features/channel/utils/commands.test.ts`, `features/board/components/BoardItemCard.test.tsx` |
-| API máy chủ | pytest, httpx (TestClient của FastAPI) | 103 test: `test_ws.py` (48), `test_ws_email_sign_in.py` (16), `test_ws_tasks.py` (14), `test_ws_flow_rules.py` (12), `test_ws_flow.py` (7), `test_ws_workspace_rename.py` (4), `test_ws_providers.py` (2) |
+| Đơn vị giao diện | Vitest, Testing Library, jsdom | 39 tệp, 133 test, ví dụ `features/auth/components/MascotGuide.test.tsx`, `features/channel/components/MessageItem.test.tsx` (nút trả lời), `features/channel/components/MessageCards.test.tsx` (thẻ Markdown), `features/tasks/components/TaskCreateDialog.test.tsx` |
+| API máy chủ | pytest, httpx (TestClient của FastAPI) | 190 test: `test_ws.py` (49), `test_ws_providers.py` (27), `test_ws_tasks.py` (26), `test_ws_documents.py` (21), `test_ws_email_sign_in.py` (16), `test_ws_flow_rules.py` (12), `test_ws_realtime.py` (8), `test_ws_flow.py` (7), `test_markdown_excerpt.py` (7), `test_ws_query_count.py` (5), `test_ws_channel_order.py` (5), `test_ws_workspace_rename.py` (4), `test_concurrency.py` (3) |
 | Kiểm mã | ESLint, luật kiểm mã nguồn riêng, TypeScript, Prettier | Chạy chung bằng `pnpm check` |
 | CI | GitHub Actions | `backend.yml` chạy `pytest -q`; `web.yml` chạy `pnpm check` và build |
 | Đầu-cuối | Playwright | Đã cài (`@playwright/test` 1.65) nhưng chưa có cấu hình và kịch bản kiểm thử |
+| MCP | pytest với backend giả (kế hoạch) | Chưa có: chờ `mcp_server/`; kịch bản ở [Kichban_Kiemthu.md](Kichban_Kiemthu.md) UC18, UC19 |
 
 #### 3.3.2. Công nghệ đề xuất
 
@@ -366,6 +390,11 @@ backend/tests/
   test_ws_properties.py         # Hypothesis (cần thêm)
 tests-load/
   channel.k6.js                 # kịch bản k6
+mcp_server/tests/               # khi có MCP: backend giả, không cần mạng
+  test_tools.py                 # hình dạng kết quả, chia trang, cắt trần
+  test_token_forwarding.py      # mọi thao tác chuyển đúng token của người hỏi
+  test_no_secrets.py            # không kết quả nào chứa token, key, mật khẩu
+  test_membership.py            # hai token: "chưa là thành viên", "không tìm thấy"
 ```
 
 Thêm lệnh chuẩn theo `AGENTS.md`: `"test:e2e": "playwright test"` trong `web_ui/package.json`.
@@ -570,9 +599,10 @@ Nhóm điền tên người đảm nhận vào cột cuối.
 | Đơn giản | UC09 | 1 | 0,25 + 0,25 + 0,25 + 0,5 + 0,25 = 1,5 | 1,5 |
 | Trung bình | UC01, UC02, UC03, UC05, UC08, UC10, UC11, UC14, UC15, UC16, UC17 | 11 | 0,25 + 0,5 + 0,25 + 1 + 0,5 = 2,5 | 27,5 |
 | Phức tạp | UC04, UC06, UC07, UC12, UC13 | 5 | 0,5 + 1 + 0,5 + 1,5 + 0,5 = 4 | 20 |
+| MCP (khi có mã) | UC18 (trung bình), UC19 (phức tạp) | 2 | 2,5 và 4 | 6,5 |
 | Phi chức năng | Hiệu năng, tải, quá tải, volume, bảo mật, giao diện | | | 8 |
 | Quản lý | Test Plan, họp, Test Report | | | 4 |
-| **Tổng** | | | | **61 người-ngày** |
+| **Tổng** | | | | **67,5 người-ngày** |
 
 Với nhóm 5 người dồn toàn bộ thời gian cho hoàn thiện và kiểm thử, cần khoảng 12 ngày, nằm trong kế hoạch 2 tuần ở [SPRINT_PLAN.md](SPRINT_PLAN.md).
 
@@ -640,6 +670,8 @@ Ngày là đề xuất, nhóm chỉnh theo lịch nộp đồ án.
 | UC15 | ✔ | ✔ | ✔ | ✔ | | ✔ | pytest, Playwright |
 | UC16 | ✔ | ✔ | ✔ | ✔ | | ✔ | pytest, Playwright |
 | UC17 | ✔ | ✔ | | | ✔ | | Playwright |
+| UC18 | ✔ | ✔ | ✔ | | | ✔ | pytest |
+| UC19 | ✔ | | ✔ | ✔ | ✔ | ✔ | pytest (MCP server, backend giả), harness thật |
 
 ### 7.3. Ma trận quyền cần kiểm tự động
 
@@ -656,11 +688,15 @@ Lấy từ bảng RBAC ([uml/README.md](../uml/README.md#bảng-rbac)). Mỗi ô
 | Xem, duyệt yêu cầu `GET …/join-requests` | 401 | 403 | 403 | 403 | 200 | 403 |
 | Đổi mã `PUT …/join-code` | 401 | 403 | 403 | 403 | 200 | 403 |
 | Rời workspace `DELETE …/members/me` | 401 | 403 | 403 | 204 | 409 | 403 |
-| Thêm việc đứng tên mình `POST …/tasks` | 401 | 403 | 403 | 201 | 201 | 403 |
+| Thêm việc `POST …/tasks` | 401 | 403 | 403 | 403 | 201 | 403 |
 | Giao việc cho người khác `POST …/tasks {assigneeId}` | 401 | 403 | 403 | 403 | 201 | 403 |
 | Sửa, xóa việc `PATCH`, `DELETE …/tasks/{n}` | 401 | 403 | 403 | 403 | 200 / 204 | 403 |
 | Khóa bảng phân công `PUT …/tasks/lock` | 401 | 403 | 403 | 403 | 200 | 403 |
 | Thêm việc khi bảng khóa | 401 | 403 | 403 | 409 | 409 | 403 |
+| Nhận việc `POST …/tasks/{n}/claim` | 401 | 403 | 403 | 200 | 200 | 403 |
+| Khóa một việc `PUT …/tasks/{n}/lock` | 401 | 403 | 403 | 403 | 200 | 403 |
+| Đổi thứ tự kênh | 401 | 403 | 403 | 403 | 200 | 403 |
+| Thu hồi token MCP của người khác (kế hoạch) | 401 | 404 | 404 | 404 | 404 | 404 |
 
 ### 7.4. Checklist rà soát Test Plan
 

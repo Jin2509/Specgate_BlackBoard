@@ -506,7 +506,7 @@
     "briefDescription": "Publish the summary (owner only)",
     "helpDescription": "List the commands",
     "taskUsage": "/task [@name] <description>",
-    "taskDescription": "Create a task in your name; the owner adds @name to assign it"
+    "taskDescription": "Add a task to the task board (owner only); add @name to assign it"
   },
   "highlightColors": {
     "yellow": "yellow",

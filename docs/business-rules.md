@@ -2,7 +2,7 @@
 
 ## cho SpecGate Workspace (Sàng Ý), bản phát hành 1
 
-Phiên bản 1.2, bản duyệt
+Phiên bản 1.3, bản duyệt
 Người lập: Nhóm SpecGate
 Ngày 01/12/2026
 
@@ -14,6 +14,7 @@ Ngày 01/12/2026
 | Nhóm SpecGate | 18/11/2026 | Theo `flow.md` đã chốt; thêm BR-26 – BR-33 cho các giới hạn và quy tắc tính toán | 1.0 bản duyệt |
 | Nhóm SpecGate | 21/11/2026 | Theo website đang chạy và SRS 0.4: BR-01 thêm đăng nhập bằng email; thêm BR-34 (mã đăng nhập email) và BR-35 – BR-39 (bảng phân công) | 1.1 bản duyệt |
 | Nhóm SpecGate | 01/12/2026 | Theo [flow.md](flow.md) mục 15 và SRS 0.6: BR-42 – BR-48 (token MCP, agent trong harness, truy cập chỉ đọc đợt đầu) | 1.2 bản duyệt |
+| Nhóm SpecGate | 01/12/2026 | Theo website đang chạy và SRS 0.7: BR-15 thêm đường "Gửi vào nhóm" ngay trên đoạn bôi đen, vẫn qua hộp thoại gửi | 1.3 bản duyệt |
 
 ## Quy ước
 
@@ -42,7 +43,7 @@ Ngày 01/12/2026
 | BR-12 | Mọi đoạn trích ghi đúng mức trung thực: trọn câu giữ nhãn gốc; cắt giữa câu có dấu "…" và ghi "trích một phần"; xóa hoặc sửa chữ ở giữa ghi "(‹tên› đã chỉnh)". | Inference | Static | `flow.md` §6 "Đoạn đã chỉnh được ghi rõ" |
 | BR-13 | Thẻ trong kênh, highlight và thẻ trên bảng là bản chụp; sửa hay xóa nguồn sau đó không làm đổi bản chụp. | Fact | Static | `flow.md` §6, §10 |
 | BR-14 | Bản tóm tắt kênh (`/summarize`) không tính là tin của chủ workspace và không tự vào ngữ cảnh agent của bất kỳ ai. | Constraint | Static | `flow.md` §5, §12 |
-| BR-15 | Lưu lại, xem lại, rồi mới gửi: mọi thứ từ workspace riêng vào kênh phải đi qua danh sách Highlight riêng; chỉ chủ agent gửi được lời agent của mình; tin giữ tên mô hình lúc gửi. | Constraint | Static | `flow.md` §6 |
+| BR-15 | Lưu lại, xem lại, rồi mới gửi: mọi thứ từ workspace riêng vào kênh phải đi qua hộp thoại gửi, nơi người dùng xem nội dung và nhãn người nói, từ danh sách Highlight riêng hoặc bằng "Gửi vào nhóm" ngay trên đoạn bôi đen (highlight tạm, không giữ lại); chỉ chủ agent gửi được lời agent của mình; tin giữ tên mô hình lúc gửi. | Constraint | Static | `flow.md` §6; website đang chạy |
 | BR-16 | Không gửi nguyên văn cả hội thoại riêng vào kênh và không xuất hội thoại riêng ra tệp. | Constraint | Static | `flow.md` §6, "Những gì website không làm" |
 | BR-17 | Workspace chung không có agent của riêng nó và không có agent trọng tài tự động. | Fact | Static | `flow.md` §7 |
 | BR-18 | Cả hai đường vào workspace (mã tham gia, trang Khám phá) đều phải chờ chủ duyệt; đổi mã làm mã cũ hết hiệu lực ngay. | Constraint | Static | `flow.md` §8 |

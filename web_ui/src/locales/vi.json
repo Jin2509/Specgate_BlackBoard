@@ -506,7 +506,7 @@
     "briefDescription": "Xuất bản tổng hợp (chủ workspace)",
     "helpDescription": "Danh sách lệnh",
     "taskUsage": "/task [@tên] <mô tả>",
-    "taskDescription": "Tạo việc đứng tên bạn; chủ thêm @tên để giao việc"
+    "taskDescription": "Thêm việc lên bảng phân công (chủ workspace); thêm @tên để giao luôn"
   },
   "highlightColors": {
     "yellow": "vàng",

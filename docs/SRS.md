@@ -2,11 +2,11 @@
 
 | Mục | Nội dung |
 | --- | --- |
-| Phiên bản | 0.6 |
+| Phiên bản | 0.7 |
 | Ngày | 01/12/2026 |
 | Nguồn | `flow.md` (bản đã chốt), `mcp-flow.md` (kế hoạch MCP, đã áp dụng phần đối chiếu), mã nguồn `web_ui/` và `backend/` |
-| Trạng thái | Bản đặc tả theo flow đã chốt, có thêm truy cập chỉ đọc qua MCP; các điểm còn mở ghi ở mục 9 |
-| Thay thế | Bản 0.5 (23/11/2026); khác biệt ghi ở mục 11 |
+| Trạng thái | Bản đặc tả theo flow đã chốt và website đang chạy (nhánh `dev`, 01/12/2026), có thêm truy cập qua MCP; các điểm còn mở ghi ở mục 9 |
+| Thay thế | Bản 0.6 (01/12/2026); khác biệt ghi ở mục 11 |
 
 ## Mục lục
 
@@ -49,7 +49,7 @@ Trong phạm vi:
 
 - Tài khoản bằng Google, GitHub hoặc mã một lần gửi qua email, Trang chủ, thông báo ở thanh bên.
 - Workspace riêng: API key, chat với agent, highlight riêng, ngữ cảnh nhóm, tóm tắt tin cũ, gửi kết quả vào kênh.
-- Workspace chung: tạo, tham gia, kênh chat thời gian thực, highlight cho agent, bảng ý tưởng, tóm tắt kênh, bản tổng hợp, bảng phân công, thành viên và cài đặt.
+- Workspace chung: tạo, tham gia, kênh chat thời gian thực (trả lời một tin, gửi tệp PDF hoặc Word), highlight cho agent, bảng ý tưởng, tóm tắt kênh, bản tổng hợp, bảng phân công, thành viên và cài đặt.
 - Hành vi khi mất kết nối mạng.
 - Truy cập từ harness (Claude Code, Antigravity…) qua MCP, bằng token cá nhân: tạo và thu hồi token, đọc dữ liệu nhóm; thao tác ghi là tùy chọn và tắt mặc định (UC18, UC19).
 
@@ -209,7 +209,7 @@ Mỗi ca dùng cùng một mẫu: bảng thuộc tính, luồng chính, luồng 
 | Tiền điều kiện | Chưa đăng nhập (phần A, C); đã đăng nhập (phần B) |
 | Hậu điều kiện thành công | Có phiên 30 ngày; lần đầu thì có tài khoản và workspace riêng; đăng xuất thì phiên bị xóa |
 | Hậu điều kiện thất bại | Không tạo tài khoản, không có phiên |
-| Yêu cầu | FR-01 – FR-06, FR-111 – FR-115 |
+| Yêu cầu | FR-01 – FR-06, FR-111 – FR-115, FR-166 |
 
 ##### Phần A. Đăng ký hoặc đăng nhập bằng Google/GitHub
 
@@ -219,7 +219,7 @@ Mỗi ca dùng cùng một mẫu: bảng thuộc tính, luồng chính, luồng 
 **Luồng chính**
 
 1. Khách mở một trang bất kỳ. Hệ thống chuyển về trang đăng nhập và ghi nhớ trang định mở.
-2. Trang đăng nhập có hai thẻ (Đăng nhập, Tạo tài khoản), hai nút "Tiếp tục với Google", "Tiếp tục với GitHub" (ở thẻ Tạo tài khoản là "Đăng ký với …"), và ô nhập email để nhận mã một lần (phần C) khi máy chủ đã cấu hình gửi thư.
+2. Trang đăng nhập có hai thẻ (Đăng nhập, Tạo tài khoản), hai nút "Tiếp tục với Google", "Tiếp tục với GitHub" (ở thẻ Tạo tài khoản là "Đăng ký với …"), và ô nhập email để nhận mã một lần (phần C) khi máy chủ đã cấu hình gửi thư. Bên cạnh là mascot của website vẽ bằng phấn trên nền bảng đen, mỗi lần nói một mẹo ngắn và đổi mẹo sau 6 giây (FR-166); trang không có đoạn giới thiệu dài.
 3. Khách bấm một nút. Hệ thống chuyển sang trang chọn tài khoản của nhà cung cấp.
 4. Khách chọn tài khoản và đồng ý chia sẻ tên, email (hoặc tên GitHub).
 5. Nhà cung cấp trả danh tính về hệ thống.
@@ -386,13 +386,13 @@ Mỗi ca dùng cùng một mẫu: bảng thuộc tính, luồng chính, luồng 
 | Kích hoạt | Đăng ký lần đầu (UC01 A.A1), bấm ô "Agent của bạn" ở cột bên, hoặc mở "Key và mô hình" |
 | Hậu điều kiện thành công | Key được lưu mã hóa; mô hình đã chọn là agent riêng; giao diện chỉ còn hiện 4 ký tự cuối của key |
 | Hậu điều kiện thất bại | Key không được lưu |
-| Yêu cầu | FR-10 – FR-14, FR-116 |
+| Yêu cầu | FR-10 – FR-14, FR-116, FR-165 |
 
 **Luồng chính**
 
-1. Người dùng chọn nhà cung cấp: Anthropic, hoặc "Kiểu OpenAI".
-2. Với "Kiểu OpenAI", người dùng nhập thêm địa chỉ API của dịch vụ. Ô địa chỉ gợi ý sẵn địa chỉ của OpenAI, Google Gemini, OpenRouter, DeepSeek và Groq.
-3. Người dùng dán API key và bấm "Kiểm và lưu key".
+1. Người dùng dán API key.
+2. Hệ thống tự nhận ra nhà cung cấp từ dạng của key (OpenAI, Anthropic, Google AI Studio, OpenRouter, DeepSeek, Groq, xAI), tự điền địa chỉ API và báo "Nhận ra key ‹nhà cung cấp›". (xem A4)
+3. Người dùng bấm "Kiểm và lưu key".
 4. Hệ thống kiểm key ngay với nhà cung cấp.
 5. Key dùng được: hệ thống lưu key đã mã hóa và lấy danh sách mô hình của key, bỏ các mô hình không chat được (tạo vector, tạo ảnh, giọng nói, kiểm duyệt…).
 6. Người dùng chọn một mô hình. Mô hình này là agent riêng của người dùng.
@@ -402,6 +402,7 @@ Mỗi ca dùng cùng một mẫu: bảng thuộc tính, luồng chính, luồng 
 - **A1. Đổi mô hình**: người dùng chọn mô hình khác trong ô "Mô hình"; lựa chọn được lưu ngay.
 - **A2. Đổi key**: người dùng bấm "Đổi key", form nhập key hiện ra, làm lại bước 1–6. Bấm "Hủy đổi key" để giữ key cũ.
 - **A3. Xóa key**: người dùng bấm biểu tượng xóa, xác nhận trong hộp thoại; hệ thống xóa key. Người dùng không chat được cho tới khi nhập key mới; lịch sử hội thoại giữ nguyên.
+- **A4. Không nhận ra loại key** (Ollama, dịch vụ tự dựng…): hệ thống báo không nhận ra; người dùng mở "Tùy chỉnh địa chỉ API" và nhập địa chỉ của dịch vụ. Bỏ trống thì dùng địa chỉ của OpenAI.
 
 **Ngoại lệ**
 
@@ -580,6 +581,7 @@ Mỗi ca dùng cùng một mẫu: bảng thuộc tính, luồng chính, luồng 
 **Luồng thay thế**
 
 - **A.A1. Hủy**: người dùng bấm Hủy hoặc bấm ra ngoài; không lưu gì.
+- **A.A2. Gửi vào nhóm ngay** (thay bước 4): người dùng bấm "Gửi vào nhóm" trên thanh chọn. Hệ thống tạo một highlight tạm cho đoạn đó và mở ngay hộp thoại gửi của UC07 phần A: chọn workspace, kênh, xem nhãn người nói rồi mới gửi. Gửi xong hoặc đóng hộp thoại thì highlight tạm bị bỏ, không nằm lại trong danh sách (FR-167).
 
 **Ngoại lệ**
 
@@ -774,7 +776,7 @@ Mỗi ca dùng cùng một mẫu: bảng thuộc tính, luồng chính, luồng 
 - **A.E1. Không còn là thành viên của workspace đích**: báo lỗi, không gửi.
 - **A.E2. Nội dung trống**: không cho gửi.
 
-**Quy tắc:** BR-12, BR-13, BR-15. Hội thoại chứa highlight không cần chọn ngữ cảnh nhóm. Thẻ là bản chụp; sửa hay xóa highlight sau đó không đổi thẻ. Tin giữ tên mô hình lúc gửi.
+**Quy tắc:** BR-12, BR-13, BR-15. Hội thoại chứa highlight không cần chọn ngữ cảnh nhóm. Thẻ là bản chụp; sửa hay xóa highlight sau đó không đổi thẻ. Tin giữ tên mô hình lúc gửi. Thẻ giữ định dạng Markdown của đoạn gốc (danh sách, bảng, khối code, chữ đậm, link) để người khác dễ đọc; đoạn đã chỉnh chữ hiện dạng chữ thuần (FR-162).
 
 **Biểu đồ hoạt động**
 
@@ -1051,7 +1053,7 @@ Mỗi ca dùng cùng một mẫu: bảng thuộc tính, luồng chính, luồng 
 | Tiền điều kiện | Là thành viên; đang mở một kênh |
 | Kích hoạt | Thành viên soạn và gửi tin |
 | Hậu điều kiện thành công | Tin hiện ngay cho mọi người đang mở kênh; tin vào ngữ cảnh agent của người gửi |
-| Yêu cầu | FR-69 – FR-76 |
+| Yêu cầu | FR-69 – FR-76, FR-160, FR-161, FR-163 |
 
 **Luồng chính**
 
@@ -1067,14 +1069,16 @@ Mỗi ca dùng cùng một mẫu: bảng thuộc tính, luồng chính, luồng 
 | `/idea ‹nội dung›` | Ghi một ý lên cột Đề xuất | Mọi thành viên | UC14 phần A |
 | `/note ‹nội dung›` | Thêm ghi chú lên bảng | Mọi thành viên | UC14 phần A |
 | `/pin` | Khi đang trả lời một tin: đưa tin đó lên bảng | Mọi thành viên | UC14 phần A |
-| `/decide #‹số› chốt\|loại ‹lý do›` | Chốt hoặc loại một ý | Theo BR-21 | UC14 phần C |
+| `/decide ‹số› chốt\|loại ‹lý do›` | Chốt hoặc loại một ý | Theo BR-21 | UC14 phần C |
+| `/task [@tên] ‹mô tả›` | Thêm việc lên bảng phân công; có `@tên` thì giao luôn | Chủ workspace | UC16 phần C |
 | `/summarize` | Tóm tắt kênh | Chủ workspace | UC15 phần A |
 | `/brief` | Dựng bản tổng hợp | Chủ workspace | UC15 phần B |
 | `/help` | Xem danh sách lệnh | Mọi thành viên | UC12 |
 
 **Hiển thị trong kênh**
 
-- Bốn loại tin phân biệt được bằng mắt: tin của người; thẻ trích dẫn (ghi người nói); thẻ tóm tắt hội thoại; tin hệ thống.
+- Năm loại tin phân biệt được bằng mắt: tin của người; thẻ trích dẫn (ghi người nói); thẻ tóm tắt hội thoại; tin gửi tệp PDF hoặc Word; tin hệ thống.
+- Tin trả lời một tin khác có dòng "trả lời ‹người›: ‹đoạn đầu›" ở trên; bấm dòng đó thì kênh cuộn tới tin gốc và làm nổi tin đó một lúc.
 - Mỗi thành viên có ảnh đại diện màu riêng, không trùng trong workspace. Thẻ trích dẫn lời agent mang màu và chữ cái đầu của chủ agent.
 - Rê chuột vào tên thấy tài khoản gốc (tên GitHub, hoặc email đã che bớt).
 - Người đã rời hiện là "‹tên› (đã rời)".
@@ -1084,6 +1088,8 @@ Mỗi ca dùng cùng một mẫu: bảng thuộc tính, luồng chính, luồng 
 
 - **A1. Kết nối chập chờn**: kênh tự kết nối lại và hiện bù những tin đã lỡ (UC17).
 - **A2. Lệnh của thành viên không có quyền**: hệ thống trả tin rằng đây là quyền của chủ workspace.
+- **A3. Trả lời một tin**: thành viên bấm "Trả lời" trên một tin (hiện khi rê chuột). Ô soạn hiện "Đang trả lời ‹người›: ‹đoạn đầu›" kèm nút hủy. Tin gửi đi gắn với tin gốc; gõ `/pin` khi đang trả lời thì tin gốc lên bảng ý tưởng (FR-160, FR-161).
+- **A4. Gửi tệp PDF hoặc Word**: thành viên bấm nút đính kèm, chọn tệp; hệ thống đọc chữ trong tệp và đăng một tin ghi tên tệp và số ký tự. Ai trong kênh cũng mở xem được chữ đã đọc, sao chép hoặc tải dạng Markdown (FR-163). Tệp theo cùng giới hạn với BR-40.
 
 **Ngoại lệ**
 
@@ -1369,7 +1375,7 @@ Mỗi ca dùng cùng một mẫu: bảng thuộc tính, luồng chính, luồng 
 | Mục tiêu | Giữ danh tính rõ ràng trong nhóm cho cả người lẫn agent, và giữ thông tin workspace đúng |
 | Tiền điều kiện | Là thành viên; một số thao tác yêu cầu là chủ |
 | Hậu điều kiện thành công | Thay đổi có hiệu lực ngay ở mọi nơi trong workspace và trong ngữ cảnh agent từ câu hỏi tiếp theo |
-| Yêu cầu | FR-98 – FR-106, FR-117 – FR-126 |
+| Yêu cầu | FR-98 – FR-106, FR-117 – FR-126, FR-159, FR-164 |
 
 ##### Phần A. Quản lý tên, vai và tư cách thành viên
 
@@ -1423,12 +1429,13 @@ Mỗi ca dùng cùng một mẫu: bảng thuộc tính, luồng chính, luồng 
 - **B.A1. Đổi mã tham gia**: chủ bấm "Đổi mã"; mã cũ hết hiệu lực ngay. Mọi thành viên xem và "Chép mã" được.
 - **B.A2. Tạo kênh**: chủ bấm "Tạo kênh", nhập tên (chữ thường không dấu, số, gạch ngang), hệ thống tạo và mở kênh mới.
 - **B.A3. Đổi tên và chế độ hiển thị** của workspace.
+- **B.A4. Đổi thứ tự kênh**: chủ kéo một kênh trên cột bên và thả vào chỗ mới; thứ tự mới áp dụng cho cả nhóm (FR-164).
 
 **Ngoại lệ**
 
 - **B.E1. Đề bài trống**: không cho lưu.
 - **B.E2. Tên kênh không hợp lệ hoặc trùng**: báo lỗi.
-- **B.E3. Thành viên không phải chủ**: thấy đề bài ở dạng chỉ đọc; không có nút đổi mã, tạo kênh.
+- **B.E3. Thành viên không phải chủ**: thấy đề bài ở dạng chỉ đọc; không có nút đổi mã, tạo kênh, và không kéo đổi thứ tự kênh được.
 
 **Quy tắc:** BR-17, BR-18.
 
@@ -1700,6 +1707,7 @@ Mỗi yêu cầu kiểm được bằng ít nhất một ca kiểm thử. Mức:
 | FR-113 | Email đã có tài khoản thì đăng nhập; email mới thì hỏi tên hiển thị (tối đa 40 ký tự) rồi tạo tài khoản và workspace riêng | M |
 | FR-114 | Gửi mã cách nhau ít nhất 60 giây và tối đa 5 mã mỗi giờ cho một email; sai 5 lần thì mã hết hiệu lực; mã sai và mã hết hạn báo cùng một câu; câu trả lời khi gửi mã không lộ email đã có tài khoản hay chưa | M |
 | FR-115 | Trên màn giả lập nhà cung cấp (khi chưa cấu hình OAuth), tạo tài khoản mới bắt buộc xác thực email bằng mã: Google dùng chính email đăng nhập, GitHub nhập thêm email nhận mã | M |
+| FR-166 | Trang đăng nhập giữ ít chữ: bên cạnh form là mascot vẽ bằng phấn, cùng nét và màu với nền bảng đen, mỗi lần nói một mẹo ngắn; mẹo đổi sau 6 giây, dừng khi trỏ chuột hoặc focus vào, chọn được mẹo bằng các chấm; nội dung nằm giữa chiều cao màn hình | T |
 
 ### 5.2. Workspace riêng (UC03–UC05)
 
@@ -1711,6 +1719,7 @@ Mỗi yêu cầu kiểm được bằng ít nhất một ca kiểm thử. Mức:
 | FR-13 | Màn nhập key ghi rõ gói thuê bao không phải API key | M |
 | FR-14 | Sau khi lưu chỉ hiện 4 ký tự cuối của key; đổi mô hình, đổi key (ẩn sau nút "Đổi key") và xóa key (có xác nhận) ở cùng màn hình | M |
 | FR-116 | Ô địa chỉ API kiểu OpenAI gợi ý OpenAI, Google Gemini, OpenRouter, DeepSeek, Groq; danh sách mô hình chỉ giữ mô hình chat được | M |
+| FR-165 | Màn nhập key tự nhận ra nhà cung cấp từ dạng key (OpenAI, Anthropic, Google AI Studio, OpenRouter, DeepSeek, Groq, xAI) và tự điền địa chỉ API; không nhận ra thì người dùng nhập địa chỉ ở phần tùy chỉnh, bỏ trống thì dùng OpenAI | M |
 | FR-15 | Danh sách hội thoại mới nhất ở trên; tạo, mở hội thoại; tên tự lấy từ câu hỏi đầu | M |
 | FR-16 | Mỗi lời gọi gửi kèm các lượt trước đó; hội thoại quá dài thì chỉ gửi các lượt gần nhất | M |
 | FR-17 | Câu hỏi lưu trước khi agent trả lời; câu trả lời hiện dần và có định dạng Markdown | M |
@@ -1727,6 +1736,7 @@ Mỗi yêu cầu kiểm được bằng ít nhất một ca kiểm thử. Mức:
 | FR-28 | Bấm một highlight mở lại đúng hội thoại, đúng chỗ | M |
 | FR-29 | Sửa nội dung, màu, ghi chú; xóa từng mục; "Dọn dẹp" xóa nhiều mục theo màu, hội thoại hoặc đã gửi | M |
 | FR-30 | Tối đa khoảng 200 highlight riêng mỗi người; gần đủ thì nhắc dọn bớt | M |
+| FR-167 | Thanh chọn trong hội thoại có thêm "Gửi vào nhóm": tạo highlight tạm và mở ngay hộp thoại gửi (FR-42 – FR-46); gửi xong hoặc đóng hộp thoại thì highlight tạm bị bỏ | M |
 
 ### 5.3. Ngữ cảnh nhóm (UC06)
 
@@ -1760,6 +1770,7 @@ Mỗi yêu cầu kiểm được bằng ít nhất một ca kiểm thử. Mức:
 | FR-51 | Bản tóm tắt được lưu vào Highlight riêng, không gửi ngay | T |
 | FR-52 | Đính kèm được tối đa 4 lượt hỏi đáp gốc vào bản tóm tắt | T |
 | FR-53 | Trong kênh, bản tóm tắt là thẻ riêng ghi "Tóm tắt hội thoại của ‹tên›, do ‹agent› viết, chưa được lọc"; lượt gốc thu gọn trong thẻ | T |
+| FR-162 | Thẻ trích dẫn trong kênh hiển thị Markdown của đoạn gốc, lấy lại từ lượt hỏi đáp gốc (danh sách, bảng có dòng tiêu đề, khối code kèm ngôn ngữ, chữ đậm, link); đoạn đã chỉnh chữ hoặc thẻ cũ hiện chữ thuần; các lượt gốc trong thẻ tóm tắt hội thoại cũng hiển thị Markdown | M |
 
 ### 5.5. Workspace chung và tham gia (UC09–UC11)
 
@@ -1786,7 +1797,7 @@ Mỗi yêu cầu kiểm được bằng ít nhất một ca kiểm thử. Mức:
 | Mã | Yêu cầu | Mức |
 | --- | --- | --- |
 | FR-69 | Tin mới hiện ngay cho mọi người đang mở kênh; mất kết nối thì tự kết nối lại và hiện bù tin đã lỡ | M |
-| FR-70 | Bốn loại tin phân biệt được: tin của người, thẻ trích dẫn, thẻ đặc biệt, tin hệ thống | M |
+| FR-70 | Năm loại tin phân biệt được: tin của người, thẻ trích dẫn, thẻ đặc biệt, tin gửi tệp PDF hoặc Word, tin hệ thống | M |
 | FR-71 | Ảnh đại diện màu riêng; thẻ lời agent mang màu và chữ cái đầu của chủ agent; rê chuột vào tên thấy tài khoản gốc | M |
 | FR-72 | Gõ `@` gợi ý thành viên; gõ `/` gợi ý lệnh theo mô-đun của workspace; chọn bằng chuột hoặc bàn phím | M |
 | FR-73 | Hỗ trợ các lệnh `/idea`, `/note`, `/pin`, `/decide`, `/summarize`, `/brief`, `/help` | M |
@@ -1801,6 +1812,9 @@ Mỗi yêu cầu kiểm được bằng ít nhất một ca kiểm thử. Mức:
 | FR-82 | Tin của chính mình không highlight được; vùng chọn có lẫn thì phần đó bị bỏ kèm lời nhắc | M |
 | FR-83 | Chỉ người tạo thấy highlight: trong danh sách "Highlight cho agent" theo workspace, và vệt phấn trong kênh | M |
 | FR-84 | Tối đa khoảng 30 highlight mỗi người mỗi workspace; đủ thì nhắc tự bỏ bớt, không tự xóa | M |
+| FR-160 | Mỗi tin không phải tin hệ thống có nút "Trả lời"; ô soạn hiện "Đang trả lời ‹người›: ‹đoạn đầu›" kèm nút hủy; gửi xong thì bỏ trạng thái trả lời; tin gửi đi hiện dòng "trả lời ‹người›: …" | M |
+| FR-161 | Bấm dòng "trả lời …" của một tin thì kênh cuộn tới tin gốc và làm nổi tin đó trong chốc lát | T |
+| FR-163 | Thành viên gửi tệp PDF hoặc Word vào kênh; tin ghi tên tệp và số ký tự đọc được; mọi thành viên mở xem chữ đã đọc, sao chép hoặc tải dạng Markdown | M |
 
 ### 5.7. Bảng ý tưởng và tổng hợp (UC14–UC15)
 
@@ -1833,6 +1847,7 @@ Mỗi yêu cầu kiểm được bằng ít nhất một ca kiểm thử. Mức:
 | FR-104 | Chủ đổi mã tham gia; mã cũ hết hiệu lực ngay | M |
 | FR-105 | Chủ tạo kênh mới với tên hợp lệ, không trùng | M |
 | FR-106 | Chủ đổi tên và chế độ hiển thị của workspace | M |
+| FR-164 | Chủ kéo thả để đổi thứ tự kênh trên cột bên; thứ tự mới áp dụng cho mọi thành viên; thành viên không đổi được | M |
 | FR-117 | Mỗi workspace chung có một bảng phân công; mỗi việc có số riêng ghi "việc N", mô tả tối đa 200 ký tự, người phụ trách hoặc "chưa có người phụ trách", và một trong ba trạng thái Cần làm, Đang làm, Xong | M |
 | FR-118 | Việc xếp thành cây tối đa 3 cấp; việc con nằm trong khung việc cha; việc cha hiện số việc con đã xong trên tổng số; mở và thu gọn được; bảng không có mức ưu tiên | M |
 | FR-119 | Thành viên không thêm việc; thành viên chỉ nhận việc chưa có người phụ trách (việc chuyển sang Đang làm) và bỏ nhận việc của mình (việc về Cần làm); việc đã xong không nhận hay bỏ nhận được | M |
@@ -1906,7 +1921,7 @@ Mỗi yêu cầu kiểm được bằng ít nhất một ca kiểm thử. Mức:
 | BR-12 | Mọi đoạn trích ghi đúng mức trung thực: trọn câu giữ nhãn gốc; cắt giữa câu có "…" và "trích một phần"; xóa hoặc sửa chữ ở giữa ghi "(‹tên› đã chỉnh)" |
 | BR-13 | Thẻ trong kênh, highlight và thẻ trên bảng là bản chụp; sửa hay xóa nguồn sau đó không làm đổi bản chụp |
 | BR-14 | Bản tóm tắt kênh (`/summarize`) không tính là tin của chủ và không tự vào ngữ cảnh agent của bất kỳ ai |
-| BR-15 | Lưu lại, xem lại, rồi mới gửi: mọi thứ vào kênh từ workspace riêng phải đi qua danh sách Highlight riêng; chỉ chủ agent gửi được lời agent của mình; tin giữ tên mô hình lúc gửi |
+| BR-15 | Lưu lại, xem lại, rồi mới gửi: mọi thứ vào kênh từ workspace riêng phải đi qua hộp thoại gửi, nơi người dùng xem nội dung và nhãn người nói, từ danh sách Highlight riêng hoặc bằng "Gửi vào nhóm" ngay trên đoạn bôi đen (highlight tạm, không giữ lại); chỉ chủ agent gửi được lời agent của mình; tin giữ tên mô hình lúc gửi |
 | BR-16 | Không gửi nguyên văn cả hội thoại riêng vào kênh và không xuất hội thoại riêng ra tệp |
 | BR-17 | Workspace chung không có agent của riêng nó và không có agent trọng tài tự động |
 | BR-18 | Cả hai đường vào workspace (mã, Khám phá) đều chờ chủ duyệt; đổi mã làm mã cũ hết hiệu lực ngay |
@@ -2028,22 +2043,22 @@ Tài liệu ghi phương án đang áp dụng trong ngoặc; nhóm xác nhận h
 
 | Ca sử dụng | Yêu cầu chức năng | Quy tắc |
 | --- | --- | --- |
-| UC01 | FR-01 – FR-06, FR-111 – FR-115 | BR-01, BR-02, BR-26, BR-34 |
+| UC01 | FR-01 – FR-06, FR-111 – FR-115, FR-166 | BR-01, BR-02, BR-26, BR-34 |
 | UC02 | FR-07 – FR-09 | BR-03 |
-| UC03 | FR-10 – FR-14, FR-116 | BR-04, BR-05 |
+| UC03 | FR-10 – FR-14, FR-116, FR-165 | BR-04, BR-05 |
 | UC04 | FR-15 – FR-23, FR-127 – FR-132 | BR-06, BR-07, BR-09, BR-13, BR-40 |
-| UC05 | FR-24 – FR-30 | BR-08, BR-09, BR-12 |
+| UC05 | FR-24 – FR-30, FR-167 | BR-08, BR-09, BR-12, BR-15 |
 | UC06 | FR-31 – FR-41 | BR-06, BR-10, BR-11, BR-14 |
-| UC07 | FR-42 – FR-49 | BR-12, BR-13, BR-15 |
+| UC07 | FR-42 – FR-49, FR-162 | BR-12, BR-13, BR-15 |
 | UC08 | FR-50 – FR-53 | BR-15, BR-16 |
 | UC09 | FR-54 – FR-56 | BR-17 |
 | UC10 | FR-57 – FR-64 | BR-18 |
 | UC11 | FR-65 – FR-68 | BR-18, BR-25 |
-| UC12 | FR-69 – FR-76 | BR-19, BR-20 |
+| UC12 | FR-69 – FR-76, FR-160, FR-161, FR-163 | BR-19, BR-20, BR-40 |
 | UC13 | FR-77 – FR-84 | BR-11, BR-12, BR-22 |
 | UC14 | FR-85 – FR-92 | BR-20, BR-21, BR-23 |
 | UC15 | FR-93 – FR-97 | BR-14, BR-24 |
-| UC16 | FR-98 – FR-106, FR-117 – FR-126 | BR-17, BR-18, BR-25, BR-32, BR-35 – BR-39 |
+| UC16 | FR-98 – FR-106, FR-117 – FR-126, FR-159, FR-164 | BR-17, BR-18, BR-25, BR-32, BR-35 – BR-39 |
 | UC17 | FR-107 – FR-110 | |
 | UC18 | FR-133 – FR-138 | BR-42, BR-43 |
 | UC19 | FR-139 – FR-158 | BR-44 – BR-48 |
@@ -2052,7 +2067,22 @@ Tài liệu ghi phương án đang áp dụng trong ngoặc; nhóm xác nhận h
 
 ## 11. Thay đổi so với các bản trước
 
-### 11.00. Bản 0.6 so với bản 0.5
+### 11.1. Bản 0.7 so với bản 0.6
+
+Bản 0.7 cập nhật theo website đang chạy (nhánh `dev`, 01/12/2026). Mã mới tiếp tục ở cuối dãy, mã cũ giữ nguyên; FR-159 (hạn chót) được thêm vào ma trận truy vết của UC16.
+
+| Phần | Bản 0.6 | Bản 0.7 |
+| --- | --- | --- |
+| Kênh | Không trả lời được một tin, nên `/pin` không dùng được từ giao diện | Trả lời một tin, bấm dòng trả lời để tới tin gốc (UC12 A3, FR-160, FR-161) |
+| Kênh | Bốn loại tin | Năm loại tin, thêm tin gửi tệp PDF hoặc Word (UC12 A4, FR-70, FR-163) |
+| Thẻ trích dẫn | Chữ thuần, mất danh sách, bảng, code | Giữ Markdown của đoạn gốc (FR-162) |
+| Gửi vào nhóm | Chỉ từ danh sách Highlight riêng | Thêm "Gửi vào nhóm" ngay trên đoạn bôi đen, vẫn qua hộp thoại gửi (UC05 A.A2, FR-167, BR-15) |
+| API key | Chọn nhà cung cấp rồi nhập địa chỉ API | Tự nhận ra nhà cung cấp từ dạng key (UC03, FR-165) |
+| Kênh trên cột bên | Thứ tự cố định | Chủ kéo đổi thứ tự cho cả nhóm (UC16 B.A4, FR-164) |
+| Trang đăng nhập | Đoạn giới thiệu và danh sách tính năng | Mascot với mẹo đổi mỗi 6 giây, ít chữ (UC01, FR-166) |
+| Lệnh trong kênh | Bảng lệnh của UC12 thiếu `/task` | Thêm `/task`; cú pháp `/decide ‹số›` theo flow |
+
+### 11.2. Bản 0.6 so với bản 0.5
 
 Bản 0.6 thêm truy cập từ harness qua MCP theo [flow.md](flow.md) mục 15 (01/12/2026). Một bản nháp trước đó đã dựa vào kế hoạch [mcp-flow.md](mcp-flow.md), bỏ đọc tin kênh và bỏ tóm tắt kênh; bản này đã sửa lại theo flow.md. Mã mới tiếp tục ở cuối dãy.
 
@@ -2064,7 +2094,7 @@ Bản 0.6 thêm truy cập từ harness qua MCP theo [flow.md](flow.md) mục 15
 | Bảng phân công | Thành viên tạo việc đứng tên mình; chưa có hạn chót; trạng thái Đang làm và Xong | Theo flow mục 13: chủ thêm việc và đặt hạn chót; thành viên nhận và bỏ nhận; trạng thái Cần làm, Đang làm, Xong; khóa từng việc và khóa cả bảng (FR-117 – FR-126, FR-159; BR-36 – BR-39) |
 | Điểm còn mở | 11 điểm | Thêm điểm 12 – 16 về MCP |
 
-### 11.0. Bản 0.5 so với bản 0.4
+### 11.3. Bản 0.5 so với bản 0.4
 
 Bản 0.5 ghi lại các thay đổi theo [problem_2211.md](problem_2211.md) (23/11/2026). Mã mới tiếp tục ở cuối dãy.
 
@@ -2074,7 +2104,7 @@ Bản 0.5 ghi lại các thay đổi theo [problem_2211.md](problem_2211.md) (23
 | File đính kèm | Không có | Đính kèm PDF và Word vào hội thoại riêng, chỉ lưu chữ dạng Markdown (FR-127 – FR-130, BR-40) |
 | Thông báo | Nhiều thông báo dài, giải thích cách hệ thống hoạt động | Thông báo tối đa hai câu (BR-41) |
 
-### 11.1. Bản 0.4 so với bản 0.3
+### 11.4. Bản 0.4 so với bản 0.3
 
 Bản 0.4 cập nhật theo website đang chạy (nhánh `dev`, 21/11/2026). Mã mới được thêm vào cuối dãy (FR-111 trở đi, BR-34 trở đi) để không đổi mã cũ.
 
@@ -2086,7 +2116,7 @@ Bản 0.4 cập nhật theo website đang chạy (nhánh `dev`, 21/11/2026). Mã
 | Bảng phân công | Không đặc tả | Thêm UC16 phần C: cây việc 3 cấp, nhận việc, giao việc, `/task`, khóa bảng, gỡ người rời, agent đọc việc chưa xong (FR-117 – FR-126, BR-35 – BR-39) |
 | Điểm còn mở | 9 điểm | Thêm điểm 10, 11 về bảng phân công |
 
-### 11.2. Bản 0.3 so với bản 0.2
+### 11.5. Bản 0.3 so với bản 0.2
 
 Bản 0.3 viết lại theo `flow.md` đã chốt. Khi bản 0.2 khác flow, tài liệu theo flow.
 
