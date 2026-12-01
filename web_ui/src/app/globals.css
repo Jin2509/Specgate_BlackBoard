@@ -8,6 +8,7 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-chalk: var(--chalk);
   --font-sans: var(--font-ui);
   --font-mono: var(--font-code);
   --font-heading: var(--font-ui);
@@ -203,6 +204,14 @@
   --hl-pink-solid: #ec4899;
   --hl-purple-solid: #8b5cf6;
 
+  /* Chalk colours of the sign-in blackboard, the same as public/login-background.svg so the mascot belongs to it. */
+  --chalk: #e8e6e1;
+  --chalk-yellow: #e3b263;
+  --chalk-blue: #74b9e0;
+  --chalk-green: #7cc79a;
+  --chalk-purple: #b9a1f2;
+  --chalk-red: #ef7d7d;
+
   /* Brand colours, used only for the Google sign-in logo. */
   --brand-google-blue: #4285f4;
   --brand-google-red: #ea4335;
@@ -397,8 +406,68 @@
   animation: caret-blink 1s step-end infinite;
 }
 
+/* Sign-in mascot: a slow float, a waving arm, drifting chalk pebbles and a soft fade between tips. */
+@keyframes mascot-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+@keyframes mascot-wave {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-16deg);
+  }
+}
+@keyframes mascot-drift {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.85;
+  }
+  50% {
+    transform: translateY(-8px);
+    opacity: 0.45;
+  }
+}
+@keyframes tip-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.mascot-float {
+  animation: mascot-float 4.5s ease-in-out infinite;
+}
+.mascot-wave {
+  transform-box: fill-box;
+  transform-origin: 10% 90%;
+  animation: mascot-wave 1.8s ease-in-out infinite;
+}
+.mascot-drift {
+  transform-box: fill-box;
+  animation: mascot-drift 5s ease-in-out infinite;
+}
+.tip-in {
+  animation: tip-in 0.45s ease-out;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .stream-caret {
+  .stream-caret,
+  .mascot-float,
+  .mascot-wave,
+  .mascot-drift,
+  .tip-in {
     animation: none;
   }
 }

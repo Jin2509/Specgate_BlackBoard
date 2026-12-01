@@ -7,17 +7,19 @@ import { FormAlert } from "@/components/FormAlert";
 import { Button } from "@/components/ui/Button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/Dialog";
 import { Input } from "@/components/ui/Input";
-import { Label } from "@/components/ui/Label";
 import { Select, type SelectOption } from "@/components/ui/Select";
 import { format, t } from "@/lib/i18n";
 import type { Task } from "@/types/task";
 import type { TeamMember } from "@/types/workspace";
 
+import { TaskFieldLabel } from "./TaskFieldLabel";
 import { updateTask } from "../api/task-actions";
 import { fromLocalInputValue, toLocalInputValue } from "../utils/deadline";
 
 const BODY_MAX_LENGTH = 200;
 const NOBODY = "";
+const FIELD_CLASS = "h-11 text-base";
+const ACTION_CLASS = "h-10 px-4 text-[0.9375rem]";
 
 export function TaskFormDialog({
   workspaceId,
@@ -69,31 +71,49 @@ export function TaskFormDialog({
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-125">
-        <DialogHeader>
-          <DialogTitle>{format(t.tasks.editTitle, { number: task.number })}</DialogTitle>
-          <DialogDescription>{t.tasks.editDescription}</DialogDescription>
+      <DialogContent className="max-h-[90dvh] gap-6 overflow-y-auto p-6 text-base sm:max-w-xl sm:p-7">
+        <DialogHeader className="gap-2 pr-8">
+          <DialogTitle className="text-xl font-semibold">{format(t.tasks.editTitle, { number: task.number })}</DialogTitle>
+          <DialogDescription className="text-[0.9375rem] leading-relaxed">{t.tasks.editDescription}</DialogDescription>
         </DialogHeader>
-        <div className="grid gap-1.5">
-          <Label htmlFor="task-body">{t.tasks.bodyLabel}</Label>
+        <div className="grid gap-2">
+          <TaskFieldLabel htmlFor="task-body" count={{ length: body.length, max: BODY_MAX_LENGTH }}>
+            {t.tasks.bodyLabel}
+          </TaskFieldLabel>
           <Input
             id="task-body"
             value={body}
             maxLength={BODY_MAX_LENGTH}
             onChange={(event) => setBody(event.target.value)}
             placeholder={t.tasks.bodyPlaceholder}
+            className={FIELD_CLASS}
           />
         </div>
-        <div className="grid gap-1.5">
-          <Label htmlFor="task-assignee">{t.tasks.assigneeLabel}</Label>
-          <Select id="task-assignee" size="lg" value={assigneeId} onValueChange={setAssigneeId} options={assigneeOptions} />
+        <div className="grid gap-2">
+          <TaskFieldLabel htmlFor="task-assignee">{t.tasks.assigneeLabel}</TaskFieldLabel>
+          <Select
+            id="task-assignee"
+            size="lg"
+            value={assigneeId}
+            onValueChange={setAssigneeId}
+            options={assigneeOptions}
+            className={FIELD_CLASS}
+          />
         </div>
-        <div className="grid gap-1.5">
-          <Label htmlFor="task-due">{t.tasks.dueFieldLabel}</Label>
-          <div className="flex items-center gap-2">
-            <Input id="task-due" type="datetime-local" value={dueInput} onChange={(event) => setDueInput(event.target.value)} />
+        <div className="grid gap-2">
+          <TaskFieldLabel htmlFor="task-due" isOptional>
+            {t.tasks.dueTitle}
+          </TaskFieldLabel>
+          <div className="flex items-center gap-3">
+            <Input
+              id="task-due"
+              type="datetime-local"
+              value={dueInput}
+              onChange={(event) => setDueInput(event.target.value)}
+              className={FIELD_CLASS}
+            />
             {dueInput ? (
-              <Button variant="ghost" size="sm" onClick={() => setDueInput("")}>
+              <Button variant="outline" className="h-11 px-4 text-[0.9375rem]" onClick={() => setDueInput("")}>
                 {t.tasks.dueClear}
               </Button>
             ) : null}
@@ -101,10 +121,10 @@ export function TaskFormDialog({
         </div>
         <FormAlert message={errorMessage} />
         <DialogFooter>
-          <Button variant="ghost" onClick={() => onOpenChange(false)}>
+          <Button variant="ghost" className={ACTION_CLASS} onClick={() => onOpenChange(false)}>
             {t.common.cancel}
           </Button>
-          <Button disabled={isPending || !body.trim()} onClick={handleSubmit}>
+          <Button className={ACTION_CLASS} disabled={isPending || !body.trim()} onClick={handleSubmit}>
             {isPending ? <LoaderCircle className="animate-spin" /> : null} {t.common.save}
           </Button>
         </DialogFooter>

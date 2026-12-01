@@ -56,8 +56,7 @@ export function LoginForm({ oauthProviders = {}, isDevLogin = false, isEmailEnab
         </ModeTab>
       </div>
 
-      <h1 className="mt-8 text-2xl font-semibold tracking-tight text-foreground">{isSignUp ? t.auth.signUp : t.auth.signIn}</h1>
-      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{isSignUp ? t.auth.signUpLead : t.auth.signInLead}</p>
+      <h1 className="sr-only">{isSignUp ? t.auth.signUp : t.auth.signIn}</h1>
 
       <div className="mt-8 grid gap-3">
         {visibleProviders.map((provider) => {
@@ -99,24 +98,6 @@ export function LoginForm({ oauthProviders = {}, isDevLogin = false, isEmailEnab
           <EmailSignInForm next={next} />
         </>
       ) : null}
-
-      {isSignUp ? (
-        <ol className="mt-5 list-decimal space-y-1 pl-5 text-sm leading-relaxed text-muted-foreground marker:text-subtle">
-          <li>{t.auth.signUpStep1}</li>
-          <li>{t.auth.signUpStep2}</li>
-          <li>{t.auth.signUpStep3}</li>
-        </ol>
-      ) : null}
-
-      <p className="mt-8 text-center text-sm text-muted-foreground">
-        {isSignUp ? t.auth.hasAccount : t.auth.noAccount}
-        <Link
-          href={`/login${toQuery(isSignUp ? {} : { mode: "signup" })}`}
-          className="font-medium text-foreground underline-offset-2 hover:underline"
-        >
-          {isSignUp ? t.auth.signIn : t.auth.signUp}
-        </Link>
-      </p>
     </div>
   );
 }

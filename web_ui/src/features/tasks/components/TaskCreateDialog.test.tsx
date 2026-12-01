@@ -56,7 +56,7 @@ describe("TaskCreateDialog", () => {
   it("should send the chosen deadline as a UTC timestamp", async () => {
     renderDialog();
     fireEvent.change(screen.getByLabelText(t.tasks.bodyLabel), { target: { value: "Submit report" } });
-    fireEvent.change(screen.getByLabelText(t.tasks.dueFieldLabel), { target: { value: "2026-12-05T17:00" } });
+    fireEvent.change(screen.getByLabelText(t.tasks.dueTitle), { target: { value: "2026-12-05T17:00" } });
     fireEvent.click(screen.getByRole("button", { name: t.tasks.createSubmit }));
 
     await waitFor(() => expect(createTask).toHaveBeenCalled());
