@@ -3,17 +3,20 @@
 Một VPS chạy `docker compose`: Caddy nhận HTTPS ở cổng 443, hỏi mật khẩu chung (basic auth), rồi chia đường:
 
 ```
-Internet ──443──> Caddy (HTTPS + basic auth) ─┬─ /api/*, /docs ──> backend:8000 (FastAPI)
+Internet ──443──> Caddy (HTTPS + basic auth) ─┬─ /mcp ───────────> mcp:8080     (máy chủ MCP, không mật khẩu chung)
+                                              ├─ /api/*, /docs ──> backend:8000 (FastAPI)
                                               └─ còn lại ────────> web:3000     (Next.js standalone)
 ```
 
-Backend và web không mở cổng ra ngoài, chỉ nói chuyện trong mạng nội bộ của compose. Không chạy `compose.yaml` một mình trên server công khai: nó mở cổng 3000 không HTTPS, không mật khẩu.
+Backend, web và mcp không mở cổng ra ngoài, chỉ nói chuyện trong mạng nội bộ của compose. Không chạy `compose.yaml` một mình trên server công khai: nó mở cổng 3000 không HTTPS, không mật khẩu.
+
+`/mcp` nằm ngoài lớp mật khẩu chung là có chủ ý: harness chỉ gửi được một header `Authorization`, nên nó không thể vừa qua `basic_auth` vừa mang token. Đường đó tự bảo vệ bằng token `sgt_` của từng người.
 
 | File | Việc |
 |---|---|
-| `../compose.yaml` | Hai service `backend`, `web`; dùng được cả trên máy cá nhân |
-| `compose.prod.yaml` | Lớp phủ cho server: thêm Caddy, đóng cổng 3000/8000, `restart: unless-stopped` |
-| `Caddyfile` | HTTPS tự động, basic auth, chia `/api/*` và phần còn lại |
+| `../compose.yaml` | Ba service `backend`, `web`, `mcp`; dùng được cả trên máy cá nhân |
+| `compose.prod.yaml` | Lớp phủ cho server: thêm Caddy, đóng cổng 3000/8000/8080, `restart: unless-stopped` |
+| `Caddyfile` | HTTPS tự động, basic auth, chia `/mcp`, `/api/*` và phần còn lại |
 | `env.prod.example` | Mẫu `deploy/.env.prod` (tên miền, mật khẩu, giới hạn RAM/CPU) |
 | `update.sh` | `git pull` repo này, build lại, khởi động lại |
 | `../.github/workflows/deploy.yml` | Tự chạy `update.sh` qua SSH khi push lên `main` (khi đã cấu hình) |
@@ -69,7 +72,7 @@ docker run --rm -v specgate_backend-data:/d -v "$PWD":/b busybox tar czf /b/back
 
 ## Hạn chế cần biết
 
-- **Đăng nhập trong web hiện là giả lập bằng cookie** (chưa có Supabase Auth), nên lớp bảo vệ thật là mật khẩu chung của Caddy. Đừng bỏ `basic_auth` khi chưa có auth thật.
+- **Đăng nhập trong web hiện là giả lập bằng cookie** (chưa có Supabase Auth), nên lớp bảo vệ thật là mật khẩu chung của Caddy. Đừng bỏ `basic_auth` khi chưa có auth thật. Riêng `/mcp` không có lớp đó, nên nó phải giữ `MCP_ALLOWED_HOSTS` và `MCP_ALLOWED_ORIGINS` đúng; xem `../mcp_server/README.md`.
 - Code do LLM sinh chạy trong container backend (bỏ capability, giới hạn RAM/CPU/tiến trình) nhưng vẫn có mạng; đừng chạy chung VPS với dịch vụ nhạy cảm khác.
 - Hỏi đáp (`POST /api/run`) vẫn trả 501 cho tới khi engine trong `backend/app/judge.py` xong.
 - Cấu hình đã kiểm tra bằng `docker compose config` và build thử web ở chế độ standalone; chưa chạy thật trên VPS.

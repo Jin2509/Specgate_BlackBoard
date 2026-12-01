@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.errors import ApiError
+from app.ws import api_tokens
 from app.ws import models as m
 from app.ws import providers as pv
 from app.ws import service as sv
@@ -66,6 +67,7 @@ def _rail(s: Session, user: m.User) -> list[dict]:
     for mem, ws, _ in rows:
         b = badges[ws.id]
         out.append({"id": ws.id, "name": ws.name, "short": sv.initial(ws.name), "role": mem.role,
+                    "brief": ws.brief,
                     "unread": b["unread"], "unreadCount": b["unreadCount"], "mentioned": b["mentioned"],
                     "pendingRequests": b["pendingRequests"],
                     "channels": [{"id": cid, **v} for cid, v in b["channels"].items()]})
@@ -179,3 +181,34 @@ def delete_key(user: m.User = Depends(current_user), s: Session = Depends(db)) -
     if k:
         s.delete(k)
         s.commit()
+
+
+# ---------- Personal access tokens for the MCP server (flow §15) ----------
+
+
+class TokenIn(BaseModel):
+    name: str = Field(min_length=1, max_length=60, description='Để nhận ra sau này, ví dụ "[CC] trên laptop"')
+    scopes: Literal["read", "read,write"] = "read"
+
+
+@router.get("/tokens")
+def list_tokens(user: m.User = Depends(current_user), s: Session = Depends(db)) -> list[dict]:
+    """The tokens this person created. Never the token itself, never the hash."""
+    rows = s.scalars(select(m.ApiToken).where(m.ApiToken.user_id == user.id).order_by(m.ApiToken.created_at.desc()))
+    return [api_tokens.out(r) for r in rows]
+
+
+@router.post("/tokens", status_code=201)
+def create_token(body: TokenIn, user: m.User = Depends(current_user), s: Session = Depends(db)) -> dict:
+    """Mint a token. The plaintext is in this response and nowhere else, so it is shown once and never again."""
+    row, token = api_tokens.issue(s, user.id, body.name, body.scopes)
+    return {**api_tokens.out(row), "token": token}
+
+
+@router.delete("/tokens/{token_id}", status_code=204)
+def revoke_token(token_id: str, user: m.User = Depends(current_user), s: Session = Depends(db)) -> None:
+    """Revoke one of your own tokens. Someone else's answers 404, as if it did not exist (NFR-04)."""
+    row = s.get(m.ApiToken, token_id)
+    if not row or row.user_id != user.id:
+        raise ApiError(404, "Không tìm thấy token.", "NOT_FOUND")
+    api_tokens.revoke(s, row)

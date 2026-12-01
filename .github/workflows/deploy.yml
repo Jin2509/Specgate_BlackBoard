@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["web_ui/**", "backend/**", "deploy/**", "compose.yaml"]
+    paths: ["web_ui/**", "backend/**", "mcp_server/**", "deploy/**", "compose.yaml"]
 
 concurrency:
   group: deploy-production

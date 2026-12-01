@@ -9,11 +9,12 @@ from sqlalchemy.orm import Session
 
 from app.db import SessionLocal
 from app.errors import ApiError
+from app.ws import api_tokens
 from app.ws import models as m
 from app.ws import service as sv
 from app.ws.security import SESSION_COOKIE, read_session
 
-bearer = HTTPBearer(auto_error=False, description="Token từ /api/auth/dev-login hoặc cookie sg_session")
+bearer = HTTPBearer(auto_error=False, description="Token từ /api/auth/dev-login, token sgt_ của MCP, hoặc cookie sg_session")
 
 
 async def db() -> AsyncIterator[Session]:
@@ -29,6 +30,16 @@ def current_user(
     s: Session = Depends(db),
 ) -> m.User:
     token = creds.credentials if creds else request.cookies.get(SESSION_COOKIE)
+    # Two kinds of credential arrive as a Bearer token: a session token (the web app) and a personal access token
+    # (flow §15, the MCP server). The sgt_ prefix tells them apart without trying one against the other.
+    if api_tokens.is_token(token):
+        row = api_tokens.find(s, token)
+        user = s.get(m.User, row.user_id) if row else None
+        if not row or not user:
+            raise ApiError(401, "Token không hợp lệ hoặc đã bị thu hồi.", "UNAUTHENTICATED")
+        api_tokens.touch(s, row)
+        request.state.api_token = row
+        return user
     user_id = read_session(token)
     # The read stays open into the endpoint: ending it here would cost a COMMIT and a new BEGIN, two round trips to a
     # remote database per request. ConcurrencyLimitMiddleware keeps in-flight requests below the pool size, so a
