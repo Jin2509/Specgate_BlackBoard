@@ -17,6 +17,7 @@ from app.errors import ApiError
 from app.ws import models as m
 from app.ws import service as sv
 from app.ws.deps import channel_of, current_user, db, not_found, require_member
+from app.ws.markdown_excerpt import to_markdown_excerpt
 
 router = APIRouter(prefix="/private-highlights", tags=["private-highlights"])
 
@@ -224,7 +225,9 @@ def quote_cards(s: Session, user: m.User, ws: m.Workspace, hls: list[m.PrivateHi
                                      "speaker": sv.agent_label(s, user.id, t.get("model"), ws.id) if t["role"] == "assistant" else me}
                                     for t in h.attached_turns or []]})
         else:
-            cards.append({**base, "kind": "quote", "digest": h.kind == "digest"})
+            # The selection lost the Markdown on screen; the card gets it back from the turn it was taken from.
+            cards.append({**base, "kind": "quote", "digest": h.kind == "digest",
+                          "markdown": to_markdown_excerpt(h.source_text, text)})
     return cards
 
 

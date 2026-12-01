@@ -2,11 +2,11 @@
 
 | Mục | Nội dung |
 | --- | --- |
-| Phiên bản | 0.5 |
-| Ngày | 23/11/2026 |
-| Nguồn | `flow.md` (bản đã chốt), mã nguồn `web_ui/` và `backend/` |
-| Trạng thái | Bản đặc tả theo flow đã chốt; các điểm còn mở ghi ở mục 9 |
-| Thay thế | Bản 0.4 (21/11/2026); khác biệt ghi ở mục 11 |
+| Phiên bản | 0.6 |
+| Ngày | 01/12/2026 |
+| Nguồn | `flow.md` (bản đã chốt), `mcp-flow.md` (kế hoạch MCP, đã áp dụng phần đối chiếu), mã nguồn `web_ui/` và `backend/` |
+| Trạng thái | Bản đặc tả theo flow đã chốt, có thêm truy cập chỉ đọc qua MCP; các điểm còn mở ghi ở mục 9 |
+| Thay thế | Bản 0.5 (23/11/2026); khác biệt ghi ở mục 11 |
 
 ## Mục lục
 
@@ -51,6 +51,7 @@ Trong phạm vi:
 - Workspace riêng: API key, chat với agent, highlight riêng, ngữ cảnh nhóm, tóm tắt tin cũ, gửi kết quả vào kênh.
 - Workspace chung: tạo, tham gia, kênh chat thời gian thực, highlight cho agent, bảng ý tưởng, tóm tắt kênh, bản tổng hợp, bảng phân công, thành viên và cài đặt.
 - Hành vi khi mất kết nối mạng.
+- Truy cập từ harness (Claude Code, Antigravity…) qua MCP, bằng token cá nhân: tạo và thu hồi token, đọc dữ liệu nhóm; thao tác ghi là tùy chọn và tắt mặc định (UC18, UC19).
 
 Ngoài phạm vi: xem mục 8.
 
@@ -82,6 +83,10 @@ Ngoài phạm vi: xem mục 8.
 | Bảng phân công | Cây việc của một workspace chung, tối đa 3 cấp, cho biết ai đang làm việc gì. Mỗi việc có số riêng, luôn viết "việc 3" để không nhầm với "ý 3" trên bảng ý tưởng |
 | Người phụ trách | Thành viên đứng tên một việc trên bảng phân công; việc không có ai đứng tên là "chưa có người phụ trách" |
 | Mã đăng nhập | Mã 6 chữ số hệ thống gửi tới email để đăng nhập, hoặc để xác thực email khi tạo tài khoản; dùng một lần, hết hạn sau 10 phút |
+| Harness | Công cụ lập trình có agent đi kèm (Claude Code, Antigravity, Cursor, Codex, Copilot), nơi người dùng nối SpecGate qua MCP |
+| Agent trong harness | Agent của harness đọc dữ liệu SpecGate qua MCP. Không phải agent riêng: không có danh tính trong nhóm, không chịu lời dặn của SpecGate (BR-44) |
+| Token MCP | Chuỗi bắt đầu bằng "sgt_", là thông tin đăng nhập riêng cho MCP, do người dùng tự tạo và thu hồi trên website. Không phải API key và không phải phiên đăng nhập |
+| MCP server | Dịch vụ riêng của SpecGate, nhận lời gọi từ harness, chuyển token của người gọi xuống backend và trả dữ liệu đã gọt |
 
 ---
 
@@ -115,6 +120,7 @@ Hai chiều nối thành một vòng: đoạn Lan gửi vào kênh là tin của
 | Máy chủ gửi thư | Hệ thống ngoài | Máy chủ SMTP (ví dụ Gmail) gửi mã đăng nhập tới email người dùng |
 | Nhà cung cấp AI | Hệ thống ngoài | Anthropic, hoặc dịch vụ theo kiểu OpenAI (OpenAI, Google Gemini, DeepSeek, OpenRouter, Groq, Ollama…) |
 | Hệ thống | Hệ thống | SpecGate Workspace |
+| Harness và agent trong harness | Hệ thống ngoài | Công cụ lập trình có agent đi kèm, đọc dữ liệu SpecGate qua MCP bằng token của người dùng; ghi là tùy chọn, tắt mặc định |
 
 Một người có thể là chủ ở workspace này và là thành viên ở workspace khác.
 
@@ -124,9 +130,11 @@ Một người có thể là chủ ở workspace này và là thành viên ở w
 - Chỉ dùng API key; gói thuê bao (ChatGPT Plus, Claude Pro…) không dùng được.
 - Hai bộ chuyển đổi mô hình: Anthropic và định dạng kiểu OpenAI.
 - Mọi lời gọi mô hình đi qua máy chủ SpecGate, không gọi từ trình duyệt.
-- Agent chỉ nhận chữ và trả lời bằng chữ: không tìm kiếm web, không đọc tệp hay ảnh, không chạy code.
+- Agent riêng chỉ nhận chữ và trả lời bằng chữ: không tìm kiếm web, không đọc tệp hay ảnh, không chạy code. Agent trong harness do harness quyết định, không nằm trong cam kết này.
+- Agent trong harness không phải agent riêng và không nằm trong cam kết mục 2.2: dữ liệu nó đọc qua MCP nằm ngoài tầm kiểm soát của SpecGate (BR-44). Nó đọc được cả tin trong kênh mà không cần highlight (BR-45).
 - Cần kết nối Internet; không có chế độ ngoại tuyến.
 - Giao diện mặc định tiếng Việt.
+- Qua MCP, đọc là chính; ghi là tùy chọn và tắt mặc định. Token MCP là thông tin đăng nhập cá nhân, không thay thế API key; không có thao tác MCP nào đặt, xem hay xóa key (UC18, UC19).
 
 ### 2.5. Giả định
 
@@ -151,6 +159,9 @@ Một người có thể là chủ ở workspace này và là thành viên ở w
 | Tên hiển thị của tài khoản | 40 ký tự |
 | Cấp của bảng phân công | tối đa 3 cấp (việc, việc con, việc con của việc con) |
 | Mô tả một việc trên bảng phân công | 200 ký tự |
+| Token MCP | Không tự hết hạn; thu hồi có hiệu lực ngay; mỗi kết quả MCP tối đa khoảng 20 000 ký tự |
+| Bản tổng hợp đọc qua MCP | Cắt ở khoảng 8 000 ký tự; cho biết độ dài đầy đủ |
+| Tin kênh đọc qua MCP | Mặc định 50 tin, tối đa 200 tin mỗi lần; đọc tiếp từ chỗ dừng |
 
 Các con số "khoảng" là đề xuất, nhóm có thể điều chỉnh (mục 9).
 
@@ -177,6 +188,8 @@ Các con số "khoảng" là đề xuất, nhóm có thể điều chỉnh (mụ
 | UC15 | Tóm tắt kênh và bản tổng hợp | Chủ workspace | Tổng hợp |
 | UC16 | Thành viên và cài đặt workspace | Thành viên, Chủ workspace | Thành viên |
 | UC17 | Tiếp tục làm việc khi mạng chập chờn | Người dùng | Kết nối |
+| UC18 | Quản lý token MCP | Người dùng | Truy cập MCP |
+| UC19 | Đọc dữ liệu nhóm qua MCP | Người dùng (qua agent trong harness) | Truy cập MCP |
 
 ---
 
@@ -673,7 +686,7 @@ Mỗi ca dùng cùng một mẫu: bảng thuộc tính, luồng chính, luồng 
 
 - **A.E1. Không còn là thành viên của workspace đã chọn**: hội thoại vẫn còn nhưng agent không nhận thông tin nhóm nữa.
 
-**Quy tắc:** BR-10, BR-11, BR-14. Ngoài các đoạn đã highlight, agent không đọc tin nào khác của người khác; việc ai đó nhắc tên mình cũng không làm tin đó lọt vào. Bản tóm tắt kênh (`/summarize`) không tính là tin của mình, kể cả khi mình là chủ. Agent được dặn nói rõ mình dựa vào ý của ai.
+**Quy tắc:** BR-10, BR-11, BR-14. Ngoài các đoạn đã highlight, agent riêng không đọc tin nào khác của người khác; việc ai đó nhắc tên mình cũng không làm tin đó lọt vào. Bản tóm tắt kênh (`/summarize`) không tính là tin của mình, kể cả khi mình là chủ. Agent được dặn nói rõ mình dựa vào ý của ai. Agent trong harness đọc khung này qua MCP (FR-149); khác agent riêng, nó đọc được cả tin trong kênh (BR-45).
 
 **Biểu đồ hoạt động**
 
@@ -1077,7 +1090,7 @@ Mỗi ca dùng cùng một mẫu: bảng thuộc tính, luồng chính, luồng 
 - **E1. Tin trống**: không gửi.
 - **E2. Lệnh sai cú pháp**: hệ thống trả tin hướng dẫn cú pháp đúng.
 
-**Quy tắc:** BR-19, BR-20. Không agent nào tự trả lời trong kênh; nhắc tên người hay agent không làm agent nào lên tiếng.
+**Quy tắc:** BR-19, BR-20. Không agent nào tự trả lời trong kênh; nhắc tên người hay agent không làm agent nào lên tiếng. Qua MCP, agent trong harness đọc được tin trong kênh (FR-148, BR-45) và chỉ gửi tin khi bật quyền ghi (FR-156); tin bắt đầu bằng "/" không gửi qua MCP (BR-47).
 
 **Biểu đồ hoạt động**
 
@@ -1125,7 +1138,7 @@ Mỗi ca dùng cùng một mẫu: bảng thuộc tính, luồng chính, luồng 
 - **E1. Thành viên sửa chữ ở giữa đoạn**: hộp thoại báo chỉ được thu hẹp hai đầu; nút lưu bị khóa. Muốn bỏ một vế ở giữa thì bôi đen lại thành hai đoạn riêng.
 - **E2. Đã đủ khoảng 30 highlight trong workspace này**: không lưu; hệ thống nhắc tự bỏ bớt trước. Hệ thống không tự xóa highlight cũ.
 
-**Quy tắc:** BR-11, BR-12, BR-22. Mỗi đoạn trong một highlight giữ người nói và tin gốc riêng; agent không gộp lời hai người. Highlight lưu nguyên văn tại lúc chọn; nếu nguồn bị xóa, highlight vẫn còn.
+**Quy tắc:** BR-11, BR-12, BR-22. Mỗi đoạn trong một highlight giữ người nói và tin gốc riêng; agent không gộp lời hai người. Highlight lưu nguyên văn tại lúc chọn; nếu nguồn bị xóa, highlight vẫn còn. Qua MCP, highlight này đọc được trong harness bằng thao tác "Liệt kê highlight" (FR-150), vẫn kèm người nói.
 
 **Biểu đồ hoạt động**
 
@@ -1249,7 +1262,7 @@ Mỗi ca dùng cùng một mẫu: bảng thuộc tính, luồng chính, luồng 
 - **C.E3. Số thẻ không tồn tại, hoặc là ghi chú**: báo lỗi.
 - **C.E4. Lệnh nằm trong tin không do người gõ** (ví dụ trong thẻ trích dẫn lời agent): không thực hiện.
 
-**Quy tắc:** BR-20, BR-21, BR-23. Cột Đã loại luôn hiển thị, để nhóm và agent nhớ những gì đã bị gạt bỏ và vì sao.
+**Quy tắc:** BR-20, BR-21, BR-23. Cột Đã loại luôn hiển thị, để nhóm và agent nhớ những gì đã bị gạt bỏ và vì sao. Qua MCP, harness đọc được bảng (FR-145); thêm ý hoặc ghi chú chỉ khi bật quyền ghi (FR-156); chốt, loại và chuyển sang Đang bàn không làm được qua MCP (BR-47).
 
 **Biểu đồ hoạt động**
 
@@ -1332,7 +1345,7 @@ Mỗi ca dùng cùng một mẫu: bảng thuộc tính, luồng chính, luồng 
 
 - **B.E1. Người không phải chủ gõ `/brief`**: hệ thống trả lời đây là quyền của chủ workspace.
 
-**Quy tắc:** BR-24.
+**Quy tắc:** BR-24. Qua MCP, harness không chạy được `/summarize` hay `/brief` (BR-47); bản tổng hợp mới nhất đọc được bằng thao tác "Bản tổng hợp" (FR-146).
 
 **Biểu đồ hoạt động**
 
@@ -1436,37 +1449,43 @@ Mỗi ca dùng cùng một mẫu: bảng thuộc tính, luồng chính, luồng 
 *Kích hoạt:* Mở trang "Bảng phân công" trên cột bên, hoặc gõ `/task` trong kênh  
 *Tiền điều kiện:* Là thành viên workspace chung
 
-**Luồng chính (thêm việc trên trang)**
+**Luồng chính (chủ thêm việc trên trang)**
 
-1. Thành viên mở trang "Bảng phân công". Trang hiện cây việc: mỗi việc là một khung có "việc N", mô tả, người phụ trách (hoặc "Chưa có người phụ trách") và trạng thái; việc con nằm trong khung của việc cha, việc cha hiện "x/y việc con xong". Đầu trang ghi số việc đang làm, số việc xong và số việc của người đang xem.
-2. Thành viên gõ mô tả (tối đa 200 ký tự) vào ô ở cuối cây ("Thêm việc lớn, ví dụ: tìm ý tưởng đề tài") và thêm.
-3. Hệ thống tạo việc ở cấp cao nhất, đứng tên người tạo, trạng thái "Đang làm", số việc tăng dần trong workspace.
-4. Kênh "chung" hiện tin hệ thống, ví dụ "Long tự nhận việc 4: dựng runner."
-5. Từ câu hỏi tiếp theo, agent của mọi thành viên đọc được việc mới (khung "Agent đang đọc" có mục Bảng phân công).
+1. Chủ mở trang "Bảng phân công", gõ mô tả (tối đa 200 ký tự) vào ô ở cuối cây ("Thêm việc lớn, ví dụ: tìm ý tưởng đề tài") và thêm. (xem C.E5)
+2. Hệ thống tạo việc ở cấp cao nhất, trạng thái "Cần làm", số việc tăng dần trong workspace. Việc mới luôn bắt đầu ở "Cần làm", kể cả khi đã giao cho ai (xem C.A2).
+3. Kênh "chung" hiện tin hệ thống về việc mới: việc gì, thuộc việc nào, ai phụ trách, ai giao.
+4. Từ câu hỏi tiếp theo, agent của mọi thành viên đọc các việc chưa xong, kèm người phụ trách, việc cha, hạn chót và việc đã quá hạn (FR-125).
+
+Trang hiện cây việc: mỗi việc là một khung có "việc N", mô tả, người phụ trách (hoặc "Chưa có người phụ trách"), trạng thái và hạn chót nếu có; việc con nằm trong khung của việc cha, việc cha hiện "x/y việc con xong". Đầu trang ghi số việc đang làm, số việc xong và số việc của người đang xem.
 
 **Luồng thay thế**
 
-- **C.A1. Thêm việc con**: thành viên bấm nút thêm việc con trên khung của một việc cấp 1 hoặc cấp 2 và gõ ngay trong khung đó, không mở hộp thoại. Tin hệ thống ghi việc cha, ví dụ "việc 5 (thuộc việc 1)".
-- **C.A2. Chủ giao việc khi thêm**: chủ chọn người phụ trách là một thành viên bất kỳ, "Tôi (‹tên›)", hoặc "Chưa có người phụ trách". Tin hệ thống ghi "‹chủ› đã giao việc N cho ‹tên›: …" hoặc "… Việc này chưa có người phụ trách."
-- **C.A3. Nhận việc**: thành viên bấm "Nhận" ở một việc chưa có người phụ trách và chưa xong; việc đứng tên người đó.
-- **C.A4. Đánh dấu xong, mở lại**: người phụ trách đánh dấu việc của mình là xong hoặc mở lại, kể cả khi bảng đang khóa. Chủ đổi được trạng thái việc của người khác khi bảng chưa khóa.
-- **C.A5. Chủ sửa hoặc giao lại**: chủ chọn "Sửa việc N", đổi mô tả hoặc người phụ trách (kể cả giao cho chính mình hoặc để trống).
-- **C.A6. Chủ xóa việc**: chủ chọn xóa và xác nhận "Xóa việc N?"; việc đó và mọi việc con của nó bị xóa.
-- **C.A7. Lệnh trong kênh**: thành viên gõ `/task <mô tả>`; hệ thống tạo việc cấp cao nhất đứng tên người gõ và kênh hiện tin hệ thống. Chủ gõ `/task @tên <mô tả>` để giao việc cho người đó.
-- **C.A8. Khóa và mở khóa**: chủ bấm "Khóa bảng" hoặc "Mở khóa"; kênh "chung" hiện tin hệ thống. Khi khóa, trang hiện dải "Bảng đang khóa. Người phụ trách vẫn đánh dấu xong được việc của mình."
-- **C.A9. Thành viên rời hoặc bị xóa** (A.A4, A.A5): các việc chưa xong của người đó thành chưa có người phụ trách, kể cả khi bảng đang khóa; việc đã xong giữ tên. Kênh "chung" hiện tin, ví dụ "Long đã rời workspace. Việc 3 và việc 5 hiện chưa có người phụ trách."
+- **C.A1. Thêm việc con**: chủ bấm nút thêm việc con trên khung của một việc cấp 1 hoặc cấp 2 và gõ ngay trong khung đó. Tin hệ thống ghi việc cha, ví dụ "việc 5 (thuộc việc 1)".
+- **C.A2. Giao việc**: chủ chọn người phụ trách là một thành viên bất kỳ, "Tôi (‹tên›)", hoặc "Chưa có người phụ trách", khi thêm việc hoặc sửa sau đó. Tin hệ thống ghi "‹chủ› đã giao việc N cho ‹tên›: …".
+- **C.A3. Nhận việc**: thành viên bấm "Nhận việc" ở một việc chưa có người phụ trách và chưa xong; việc đứng tên người đó và chuyển sang "Đang làm". Kênh "chung" có tin hệ thống.
+- **C.A4. Bỏ nhận**: người phụ trách bấm "Bỏ nhận" khi không làm được nữa; việc về "Cần làm" và chưa có người phụ trách.
+- **C.A5. Chuyển cột**: người phụ trách chuyển việc của mình giữa "Cần làm", "Đang làm" và "Xong", kể cả khi bảng hoặc việc đang khóa. Chủ chuyển việc của bất kỳ ai khi bảng chưa khóa.
+- **C.A6. Sửa hoặc giao lại**: chủ sửa mô tả, hoặc đổi người phụ trách (kể cả giao cho chính mình, hoặc để trống).
+- **C.A7. Đặt hoặc bỏ hạn chót**: chủ đặt hoặc bỏ hạn chót của một việc (FR-159). Khi hạn đã qua mà việc chưa xong, kênh "chung" có đúng một tin hệ thống.
+- **C.A8. Chủ xóa việc**: chủ chọn xóa và xác nhận "Xóa việc N?"; mọi việc con của nó bị xóa theo.
+- **C.A9. Lệnh trong kênh**: chủ gõ `/task <mô tả>` để tạo việc cấp cao nhất ở "Cần làm", hoặc `/task @tên <mô tả>` để giao luôn cho người đó.
+- **C.A10. Khóa từng việc**: chủ khóa một việc. Khi đó không ai nhận, bỏ nhận, giao lại, sửa, thêm việc con hay xóa việc đó, cho tới khi chủ mở khóa.
+- **C.A11. Khóa và mở khóa cả bảng**: chủ bấm "Khóa bảng" hoặc "Mở khóa"; kênh "chung" hiện tin hệ thống. Khi khóa, trang hiện dải "Bảng đang khóa. Người phụ trách vẫn chuyển được việc của mình."
+- **C.A12. Thành viên rời hoặc bị xóa** (A.A4, A.A5): các việc chưa xong của người đó thành chưa có người phụ trách, kể cả khi bảng hay việc đang khóa; việc đã xong giữ tên. Kênh "chung" hiện tin liệt kê các việc đó, ví dụ "Long đã rời workspace. Việc 3 và việc 5 hiện chưa có người phụ trách."
 
 **Ngoại lệ**
 
-- **C.E1. Bảng đang khóa**: thêm, sửa, xóa, giao lại và nhận việc đều bị từ chối, kể cả bằng `/task`; hệ thống báo "Bảng phân công đang khóa. Chủ workspace mở khóa thì mới thêm, sửa, giao hay nhận việc được."
-- **C.E2. Thành viên không phải chủ giao việc cho người khác** (`/task @tên`): hệ thống trả lời "Chỉ chủ workspace giao việc cho người khác. Gõ /task <mô tả> để tự nhận một việc." Trên trang, thành viên không có ô chọn người phụ trách; nút sửa, xóa, khóa chỉ chủ thấy, và máy chủ vẫn kiểm quyền.
+- **C.E1. Bảng đang khóa**: thêm, sửa, xóa, giao lại, nhận và bỏ nhận đều bị từ chối, kể cả bằng `/task`; hệ thống báo "Bảng phân công đang khóa. Chủ workspace mở khóa thì mới thêm, sửa, giao hay nhận việc được." Chuyển cột của người phụ trách vẫn được (C.A5).
+- **C.E2. Thành viên không phải chủ thêm việc hoặc giao việc**: từ chối. Gõ `/task` của thành viên, hệ thống nhắc "Chỉ chủ workspace thêm việc. Để nhận một việc đang chờ, mở Bảng phân công." Trên trang, thành viên không thấy nút thêm, sửa, xóa, khóa hay ô chọn người phụ trách; máy chủ vẫn kiểm quyền.
 - **C.E3. Thêm việc con dưới việc cấp 3**: không có nút; máy chủ báo "Bảng phân công chỉ chia tối đa 3 cấp việc."
 - **C.E4. Nhận việc đã có người phụ trách hoặc đã xong**: báo "Việc N đã có người phụ trách." hoặc "Việc N đã xong."
 - **C.E5. Mô tả trống hoặc quá 200 ký tự**: báo "Mô tả việc đang trống." hoặc "Mô tả việc tối đa 200 ký tự."; không tạo.
 - **C.E6. `/task` không kèm mô tả**: hệ thống trả lời cách dùng lệnh.
 - **C.E7. Giao cho người không còn là thành viên**: báo "Người này không còn là thành viên của workspace."
+- **C.E8. Hạn chót không sau thời điểm hiện tại**: không lưu; báo "Hạn chót phải sau thời điểm hiện tại."
+- **C.E9. Xóa việc cha khi còn việc con đang khóa**: không xóa; báo "Việc N còn việc con đang khóa."
 
-**Quy tắc:** BR-20, BR-35 – BR-39.
+**Quy tắc:** BR-20, BR-35 – BR-39. Qua MCP, harness đọc được bảng phân công (FR-147); tạo việc hoặc đổi trạng thái việc qua MCP chỉ khi bật quyền ghi (FR-156); giao việc và khóa bảng không làm được qua MCP (BR-47).
 
 **Biểu đồ hoạt động**
 
@@ -1537,7 +1556,129 @@ Mỗi ca dùng cùng một mẫu: bảng thuộc tính, luồng chính, luồng 
 
 ---
 
-## 5. Yêu cầu chức năng
+### 4.11. Truy cập qua MCP
+
+Ca này mở cửa thứ hai cho agent trong harness (Claude Code, Antigravity, Cursor, Codex, Copilot). Mô tả chi tiết và lý do nằm ở [flow.md](flow.md) mục 15. Mọi lời gọi chạy bằng token của người dùng và đi qua backend như khi dùng website. Đợt đầu chỉ đọc; thao tác ghi là tùy chọn, tắt mặc định (FR-156).
+
+#### UC18. Quản lý token MCP
+
+| Thuộc tính | Nội dung |
+| --- | --- |
+| Tác nhân chính | Người dùng |
+| Mục tiêu | Cho harness đăng nhập vào MCP mà không dùng phiên đăng nhập website và không dán mật khẩu |
+| Tiền điều kiện | Đã đăng nhập. Không cần API key |
+| Kích hoạt | Mở "Token truy cập" cạnh "Key và mô hình"; bấm "Thu hồi" trên một token |
+| Hậu điều kiện thành công | Token mới dùng được ngay từ harness; token đã thu hồi bị từ chối ở lần gọi sau |
+| Yêu cầu | FR-133 – FR-138 |
+
+##### Phần A. Tạo token
+
+**Luồng chính**
+
+1. Người dùng bấm "Tạo token", đặt tên gợi nhớ (ví dụ "Claude Code trên laptop") và bấm "Tạo". (xem A.E1, A.E2)
+2. Hệ thống sinh token bắt đầu bằng "sgt_", lưu dạng băm, hiện đúng một lần kèm nút "Sao chép" và lời nhắc không xem lại được.
+3. Người dùng đặt token vào biến môi trường của harness. Danh sách hiện token mới với tên, vài ký tự đầu, ngày tạo và lần dùng gần nhất.
+
+**Luồng thay thế**
+
+- **A.A1. Làm mất token**: tạo token mới; token cũ vẫn dùng được cho đến khi thu hồi.
+
+**Ngoại lệ**
+
+- **A.E1. Tên trống**: không tạo; chỉ rõ ô tên.
+- **A.E2. Không tạo được vì lỗi mạng hoặc máy chủ**: không hiện token nào; người dùng thử lại.
+
+**Biểu đồ hoạt động**
+
+![Biểu đồ hoạt động UC18 - Phần A: Tạo token MCP](../uml/img/act-uc18a.svg)
+
+*Biểu đồ hoạt động UC18 - Phần A: Tạo token MCP. Mã nguồn: [uc18a-create-token.puml](../uml/activity/uc18a-create-token.puml)*
+
+**Biểu đồ tuần tự**
+
+![Biểu đồ tuần tự UC18 - Phần A: Tạo token MCP](../uml/img/seq-uc18a.svg)
+
+*Biểu đồ tuần tự UC18 - Phần A: Tạo token MCP. Mã nguồn: [uc18a-create-token.puml](../uml/sequence/uc18a-create-token.puml)*
+
+##### Phần B. Thu hồi token
+
+**Luồng chính**
+
+1. Người dùng bấm "Thu hồi" trên một token và xác nhận trong hộp thoại. (xem B.E1)
+2. Token mất hiệu lực ngay và biến mất khỏi danh sách.
+
+**Ngoại lệ**
+
+- **B.E1. Token không phải của mình, hoặc đã không còn**: báo "không tìm thấy", như thể token không tồn tại.
+
+**Quy tắc:** BR-42, BR-43. Danh sách token không bao giờ chứa token đầy đủ.
+
+**Biểu đồ hoạt động**
+
+![Biểu đồ hoạt động UC18 - Phần B: Thu hồi token MCP](../uml/img/act-uc18b.svg)
+
+*Biểu đồ hoạt động UC18 - Phần B: Thu hồi token MCP. Mã nguồn: [uc18b-revoke-token.puml](../uml/activity/uc18b-revoke-token.puml)*
+
+**Biểu đồ tuần tự**
+
+![Biểu đồ tuần tự UC18 - Phần B: Thu hồi token MCP](../uml/img/seq-uc18b.svg)
+
+*Biểu đồ tuần tự UC18 - Phần B: Thu hồi token MCP. Mã nguồn: [uc18b-revoke-token.puml](../uml/sequence/uc18b-revoke-token.puml)*
+
+#### UC19. Đọc dữ liệu nhóm qua MCP
+
+| Thuộc tính | Nội dung |
+| --- | --- |
+| Tác nhân chính | Người dùng (qua agent trong harness) |
+| Tác nhân phụ | Harness; MCP server của SpecGate |
+| Mục tiêu | Hỏi agent trong harness về workspace của mình mà không rời harness, với quyền đúng như trên website |
+| Tiền điều kiện | Có token MCP còn hiệu lực (UC18); là thành viên của workspace đang hỏi, hoặc là chủ hội thoại riêng đang hỏi |
+| Kích hoạt | Người dùng hỏi trong harness; harness xin danh sách thao tác khi khởi động |
+| Hậu điều kiện thành công | Kết quả trả cho harness đã được gọt và cắt, không chứa token, key hay mật khẩu; khi cờ ghi tắt thì không dữ liệu nào bị ghi |
+| Yêu cầu | FR-139 – FR-158 |
+
+**Luồng chính**
+
+1. Người dùng hỏi trong harness. Harness chọn thao tác, thường gọi "Danh sách workspace" trước để biết mã workspace. (xem E4)
+2. Máy chủ MCP chuyển nguyên token của người dùng xuống backend. (xem E1)
+3. Backend kiểm tra thành viên và quyền trên từng dữ liệu. (xem E2, E3)
+4. Máy chủ MCP gọt kết quả: bỏ trường giao diện, cắt đoạn quá dài và đánh dấu, đóng khung nội dung do người viết, giữ người nói.
+5. Harness trả lời người dùng. (xem E5)
+
+**Luồng thay thế**
+
+- **A1. Biết mình là ai và ở đâu**: "Tôi là ai" (tên, agent riêng đang dùng, 4 ký tự cuối của key), "Danh sách workspace", "Xem một workspace" (đề bài, thành viên kèm vai và agent, danh sách kênh).
+- **A2. Đọc bảng và công việc**: "Bảng ý tưởng" (bốn cột hoặc một cột), "Bản tổng hợp" (cắt ở khoảng 8 000 ký tự), "Bảng phân công" (ba cột, hạn chót, việc đã quá hạn, bảng có đang khóa không; lọc theo trạng thái hoặc người phụ trách).
+- **A3. Đọc tin trong kênh**: mặc định 50 tin, tối đa 200 tin mỗi lần, đọc tiếp từ chỗ dừng; mỗi tin ghi người nói (BR-45).
+- **A4. Đọc phần riêng**: "Ngữ cảnh một hội thoại" (khung "Agent đang đọc" của hội thoại của mình); "Liệt kê highlight" (highlight cho agent của mình, kèm người nói); "Yêu cầu tham gia" (của mình; chủ thấy thêm yêu cầu đang chờ duyệt, điểm mở 15).
+- **A5. Câu hỏi mẫu và tài liệu đọc sẵn**: "Xem lại việc của tôi", "Tóm tắt kênh", "Phác thảo ý tưởng". Nếu harness hỗ trợ, bản tổng hợp, bảng ý tưởng và bảng phân công gắn được vào ngữ cảnh khi người dùng cho phép.
+- **A6. Ghi (tùy chọn, tắt mặc định)**: khi người vận hành bật cờ và token có quyền ghi, harness có thêm: gửi tin vào kênh dưới tên người dùng, thêm ý hoặc ghi chú, tạo việc, đổi trạng thái việc (Cần làm, Đang làm, Xong), hỏi agent riêng (trả một lần khi xong), và gửi câu trả lời đó vào kênh dưới dạng thẻ trích dẫn. Backend kiểm quyền từng thao tác (FR-156, FR-158).
+
+**Ngoại lệ**
+
+- **E1. Token thiếu, sai, hết hiệu lực hoặc đã thu hồi**: harness nhận lỗi chưa đăng nhập, kèm hướng dẫn tạo token mới (UC18).
+- **E2. Không phải thành viên workspace đang hỏi**: lỗi "chưa là thành viên", không trả kết quả rỗng.
+- **E3. Hỏi hội thoại riêng của người khác**: lỗi "không tìm thấy".
+- **E4. Thao tác ghi khi cờ tắt hoặc token không có quyền ghi**: không có công cụ tương ứng; harness chỉ thấy thao tác đọc (BR-46).
+- **E5. Backend không phản hồi**: harness nhận lỗi rõ ràng, không nhận dữ liệu cũ mà không báo.
+
+**Quy tắc:** BR-44 – BR-48. Harness đọc tin kênh không cần highlight; đây là ngoại lệ có chủ đích của BR-11 (BR-45).
+
+**Biểu đồ hoạt động**
+
+![Biểu đồ hoạt động UC19: Đọc dữ liệu nhóm qua MCP](../uml/img/act-uc19.svg)
+
+*Biểu đồ hoạt động UC19: Đọc dữ liệu nhóm qua MCP. Mã nguồn: [uc19-mcp-read.puml](../uml/activity/uc19-mcp-read.puml)*
+
+**Biểu đồ tuần tự**
+
+![Biểu đồ tuần tự UC19: Đọc dữ liệu nhóm qua MCP](../uml/img/seq-uc19.svg)
+
+*Biểu đồ tuần tự UC19: Đọc dữ liệu nhóm qua MCP. Mã nguồn: [uc19-mcp-read.puml](../uml/sequence/uc19-mcp-read.puml)*
+
+---
+
+## 5. Yêu cầu chức năng## 5. Yêu cầu chức năng
 
 Mỗi yêu cầu kiểm được bằng ít nhất một ca kiểm thử. Mức: **M** = bắt buộc trong đợt này; **T** = bản tối thiểu trong đợt này; **S** = làm sau.
 
@@ -1593,7 +1734,7 @@ Mỗi yêu cầu kiểm được bằng ít nhất một ca kiểm thử. Mức:
 | --- | --- | --- |
 | FR-31 | Mỗi hội thoại có ô "Ngữ cảnh nhóm" chọn tối đa một workspace chung mình là thành viên; đổi hoặc bỏ bất cứ lúc nào; hội thoại mới chọn được trước câu hỏi đầu | M |
 | FR-32 | Hội thoại có ngữ cảnh nhóm có biểu tượng riêng trong danh sách | M |
-| FR-33 | Mỗi câu hỏi gửi kèm: đề bài; thành viên (tên, chủ, vai, agent); ý đã chốt và đã loại kèm lý do và lời dặn không đề xuất lại; tin của mình; highlight cho agent của mình. Không gửi tin nào khác của người khác | M |
+| FR-33 | Mỗi câu hỏi gửi kèm: đề bài; thành viên (tên, chủ, vai, agent); ý đã chốt và đã loại kèm lý do và lời dặn không đề xuất lại; tin của mình; highlight cho agent của mình. Không gửi tin nào khác của người khác. Agent trong harness đọc khung này qua MCP (FR-149) | M |
 | FR-34 | Ngữ cảnh được lấy mới ở mỗi câu hỏi | M |
 | FR-35 | Tin của mình và highlight xếp chung một dòng thời gian, mỗi mục ghi giờ, kênh, người nói và tin đang trả lời | M |
 | FR-36 | Khung "Agent đang đọc" hiện đúng nội dung FR-33; sửa được vai trong nhóm và bỏ được highlight ngay trong khung | M |
@@ -1692,16 +1833,17 @@ Mỗi yêu cầu kiểm được bằng ít nhất một ca kiểm thử. Mức:
 | FR-104 | Chủ đổi mã tham gia; mã cũ hết hiệu lực ngay | M |
 | FR-105 | Chủ tạo kênh mới với tên hợp lệ, không trùng | M |
 | FR-106 | Chủ đổi tên và chế độ hiển thị của workspace | M |
-| FR-117 | Mỗi workspace chung có một bảng phân công (trang "Bảng phân công"); mỗi việc có số riêng ghi "việc N", mô tả tối đa 200 ký tự, người phụ trách hoặc "chưa có người phụ trách", trạng thái Đang làm hoặc Xong | M |
-| FR-118 | Việc xếp thành cây tối đa 3 cấp; việc con nằm trong khung việc cha; việc cha hiện số việc con đã xong trên tổng số; mở và thu gọn được | M |
-| FR-119 | Thành viên tạo việc đứng tên mình (cấp cao nhất hoặc việc con) và nhận việc chưa có người phụ trách, chưa xong; không giao việc cho người khác | M |
-| FR-120 | Chủ giao việc cho bất kỳ thành viên nào, kể cả chính mình, hoặc để trống; sửa mô tả, giao lại và xóa việc; xóa một việc xóa luôn các việc con, có hộp xác nhận | M |
-| FR-121 | Người phụ trách đánh dấu xong hoặc mở lại việc của mình; chủ đổi trạng thái việc của người khác khi bảng chưa khóa | M |
-| FR-122 | `/task <mô tả>` tạo việc cấp cao nhất đứng tên người gõ; chủ thêm `@tên` để giao; mỗi việc mới có tin hệ thống ghi việc gì, thuộc việc nào, ai phụ trách, ai giao | M |
-| FR-123 | Chủ khóa và mở khóa bảng; khi khóa, không ai thêm, sửa, xóa, giao lại hay nhận việc, kể cả bằng `/task`; người phụ trách vẫn đánh dấu xong được; mỗi lần khóa hoặc mở có tin hệ thống ở kênh "chung" | M |
-| FR-124 | Thành viên rời hoặc bị xóa thì các việc chưa xong của họ thành chưa có người phụ trách, kể cả khi bảng đang khóa; kênh "chung" có tin liệt kê các việc đó | M |
-| FR-125 | Ngữ cảnh agent của mọi thành viên gồm các việc chưa xong, mỗi việc kèm người phụ trách và việc cha nếu có; việc đã xong không gửi | M |
+| FR-117 | Mỗi workspace chung có một bảng phân công; mỗi việc có số riêng ghi "việc N", mô tả tối đa 200 ký tự, người phụ trách hoặc "chưa có người phụ trách", và một trong ba trạng thái Cần làm, Đang làm, Xong | M |
+| FR-118 | Việc xếp thành cây tối đa 3 cấp; việc con nằm trong khung việc cha; việc cha hiện số việc con đã xong trên tổng số; mở và thu gọn được; bảng không có mức ưu tiên | M |
+| FR-119 | Thành viên không thêm việc; thành viên chỉ nhận việc chưa có người phụ trách (việc chuyển sang Đang làm) và bỏ nhận việc của mình (việc về Cần làm); việc đã xong không nhận hay bỏ nhận được | M |
+| FR-120 | Chủ thêm, sửa, giao, giao lại và xóa việc; chủ giao được cho bất kỳ thành viên nào, kể cả chính mình, hoặc để trống; xóa một việc xóa luôn việc con, có hộp xác nhận | M |
+| FR-121 | Người phụ trách chuyển việc của mình giữa ba cột; chủ chuyển việc của bất kỳ ai khi bảng chưa khóa; khi khóa từng việc hay khóa cả bảng, người phụ trách vẫn chuyển cột được | M |
+| FR-122 | `/task <mô tả>` chỉ chủ dùng được, tạo việc cấp cao nhất ở Cần làm; `/task @tên <mô tả>` giao luôn; thành viên gõ `/task` thì hệ thống nhắc chỉ chủ thêm việc và chỉ đường tới trang Bảng phân công; mỗi việc mới có tin hệ thống ghi việc gì, thuộc việc nào, ai phụ trách, ai giao | M |
+| FR-123 | Chủ khóa và mở khóa từng việc hoặc cả bảng. Khóa từng việc chặn nhận, bỏ nhận, giao lại, sửa, thêm việc con và xóa việc đó. Khóa cả bảng chặn thêm, sửa, xóa, giao lại, nhận và bỏ nhận, kể cả bằng `/task`. Mỗi lần khóa hoặc mở có tin hệ thống ở kênh "chung" | M |
+| FR-124 | Thành viên rời hoặc bị xóa thì các việc chưa xong của họ thành chưa có người phụ trách, kể cả khi bảng hay việc đang khóa; việc đã xong giữ tên; kênh "chung" có tin liệt kê các việc đó | M |
+| FR-125 | Agent của mọi thành viên nhận các việc chưa xong, mỗi việc kèm người phụ trách, việc cha nếu có, hạn chót nếu có và việc đã quá hạn; việc đã xong không gửi | M |
 | FR-126 | Khung "Agent đang đọc" hiện mục Bảng phân công đúng như phần agent nhận | M |
+| FR-159 | Chủ đặt hoặc bỏ hạn chót của một việc; hạn chót phải sau thời điểm hiện tại; khi hạn đã qua mà việc chưa xong, kênh "chung" có đúng một tin hệ thống; đổi sang hạn mới thì báo lại khi hạn mới qua; trang Bảng phân công đánh dấu việc sắp tới hạn và việc quá hạn | M |
 | FR-107 | Mất kết nối thì hiện dải báo và khóa nút gửi | M |
 | FR-108 | Chữ đang soạn được giữ trên trình duyệt qua mất mạng và tải lại trang | M |
 | FR-109 | Tự kết nối lại khi có mạng; kênh hiện bù tin đã lỡ | M |
@@ -1712,6 +1854,37 @@ Mỗi yêu cầu kiểm được bằng ít nhất một ca kiểm thử. Mức:
 | FR-130 | File đính kèm hiện trên ô soạn với tên, dung lượng và phần bị cắt; người dùng bỏ file bất kỳ lúc nào; xóa hội thoại xóa luôn file | M |
 | FR-131 | System prompt chia khối theo độ ổn định: chỉ dẫn và trạng thái nhóm, rồi file đính kèm, rồi dòng thời gian; với Anthropic, mỗi khối và cuối hội thoại được đánh dấu cache để phần đầu lặp lại tính giá cache | M |
 | FR-132 | Mỗi câu trả lời lưu số token vào, số token đọc từ cache và số token ra do nhà cung cấp báo; số này hiện cạnh câu trả lời | S |
+
+### 5.9. Truy cập qua MCP (UC18–UC19)
+
+| Mã | Yêu cầu | Mức |
+| --- | --- | --- |
+| FR-133 | Màn "Token truy cập" nằm cạnh "Key và mô hình"; người dùng tạo token bằng một tên gợi nhớ tối đa 40 ký tự | M |
+| FR-134 | Token bắt đầu bằng "sgt_" và chỉ hiện đúng một lần sau khi tạo, kèm nút "Sao chép" và lời nhắc không xem lại được | M |
+| FR-135 | Danh sách token chỉ hiện tên, vài ký tự đầu, ngày tạo và lần dùng gần nhất; không bao giờ hiện token đầy đủ | M |
+| FR-136 | Thu hồi có hộp xác nhận; token mất hiệu lực ngay và lần gọi sau bị từ chối; token không tự hết hạn | M |
+| FR-137 | Thu hồi token không phải của mình hoặc không tồn tại đều báo như nhau: "không tìm thấy" | M |
+| FR-138 | Harness nối bằng địa chỉ server và token đặt trong biến môi trường; README có cấu hình mẫu cho Claude Code, Antigravity, Cursor, Copilot và Codex | M |
+| FR-139 | Mỗi lời gọi, máy chủ MCP chuyển nguyên token của người gọi xuống backend; không có token dùng chung và không giữ phiên | M |
+| FR-140 | Backend quyết quyền ở mọi thao tác, đọc và ghi; máy chủ MCP không tự quyết quyền | M |
+| FR-141 | Lỗi đăng nhập (thiếu, sai, hết hiệu lực, đã thu hồi) báo "chưa đăng nhập" kèm hướng dẫn tạo token mới; không phải thành viên báo "chưa là thành viên"; hội thoại của người khác báo "không tìm thấy" | M |
+| FR-142 | Thao tác "Tôi là ai" trả tên, agent riêng đang dùng và 4 ký tự cuối của key; chưa có key thì báo để nhắc nhập | M |
+| FR-143 | Thao tác "Danh sách workspace" trả các workspace là thành viên, kèm đề bài rút gọn, vai trò, số tin chưa đọc, số lần được nhắc tên và số yêu cầu đang chờ (nếu là chủ) | M |
+| FR-144 | Thao tác "Xem một workspace" trả đề bài, thành viên (tên, vai, chủ hay thành viên, agent đang dùng) và danh sách kênh | M |
+| FR-145 | Thao tác "Bảng ý tưởng" trả bốn cột hoặc một cột theo yêu cầu; mỗi thẻ ghi số, nội dung, người đưa lên và, với ý đã chốt hoặc đã loại, lý do | M |
+| FR-146 | Thao tác "Bản tổng hợp" trả bản mới nhất, cắt ở khoảng 8 000 ký tự, cho biết đã cắt và độ dài đầy đủ | M |
+| FR-147 | Thao tác "Bảng phân công" trả các việc ở ba cột, người phụ trách, hạn chót, việc đã quá hạn, và cho biết bảng có đang khóa không; lọc được theo trạng thái hoặc người phụ trách | M |
+| FR-148 | Thao tác "Tin trong kênh" trả mặc định 50 tin, tối đa 200 tin mỗi lần, có con trỏ để đọc tiếp; mỗi tin ghi người nói | M |
+| FR-149 | Thao tác "Ngữ cảnh một hội thoại" trả đúng khung "Agent đang đọc" của một hội thoại của chính người dùng | M |
+| FR-150 | Thao tác "Liệt kê highlight" trả highlight cho agent của chính người dùng, mỗi đoạn kèm người nói; lọc được theo workspace | M |
+| FR-151 | Thao tác "Yêu cầu tham gia" trả yêu cầu của mình; chủ workspace thấy thêm yêu cầu đang chờ duyệt (điểm mở 15) | T |
+| FR-152 | Kết quả là danh sách thì chia lượt; mỗi kết quả có trần khoảng 20 000 ký tự; kết quả bị cắt có đánh dấu | M |
+| FR-153 | Nội dung do người dùng viết (tin, ý, việc, nội dung highlight) khi trả về được đóng khung ghi rõ là dữ liệu, không phải lệnh | M |
+| FR-154 | Harness hỗ trợ tài liệu đọc sẵn có thể gắn bản tổng hợp, bảng ý tưởng và bảng phân công vào ngữ cảnh khi người dùng cho phép; harness không hỗ trợ thì dùng thao tác | T |
+| FR-155 | Có ba câu hỏi mẫu: "Xem lại việc của tôi" (việc sắp tới hạn, đã quá hạn, hoặc "Đang làm" quá ba ngày), "Tóm tắt kênh" (ghi rõ ai nói gì, lấy highlight làm trọng tâm), "Phác thảo ý tưởng" | T |
+| FR-156 | Thao tác ghi là tùy chọn, tắt mặc định: gửi tin vào kênh dưới tên người dùng, thêm ý hoặc ghi chú, tạo việc, đổi trạng thái việc sang Cần làm, Đang làm hoặc Xong, hỏi agent riêng (trả một lần khi xong), gửi câu trả lời đó vào kênh dưới dạng thẻ trích dẫn; chỉ có khi bật cờ cấu hình và token có quyền ghi | S |
+| FR-157 | Không có qua MCP, kể cả khi bật ghi, các việc liệt kê ở BR-47 | M |
+| FR-158 | Khi bật ghi, mỗi thao tác ghi được backend kiểm quyền như trên website; việc ghi được ghi nhận là do người dùng làm | S |
 
 ---
 
@@ -1754,12 +1927,19 @@ Mỗi yêu cầu kiểm được bằng ít nhất một ca kiểm thử. Mức:
 | BR-33 | Bản tóm tắt hội thoại đính kèm tối đa 4 lượt gốc |
 | BR-34 | Mã đăng nhập gửi qua email gồm 6 chữ số, dùng một lần, hết hạn sau 10 phút, lưu ở dạng băm; mã mới làm mã cũ hết hiệu lực; gửi cách nhau ít nhất 60 giây, tối đa 5 mã mỗi giờ cho một email; sai 5 lần thì mã hết hiệu lực |
 | BR-35 | Bảng phân công do con người viết và giao; agent không tự tạo, tự nhận hay tự đổi trạng thái việc; `/task` trong lời agent không chạy; số việc tách khỏi số ý và luôn ghi "việc N" |
-| BR-36 | Chủ giao việc cho bất kỳ thành viên nào, kể cả chính mình, và sửa, giao lại, xóa mọi việc; thành viên chỉ tự nhận việc cho mình; chỉ người phụ trách (hoặc chủ khi bảng chưa khóa) đổi trạng thái việc |
-| BR-37 | Cây việc tối đa 3 cấp; xóa một việc xóa luôn mọi việc con; mô tả việc tối đa 200 ký tự |
-| BR-38 | Khóa bảng chặn thêm, sửa, xóa, giao lại và nhận việc; không chặn người phụ trách đánh dấu xong, và không chặn việc gỡ người đã rời khỏi các việc chưa xong |
-| BR-39 | Agent chỉ nhận các việc chưa xong, kèm người phụ trách và việc cha |
+| BR-36 | Chủ thêm, giao, giao lại, sửa, đặt hạn chót và xóa mọi việc, kể cả việc cho chính mình. Thành viên không thêm việc; chỉ tự nhận việc chưa có người phụ trách và bỏ nhận việc của mình. Chỉ người phụ trách đổi cột việc của mình; chủ đổi cột việc của người khác khi bảng chưa khóa |
+| BR-37 | Cây việc tối đa 3 cấp; xóa một việc thì xóa luôn mọi việc con, trừ khi có việc con đang khóa; mô tả mỗi việc tối đa 200 ký tự; hạn chót chỉ chủ đặt và phải sau thời điểm hiện tại |
+| BR-38 | Khóa từng việc chặn nhận, bỏ nhận, giao lại, sửa, thêm việc con và xóa việc đó. Khóa cả bảng chặn thêm, sửa, xóa, giao lại, nhận và bỏ nhận, kể cả bằng `/task`. Cả hai mức không chặn người phụ trách đổi cột việc của mình. Khi thành viên rời hoặc bị xóa, hệ thống vẫn gỡ họ khỏi các việc chưa xong và báo ở kênh "chung" |
+| BR-39 | Agent của mọi thành viên chỉ nhận các việc chưa xong, mỗi việc kèm người phụ trách, việc cha, hạn chót nếu có và việc đã quá hạn; việc đã xong không gửi |
 | BR-40 | Chỉ nhận .pdf và .docx (không nhận .doc, không đọc chữ trong ảnh scan); mỗi file tối đa 10 MB; mỗi hội thoại tối đa 5 file; mỗi file gửi cho agent tối đa 60 000 ký tự |
 | BR-41 | Thông báo tối đa hai câu: chuyện gì xảy ra và người dùng làm gì tiếp; phần giải thích cách hệ thống hoạt động không đặt trong thông báo |
+| BR-42 | Token MCP là thông tin đăng nhập của đúng người tạo; quyền là quyền của người đó trên website, backend quyết mỗi lần gọi; không có token dùng chung |
+| BR-43 | Token hiện đúng một lần, chỉ lưu dạng băm; không tự hết hạn; thu hồi có hiệu lực ngay; mỗi người chỉ thu hồi được token của mình; token tách khỏi phiên đăng nhập trình duyệt |
+| BR-44 | Agent trong harness không phải agent riêng: không có tên trong nhóm, không hiện trong cột agent, không nhận các lời dặn SpecGate viết cho agent riêng; máy chủ MCP chỉ cung cấp người nói và lý do loại ý |
+| BR-45 | Agent trong harness đọc được mọi thứ người dùng xem được trên website, kể cả toàn bộ tin trong kênh, không cần highlight; đây là ngoại lệ có chủ đích của BR-11 và dữ liệu đó đi tới nhà cung cấp của harness người dùng chọn |
+| BR-46 | Đợt đầu chỉ đọc; thao tác ghi chỉ có khi người vận hành bật cờ cấu hình và token có quyền ghi; backend kiểm quyền ghi ở từng thao tác, không chỉ lúc nhận token |
+| BR-47 | Không thao tác nào qua MCP, kể cả khi bật ghi, làm được: đặt, xem hay xóa key; chốt, loại, hay chuyển ý sang Đang bàn; xóa thành viên hay tự rời; duyệt yêu cầu; đổi mã; sửa đề bài; khóa bảng hay khóa việc; giao việc; xóa hội thoại; theo dõi kênh theo thời gian thực. Tin gửi qua MCP bắt đầu bằng "/" bị từ chối |
+| BR-48 | Kết quả MCP có trần: tin kênh mặc định 50, tối đa 200 mỗi lần, đọc tiếp từ chỗ dừng; bản tổng hợp cắt ở khoảng 8 000 ký tự; mỗi kết quả khoảng 20 000 ký tự; phần bị cắt được đánh dấu; nội dung người viết được đóng khung như dữ liệu |
 
 Chi tiết loại, nguồn và truy vết của từng quy tắc: [business-rules.md](business-rules.md).
 
@@ -1786,6 +1966,12 @@ Chi tiết loại, nguồn và truy vết của từng quy tắc: [business-rule
 | NFR-15 | Kết nối | Cần Internet; xử lý mất kết nối theo UC17 |
 | NFR-16 | API | API có phiên bản trong đường dẫn (`/api/v1`); lỗi trả về dạng `{ "error": { "code", "message", "details" } }` |
 | NFR-17 | Chi phí | Phần prompt ít đổi đứng trước để nhà cung cấp dùng lại prompt cache; số token mỗi câu trả lời được lưu để đo chi phí |
+| NFR-18 | Bảo mật | MCP server không giữ token dùng chung, không giữ phiên, không lưu đệm kết quả của người này để trả cho người khác; chạy nhiều bản song song được |
+| NFR-19 | Bảo mật | Token, key đầy đủ và mật khẩu không xuất hiện trong log, kết quả trả về hay câu báo lỗi; có kiểm thử xác nhận |
+| NFR-20 | Bảo mật | Token MCP tách khỏi cookie phiên website; harness không bao giờ gửi cookie phiên; token trong cơ sở dữ liệu chỉ ở dạng băm |
+| NFR-21 | Hiệu năng | Thao tác MCP chạy trong dịch vụ riêng, không làm chậm website; `last_used_at` của token chỉ cập nhật tối đa một lần mỗi 60 giây |
+| NFR-22 | Tương thích | Nối được từ ít nhất hai harness khác nhau; danh sách thao tác trong README khớp đúng với mã và có kiểm thử đếm tự động |
+| NFR-23 | Triển khai | Trên máy chủ thật, proxy chuyển `/mcp` không qua basic auth và truyền dữ liệu ngay; server nhận đúng tên miền công khai, không chuyển hướng sai giao thức |
 
 ---
 
@@ -1801,12 +1987,15 @@ Chi tiết loại, nguồn và truy vết của từng quy tắc: [business-rule
 - Nhiều key hoặc nhiều agent cho một người.
 - Chế độ dùng khi mất mạng.
 - Mật khẩu riêng.
-- Hạn chót, mức ưu tiên cho việc trên bảng phân công.
+- Mức ưu tiên cho việc trên bảng phân công.
+- Qua MCP: đặt, xem hay xóa key; chốt hay loại ý; xóa thành viên hay tự rời; duyệt yêu cầu; đổi mã; sửa đề bài; khóa bảng; xóa hội thoại; theo dõi kênh theo thời gian thực (BR-47, FR-157).
 
 ### 8.2. Làm sau
 
 - Lệnh `/check` do chủ chủ động gọi: agent của chủ đối chiếu ý mới với bảng ý tưởng và chỉ ra chỗ trùng hoặc mâu thuẫn; không tự chốt, không tự loại, không tự chạy.
 - Mời thành viên qua email hoặc GitHub.
+- Ghi qua MCP (FR-156, FR-158): tùy chọn, bật bằng cờ cấu hình khi token có quyền ghi; hiện chưa bật.
+- Đăng nhập MCP bằng một nút bấm (OAuth, đăng ký động và tài liệu mô tả client); token vẫn là đường dự phòng (flow.md mục 15).
 - Dùng gói thuê bao qua kết nối từ ứng dụng của nhà cung cấp.
 - Sửa và xóa tin trong kênh.
 
@@ -1827,6 +2016,11 @@ Tài liệu ghi phương án đang áp dụng trong ngoặc; nhóm xác nhận h
 9. **Tin gốc bị sửa hoặc bị xóa thì highlight xử lý thế nào** (để sau, vì chưa có chức năng sửa và xóa tin).
 10. **Giữ cả vai trong nhóm và bảng phân công hay gộp làm một** (giữ cả hai: vai là việc lâu dài người đó tự ghi, việc trên bảng phân công là việc cụ thể trong một giai đoạn).
 11. **Giới hạn số việc chưa xong trên bảng phân công** (chưa giới hạn; chỉ giới hạn 3 cấp và 200 ký tự mỗi việc).
+12. **Có bật thao tác ghi qua MCP trong đợt này không** (không; cờ tắt mặc định, FR-156, BR-46).
+13. **Đường `/mcp` có đi qua basic auth của Caddy không** (không, đề xuất; cần review riêng vì đụng cấu hình máy chủ thật, NFR-23).
+14. **Token MCP có hết hạn không** (không, theo flow.md mục 15; người dùng tự thu hồi, BR-43).
+15. **Có mở "Yêu cầu tham gia" qua MCP không** (có, mức T; cắt được nếu thừa, FR-151).
+16. **Bảng ý tưởng qua MCP có trả cả cột Đề xuất và Đang bàn không** (có, theo flow.md mục 15; là ngoại lệ có chủ đích so với BR-11).
 
 ---
 
@@ -1851,10 +2045,24 @@ Tài liệu ghi phương án đang áp dụng trong ngoặc; nhóm xác nhận h
 | UC15 | FR-93 – FR-97 | BR-14, BR-24 |
 | UC16 | FR-98 – FR-106, FR-117 – FR-126 | BR-17, BR-18, BR-25, BR-32, BR-35 – BR-39 |
 | UC17 | FR-107 – FR-110 | |
+| UC18 | FR-133 – FR-138 | BR-42, BR-43 |
+| UC19 | FR-139 – FR-158 | BR-44 – BR-48 |
 
 ---
 
 ## 11. Thay đổi so với các bản trước
+
+### 11.00. Bản 0.6 so với bản 0.5
+
+Bản 0.6 thêm truy cập từ harness qua MCP theo [flow.md](flow.md) mục 15 (01/12/2026). Một bản nháp trước đó đã dựa vào kế hoạch [mcp-flow.md](mcp-flow.md), bỏ đọc tin kênh và bỏ tóm tắt kênh; bản này đã sửa lại theo flow.md. Mã mới tiếp tục ở cuối dãy.
+
+| Phần | Bản 0.5 | Bản 0.6 |
+| --- | --- | --- |
+| Truy cập từ harness | Không có | Token cá nhân, mười thao tác đọc, thao tác ghi là tùy chọn tắt mặc định (UC18, UC19; FR-133 – FR-158; BR-42 – BR-48; NFR-18 – NFR-23) |
+| Đọc tin kênh | Chỉ agent riêng, và chỉ qua highlight | Agent trong harness đọc được tin kênh không cần highlight, là ngoại lệ có chủ đích (BR-45) |
+| Lời dặn cho agent | Agent riêng được dặn | Agent trong harness không nhận lời dặn của SpecGate (BR-44) |
+| Bảng phân công | Thành viên tạo việc đứng tên mình; chưa có hạn chót; trạng thái Đang làm và Xong | Theo flow mục 13: chủ thêm việc và đặt hạn chót; thành viên nhận và bỏ nhận; trạng thái Cần làm, Đang làm, Xong; khóa từng việc và khóa cả bảng (FR-117 – FR-126, FR-159; BR-36 – BR-39) |
+| Điểm còn mở | 11 điểm | Thêm điểm 12 – 16 về MCP |
 
 ### 11.0. Bản 0.5 so với bản 0.4
 
@@ -1902,7 +2110,7 @@ Bản 0.3 viết lại theo `flow.md` đã chốt. Khi bản 0.2 khác flow, tà
 
 ## 12. Phụ lục: sơ đồ UML
 
-Mã nguồn PlantUML nằm trong thư mục [`uml/`](../uml/README.md), ảnh SVG trong `uml/img/`. Trong mục 4, mỗi phần luồng (mỗi ca không chia phần, hoặc mỗi Phần A, B, C của ca có chia phần) có ngay bên dưới một biểu đồ hoạt động và một biểu đồ tuần tự vẽ đúng luồng đó; ca có thực thể mang vòng đời có thêm biểu đồ trạng thái ở cuối ca. Phụ lục này gom lại mục lục và các biểu đồ dùng chung. Cách đọc ký hiệu: [diagram-reading-guide.md](diagram-reading-guide.md).
+Mã nguồn PlantUML nằm trong thư mục [`uml/`](../uml/README.md), ảnh SVG trong `uml/img/`. Trong mục 4, mỗi phần luồng (mỗi ca không chia phần, hoặc mỗi Phần A, B, C của ca có chia phần) có ngay bên dưới một biểu đồ hoạt động và một biểu đồ tuần tự vẽ đúng luồng đó; ca có thực thể mang vòng đời có thêm biểu đồ trạng thái ở cuối ca. Phụ lục này gom lại mục lục và các biểu đồ dùng chung. UC18 và UC19 có biểu đồ, đặt trong mục 4.11 và liệt kê ở mục 12.1. Cách đọc ký hiệu: [diagram-reading-guide.md](diagram-reading-guide.md).
 
 ### 12.1. Mục lục sơ đồ
 
@@ -1941,6 +2149,9 @@ Mã nguồn PlantUML nằm trong thư mục [`uml/`](../uml/README.md), ảnh SV
 | Hoạt động | Biểu đồ hoạt động UC16 - Phần B: Cấu hình workspace chung | [uc16b-settings.puml](../uml/activity/uc16b-settings.puml) | [SVG](../uml/img/act-uc16b.svg) |
 | Hoạt động | Biểu đồ hoạt động UC16 - Phần C: Bảng phân công | [uc16c-task-board.puml](../uml/activity/uc16c-task-board.puml) | [SVG](../uml/img/act-uc16c.svg) |
 | Hoạt động | Biểu đồ hoạt động UC17: Tiếp tục làm việc khi mạng chập chờn | [uc17-connection.puml](../uml/activity/uc17-connection.puml) | [SVG](../uml/img/act-uc17.svg) |
+| Hoạt động | Biểu đồ hoạt động UC18 - Phần A: Tạo token MCP | [uc18a-create-token.puml](../uml/activity/uc18a-create-token.puml) | [SVG](../uml/img/act-uc18a.svg) |
+| Hoạt động | Biểu đồ hoạt động UC18 - Phần B: Thu hồi token MCP | [uc18b-revoke-token.puml](../uml/activity/uc18b-revoke-token.puml) | [SVG](../uml/img/act-uc18b.svg) |
+| Hoạt động | Biểu đồ hoạt động UC19: Đọc dữ liệu nhóm qua MCP | [uc19-mcp-read.puml](../uml/activity/uc19-mcp-read.puml) | [SVG](../uml/img/act-uc19.svg) |
 | Tuần tự | Biểu đồ tuần tự UC01 - Phần A: Đăng ký hoặc đăng nhập | [uc01a-sign-in.puml](../uml/sequence/uc01a-sign-in.puml) | [SVG](../uml/img/seq-uc01a.svg) |
 | Tuần tự | Biểu đồ tuần tự UC01 - Phần B: Đăng xuất | [uc01b-sign-out.puml](../uml/sequence/uc01b-sign-out.puml) | [SVG](../uml/img/seq-uc01b.svg) |
 | Tuần tự | Biểu đồ tuần tự UC01 - Phần C: Đăng nhập bằng mã gửi qua email | [uc01c-email-sign-in.puml](../uml/sequence/uc01c-email-sign-in.puml) | [SVG](../uml/img/seq-uc01c.svg) |
@@ -1971,6 +2182,9 @@ Mã nguồn PlantUML nằm trong thư mục [`uml/`](../uml/README.md), ảnh SV
 | Tuần tự | Biểu đồ tuần tự UC16 - Phần B: Cấu hình workspace chung | [uc16b-settings.puml](../uml/sequence/uc16b-settings.puml) | [SVG](../uml/img/seq-uc16b.svg) |
 | Tuần tự | Biểu đồ tuần tự UC16 - Phần C: Bảng phân công | [uc16c-task-board.puml](../uml/sequence/uc16c-task-board.puml) | [SVG](../uml/img/seq-uc16c.svg) |
 | Tuần tự | Biểu đồ tuần tự UC17: Tiếp tục làm việc khi mạng chập chờn | [uc17-connection.puml](../uml/sequence/uc17-connection.puml) | [SVG](../uml/img/seq-uc17.svg) |
+| Tuần tự | Biểu đồ tuần tự UC18 - Phần A: Tạo token MCP | [uc18a-create-token.puml](../uml/sequence/uc18a-create-token.puml) | [SVG](../uml/img/seq-uc18a.svg) |
+| Tuần tự | Biểu đồ tuần tự UC18 - Phần B: Thu hồi token MCP | [uc18b-revoke-token.puml](../uml/sequence/uc18b-revoke-token.puml) | [SVG](../uml/img/seq-uc18b.svg) |
+| Tuần tự | Biểu đồ tuần tự UC19: Đọc dữ liệu nhóm qua MCP | [uc19-mcp-read.puml](../uml/sequence/uc19-mcp-read.puml) | [SVG](../uml/img/seq-uc19.svg) |
 | Trạng thái | Biểu đồ trạng thái: Highlight cho agent (Highlight) | [agent-highlight.puml](../uml/state/agent-highlight.puml) | [SVG](../uml/img/st-agent-highlight.svg) |
 | Trạng thái | Biểu đồ trạng thái: Câu trả lời của agent (Turn) | [answer-turn.puml](../uml/state/answer-turn.puml) | [SVG](../uml/img/st-answer-turn.svg) |
 | Trạng thái | Biểu đồ trạng thái: Ý trên bảng ý tưởng (BoardItem) | [board-item.puml](../uml/state/board-item.puml) | [SVG](../uml/img/st-board-item.svg) |

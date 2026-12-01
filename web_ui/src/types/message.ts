@@ -41,6 +41,8 @@ export interface QuoteCardBase {
   cutStart?: boolean;
   cutEnd?: boolean;
   ownerLeft?: boolean;
+  /** The passage with its Markdown recovered from the source turn; absent on older cards or edited passages. */
+  markdown?: string | null;
 }
 
 /** Cards are snapshots taken when sent. */

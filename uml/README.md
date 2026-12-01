@@ -45,6 +45,9 @@ Mã nguồn PlantUML cho các ca sử dụng trong [SRS 0.4](../docs/SRS.md), d�
 | Hoạt động | Biểu đồ hoạt động UC16 - Phần B: Cấu hình workspace chung | [uc16b-settings.puml](activity/uc16b-settings.puml) | [SVG](img/act-uc16b.svg) |
 | Hoạt động | Biểu đồ hoạt động UC16 - Phần C: Bảng phân công | [uc16c-task-board.puml](activity/uc16c-task-board.puml) | [SVG](img/act-uc16c.svg) |
 | Hoạt động | Biểu đồ hoạt động UC17: Tiếp tục làm việc khi mạng chập chờn | [uc17-connection.puml](activity/uc17-connection.puml) | [SVG](img/act-uc17.svg) |
+| Hoạt động | Biểu đồ hoạt động UC18 - Phần A: Tạo token MCP | [uc18a-create-token.puml](activity/uc18a-create-token.puml) | [SVG](img/act-uc18a.svg) |
+| Hoạt động | Biểu đồ hoạt động UC18 - Phần B: Thu hồi token MCP | [uc18b-revoke-token.puml](activity/uc18b-revoke-token.puml) | [SVG](img/act-uc18b.svg) |
+| Hoạt động | Biểu đồ hoạt động UC19: Đọc dữ liệu nhóm qua MCP | [uc19-mcp-read.puml](activity/uc19-mcp-read.puml) | [SVG](img/act-uc19.svg) |
 | Tuần tự | Biểu đồ tuần tự UC01 - Phần A: Đăng ký hoặc đăng nhập | [uc01a-sign-in.puml](sequence/uc01a-sign-in.puml) | [SVG](img/seq-uc01a.svg) |
 | Tuần tự | Biểu đồ tuần tự UC01 - Phần B: Đăng xuất | [uc01b-sign-out.puml](sequence/uc01b-sign-out.puml) | [SVG](img/seq-uc01b.svg) |
 | Tuần tự | Biểu đồ tuần tự UC01 - Phần C: Đăng nhập bằng mã gửi qua email | [uc01c-email-sign-in.puml](sequence/uc01c-email-sign-in.puml) | [SVG](img/seq-uc01c.svg) |
@@ -75,6 +78,9 @@ Mã nguồn PlantUML cho các ca sử dụng trong [SRS 0.4](../docs/SRS.md), d�
 | Tuần tự | Biểu đồ tuần tự UC16 - Phần B: Cấu hình workspace chung | [uc16b-settings.puml](sequence/uc16b-settings.puml) | [SVG](img/seq-uc16b.svg) |
 | Tuần tự | Biểu đồ tuần tự UC16 - Phần C: Bảng phân công | [uc16c-task-board.puml](sequence/uc16c-task-board.puml) | [SVG](img/seq-uc16c.svg) |
 | Tuần tự | Biểu đồ tuần tự UC17: Tiếp tục làm việc khi mạng chập chờn | [uc17-connection.puml](sequence/uc17-connection.puml) | [SVG](img/seq-uc17.svg) |
+| Tuần tự | Biểu đồ tuần tự UC18 - Phần A: Tạo token MCP | [uc18a-create-token.puml](sequence/uc18a-create-token.puml) | [SVG](img/seq-uc18a.svg) |
+| Tuần tự | Biểu đồ tuần tự UC18 - Phần B: Thu hồi token MCP | [uc18b-revoke-token.puml](sequence/uc18b-revoke-token.puml) | [SVG](img/seq-uc18b.svg) |
+| Tuần tự | Biểu đồ tuần tự UC19: Đọc dữ liệu nhóm qua MCP | [uc19-mcp-read.puml](sequence/uc19-mcp-read.puml) | [SVG](img/seq-uc19.svg) |
 | Trạng thái | Biểu đồ trạng thái: Highlight cho agent (Highlight) | [agent-highlight.puml](state/agent-highlight.puml) | [SVG](img/st-agent-highlight.svg) |
 | Trạng thái | Biểu đồ trạng thái: Câu trả lời của agent (Turn) | [answer-turn.puml](state/answer-turn.puml) | [SVG](img/st-answer-turn.svg) |
 | Trạng thái | Biểu đồ trạng thái: Ý trên bảng ý tưởng (BoardItem) | [board-item.puml](state/board-item.puml) | [SVG](img/st-board-item.svg) |

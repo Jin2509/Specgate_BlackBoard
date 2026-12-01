@@ -1,0 +1,46 @@
+' Sequence diagram of UC19: a harness calls an MCP read tool and the backend enforces the user's rights.
+@startuml seq-uc19
+!include ../_style.iuml
+title Biểu đồ tuần tự UC19: Đọc dữ liệu nhóm qua MCP
+autonumber
+
+actor "Người dùng" as A
+participant "Harness (agent)" as H
+control "MCP server" as M
+control "SpecGate backend" as B
+entity "Workspace, Message, Idea" as D
+
+A -> H : hỏi về workspace
+H -> M : tools/call "list_workspaces" (Bearer token)
+M -> B : GET /api/v1/... (chuyển nguyên token)
+alt E1 - token thiếu, sai, hết hiệu lực, đã thu hồi
+  B --> M : 401
+  M --> H : lỗi chưa đăng nhập
+else token hợp lệ
+  B -> D : danh sách workspace là thành viên
+  B --> M : dữ liệu
+  M -> M : gọt, cắt, đóng khung dữ liệu
+  M --> H : kết quả
+  H -> M : tools/call "read_idea_board" (workspaceId)
+  M -> B : GET /api/v1/workspaces/{id}/ideas
+  alt E2 - không phải thành viên
+    B --> M : 403
+    M --> H : lỗi "chưa là thành viên"
+  else là thành viên
+    B -> D : đọc bảng ý tưởng theo quyền
+    B --> M : dữ liệu
+    M --> H : bốn cột, đã gọt
+  end
+end
+opt A.A4 - hội thoại riêng của người khác
+  H -> M : tools/call "read_conversation_context" (id)
+  M -> B : GET /api/v1/conversations/{id}/context
+  B --> M : 404
+  M --> H : lỗi "không tìm thấy"
+end
+opt E4 - thao tác ghi khi cờ tắt
+  H -> M : tools/call "send_channel_message"
+  M --> H : lỗi "chỉ đọc" (không có công cụ ghi khi cờ tắt)
+end
+H --> A : trả lời kèm nguồn đã đọc
+@enduml

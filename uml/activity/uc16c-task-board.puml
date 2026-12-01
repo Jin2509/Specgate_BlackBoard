@@ -1,76 +1,39 @@
-' Activity diagram of UC16 part C: adding, claiming, assigning, finishing and locking tasks on the task board.
+' Activity diagram of UC16 part C: owner adds and assigns tasks, members claim and release them, locks and leaving members.
 @startuml act-uc16c
 !include ../_style.iuml
 title Biểu đồ hoạt động UC16 - Phần C: Bảng phân công
 
-|Thành viên|
+|Chủ workspace|
 start
-:(1) Mở trang "Bảng phân công"\nhoặc gõ /task trong kênh;
-:Chọn một việc cần làm;
+:(1) Thêm việc, giao việc, sửa,\nđặt hạn chót, xóa, hoặc gõ /task;
 |Hệ thống|
-if (Thao tác?) then (đánh dấu xong, mở lại)
-  if (Là người phụ trách?) then (có)
-    :[C.A4] Đổi trạng thái\n(kể cả khi bảng khóa);
-  elseif (Là chủ và bảng chưa khóa?) then (có)
-    :[C.A4] Đổi trạng thái;
-  else (không)
-    :Từ chối;
-  endif
-  stop
-elseif () then ([C.A8] khóa, mở khóa)
-  if (Là chủ?) then (có)
-    :Đổi khóa, tin hệ thống ở "chung";
-  else (không)
-    :Từ chối;
-  endif
-  stop
-else (thêm, nhận, sửa, giao, xóa)
-endif
-if (Bảng đang khóa?) then (có)
-  :[C.E1] Báo bảng đang khóa;
+if (Bảng hoặc việc đang khóa?) then (có)
+  :[C.E1] Từ chối, báo đang khóa;
   stop
 else (không)
 endif
-if (Thao tác?) then (thêm việc)
-  :(2) Nhập mô tả;
-  if (Mô tả trống hoặc quá 200 ký tự?) then (có)
-    :[C.E5] Không tạo;
-    stop
-  else (không)
-  endif
-  if (Giao cho người khác hoặc để trống?) then (có)
-    if (Là chủ?) then (không)
-      :[C.E2] Chỉ chủ giao việc;
-      stop
-    else (có)
-      :[C.A2] Chọn người phụ trách;
-    endif
-  else (không)
-  endif
-  if (Là việc con?) then (có)
-    if (Việc cha ở cấp 3?) then (có)
-      :[C.E3] Tối đa 3 cấp;
-      stop
-    else (không)
-      :[C.A1] Gắn vào việc cha;
-    endif
-  else (không)
-  endif
-  :(3) Tạo "việc N", Đang làm;
-  :(4) Tin hệ thống trong kênh;
-  :(5) Agent mọi thành viên đọc việc mới;
-elseif () then ([C.A3] nhận)
-  if (Chưa có người phụ trách và chưa xong?) then (có)
-    :Việc đứng tên người nhận;
-  else (không)
-    :[C.E4] Báo đã có người hoặc đã xong;
-  endif
-else ([C.A5][C.A6] sửa, giao lại, xóa)
-  if (Là chủ?) then (có)
-    :Sửa, giao lại, hoặc xóa\n(xóa kèm mọi việc con);
-  else (không)
-    :Từ chối;
-  endif
+if (Thêm việc cấp 3 trở xuống, mô tả hợp lệ?) then (không)
+  :[C.E3, C.E5] Báo lỗi, không tạo;
+  stop
+else (có)
 endif
+:(2) Việc mới ở "Cần làm",\nkênh "chung" có tin hệ thống;
+|Thành viên|
+:(3) Nhận việc chưa có người\nphụ trách [C.A3], hoặc bỏ nhận [C.A4];
+|Hệ thống|
+if (Việc còn trống và chưa xong?) then (không)
+  :[C.E4] Báo đã có người\nhoặc đã xong;
+  stop
+else (có)
+endif
+:(3) Việc chuyển "Đang làm", đứng tên người nhận;
+|Người phụ trách|
+:(4) Chuyển cột việc của mình\n[C.A5], kể cả khi đang khóa;
+|Chủ workspace|
+:(5) Khóa từng việc hoặc cả bảng\n[C.A10, C.A11];
+|Hệ thống|
+:(5) Kênh "chung" có tin hệ thống;
+|Hệ thống|
+:(6) Rời hoặc bị xóa:\nviệc chưa xong thành\nchưa có người phụ trách [C.A12];
 stop
 @enduml

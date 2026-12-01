@@ -1,168 +1,173 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
   <defs>
-    <radialGradient id="board" cx="62%" cy="40%" r="85%">
-      <stop offset="0" stop-color="#1f2421"/>
-      <stop offset="0.55" stop-color="#171a18"/>
-      <stop offset="1" stop-color="#111312"/>
+    <radialGradient id="slate" cx="55%" cy="38%" r="90%">
+      <stop offset="0" stop-color="#1f2622"/>
+      <stop offset="0.55" stop-color="#171c19"/>
+      <stop offset="1" stop-color="#101311"/>
     </radialGradient>
-    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
-      <path d="M48 0H0V48" fill="none" stroke="#ffffff" stroke-opacity="0.035" stroke-width="1"/>
+    <pattern id="grain" width="64" height="64" patternUnits="userSpaceOnUse">
+      <path d="M64 0H0V64" fill="none" stroke="#ffffff" stroke-opacity="0.025"/>
     </pattern>
-    <linearGradient id="window" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#262927"/>
-      <stop offset="1" stop-color="#1c1e1d"/>
-    </linearGradient>
-    <filter id="soft" x="-10%" y="-10%" width="120%" height="120%">
-      <feGaussianBlur stdDeviation="22"/>
+    <pattern id="mesh" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <path d="M0 0V14M0 0H14" stroke="#8fb0ec" stroke-opacity="0.35" stroke-width="1.5"/>
+    </pattern>
+    <filter id="blur" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="26"/>
+    </filter>
+    <filter id="chalk" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.2"/>
     </filter>
   </defs>
 
-  <rect width="1920" height="1080" fill="url(#board)"/>
-  <rect width="1920" height="1080" fill="url(#grid)"/>
+  <!-- Slate, faint ruling and chalk dust. -->
+  <rect width="1920" height="1080" fill="url(#slate)"/>
+  <rect width="1920" height="1080" fill="url(#grain)"/>
+  <g fill="#ffffff" filter="url(#blur)">
+    <ellipse cx="420" cy="180" rx="260" ry="70" opacity="0.035"/>
+    <ellipse cx="1300" cy="980" rx="340" ry="80" opacity="0.03"/>
+    <ellipse cx="900" cy="560" rx="300" ry="120" opacity="0.025"/>
+  </g>
+  <circle cx="960" cy="190" r="230" fill="#8fb0ec" opacity="0.10" filter="url(#blur)"/>
+  <circle cx="1660" cy="560" r="260" fill="#7cc79a" opacity="0.07" filter="url(#blur)"/>
 
-  <!-- Glows behind the window: the accent blue and the decided green. -->
-  <circle cx="1420" cy="420" r="260" fill="#8fb0ec" opacity="0.10" filter="url(#soft)"/>
-  <circle cx="1650" cy="820" r="200" fill="#7cc79a" opacity="0.08" filter="url(#soft)"/>
-  <circle cx="380" cy="860" r="220" fill="#e3b263" opacity="0.06" filter="url(#soft)"/>
-
-  <!-- Chalk lines tying people's ideas to the board. -->
-  <g fill="none" stroke="#e8e6e1" stroke-opacity="0.10" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 10">
-    <path d="M150 210 C 420 160, 620 300, 980 260"/>
-    <path d="M120 640 C 380 560, 700 700, 980 600"/>
-    <path d="M260 960 C 560 900, 760 1000, 1060 940"/>
+  <!-- Paths of ideas: from each person and agent up to the gate, then from the gate onto the board. -->
+  <g fill="none" stroke="#e8e6e1" stroke-opacity="0.16" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="1 12" filter="url(#chalk)">
+    <path d="M250 300 C 480 220, 700 160, 880 175"/>
+    <path d="M250 560 C 520 470, 700 300, 885 215"/>
+    <path d="M250 820 C 560 720, 760 380, 900 250"/>
+    <path d="M1040 200 C 1260 180, 1360 220, 1480 300"/>
+    <path d="M1040 240 C 1240 320, 1340 480, 1480 560"/>
   </g>
 
-  <!-- Sticky notes on the left: ideas raised before they reach the board. -->
-  <g opacity="0.55">
-    <g transform="translate(110 150) rotate(-6)">
-      <rect width="150" height="96" rx="10" fill="#352c1d" stroke="#6b5530"/>
-      <rect x="18" y="24" width="96" height="8" rx="4" fill="#e3b263" opacity="0.7"/>
-      <rect x="18" y="44" width="114" height="6" rx="3" fill="#e8e6e1" opacity="0.25"/>
-      <rect x="18" y="60" width="78" height="6" rx="3" fill="#e8e6e1" opacity="0.25"/>
+  <!-- Idea pebbles travelling, in the colours people wear in the channels. -->
+  <g>
+    <circle cx="420" cy="242" r="9" fill="#e3b263" opacity="0.8"/>
+    <circle cx="610" cy="186" r="7" fill="#74b9e0" opacity="0.75"/>
+    <circle cx="760" cy="168" r="8" fill="#b9a1f2" opacity="0.7"/>
+    <circle cx="470" cy="488" r="8" fill="#7cc79a" opacity="0.75"/>
+    <circle cx="690" cy="330" r="9" fill="#e3b263" opacity="0.7"/>
+    <circle cx="520" cy="728" r="9" fill="#ef7d7d" opacity="0.7"/>
+    <circle cx="760" cy="480" r="7" fill="#74b9e0" opacity="0.7"/>
+    <circle cx="1210" cy="190" r="8" fill="#7cc79a" opacity="0.8"/>
+    <circle cx="1390" cy="230" r="7" fill="#74b9e0" opacity="0.75"/>
+    <circle cx="1300" cy="388" r="8" fill="#e3b263" opacity="0.75"/>
+  </g>
+
+  <!-- Ideas the gate held back, drifting down and fading. -->
+  <g opacity="0.45">
+    <circle cx="930" cy="360" r="6" fill="#ef7d7d"/>
+    <circle cx="955" cy="430" r="5" fill="#ef7d7d" opacity="0.7"/>
+    <circle cx="920" cy="505" r="4" fill="#ef7d7d" opacity="0.45"/>
+    <circle cx="990" cy="395" r="5" fill="#8c8880"/>
+    <circle cx="1000" cy="470" r="4" fill="#8c8880" opacity="0.6"/>
+  </g>
+
+  <!-- People, each with their own agent and an empty speech bubble. -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" filter="url(#chalk)">
+    <g transform="translate(110 250)">
+      <circle cx="34" cy="26" r="20" stroke="#e8e6e1" stroke-opacity="0.45" stroke-width="3"/>
+      <path d="M0 96 C 4 62, 64 62, 68 96" stroke="#e8e6e1" stroke-opacity="0.45" stroke-width="3"/>
+      <rect x="86" y="40" width="44" height="38" rx="10" stroke="#a3bdf0" stroke-opacity="0.7" stroke-width="3"/>
+      <path d="M108 40V28" stroke="#a3bdf0" stroke-opacity="0.7" stroke-width="3"/>
+      <circle cx="108" cy="24" r="4" fill="#a3bdf0" fill-opacity="0.7" stroke="none"/>
+      <circle cx="99" cy="58" r="4" fill="#a3bdf0" fill-opacity="0.8" stroke="none"/>
+      <circle cx="117" cy="58" r="4" fill="#a3bdf0" fill-opacity="0.8" stroke="none"/>
+      <path d="M96 -24h48a12 12 0 0 1 12 12v18a12 12 0 0 1 -12 12h-30l-12 12v-12h-6a12 12 0 0 1 -12 -12v-18a12 12 0 0 1 12 -12z" stroke="#e3b263" stroke-opacity="0.55" stroke-width="2.5"/>
     </g>
-    <g transform="translate(80 580) rotate(4)">
-      <rect width="160" height="100" rx="10" fill="#1d2d37" stroke="#2f5a72"/>
-      <rect x="18" y="24" width="104" height="8" rx="4" fill="#74b9e0" opacity="0.7"/>
-      <rect x="18" y="44" width="122" height="6" rx="3" fill="#e8e6e1" opacity="0.25"/>
-      <rect x="18" y="60" width="90" height="6" rx="3" fill="#e8e6e1" opacity="0.25"/>
+    <g transform="translate(110 510)">
+      <circle cx="34" cy="26" r="20" stroke="#e8e6e1" stroke-opacity="0.45" stroke-width="3"/>
+      <path d="M0 96 C 4 62, 64 62, 68 96" stroke="#e8e6e1" stroke-opacity="0.45" stroke-width="3"/>
+      <rect x="86" y="40" width="44" height="38" rx="10" stroke="#74b9e0" stroke-opacity="0.7" stroke-width="3"/>
+      <path d="M108 40V28" stroke="#74b9e0" stroke-opacity="0.7" stroke-width="3"/>
+      <circle cx="108" cy="24" r="4" fill="#74b9e0" fill-opacity="0.7" stroke="none"/>
+      <circle cx="99" cy="58" r="4" fill="#74b9e0" fill-opacity="0.8" stroke="none"/>
+      <circle cx="117" cy="58" r="4" fill="#74b9e0" fill-opacity="0.8" stroke="none"/>
+      <path d="M96 -24h48a12 12 0 0 1 12 12v18a12 12 0 0 1 -12 12h-30l-12 12v-12h-6a12 12 0 0 1 -12 -12v-18a12 12 0 0 1 12 -12z" stroke="#7cc79a" stroke-opacity="0.55" stroke-width="2.5"/>
     </g>
-    <g transform="translate(200 900) rotate(-3)">
-      <rect width="150" height="92" rx="10" fill="#262d3a" stroke="#3f4f6e"/>
-      <circle cx="30" cy="30" r="10" fill="#a3bdf0" opacity="0.7"/>
-      <rect x="50" y="25" width="72" height="8" rx="4" fill="#a3bdf0" opacity="0.6"/>
-      <rect x="18" y="56" width="112" height="6" rx="3" fill="#e8e6e1" opacity="0.25"/>
+    <g transform="translate(110 770)">
+      <circle cx="34" cy="26" r="20" stroke="#e8e6e1" stroke-opacity="0.45" stroke-width="3"/>
+      <path d="M0 96 C 4 62, 64 62, 68 96" stroke="#e8e6e1" stroke-opacity="0.45" stroke-width="3"/>
+      <rect x="86" y="40" width="44" height="38" rx="10" stroke="#b9a1f2" stroke-opacity="0.7" stroke-width="3"/>
+      <path d="M108 40V28" stroke="#b9a1f2" stroke-opacity="0.7" stroke-width="3"/>
+      <circle cx="108" cy="24" r="4" fill="#b9a1f2" fill-opacity="0.7" stroke="none"/>
+      <circle cx="99" cy="58" r="4" fill="#b9a1f2" fill-opacity="0.8" stroke="none"/>
+      <circle cx="117" cy="58" r="4" fill="#b9a1f2" fill-opacity="0.8" stroke="none"/>
+      <path d="M96 -24h48a12 12 0 0 1 12 12v18a12 12 0 0 1 -12 12h-30l-12 12v-12h-6a12 12 0 0 1 -12 -12v-18a12 12 0 0 1 12 -12z" stroke="#ef7d7d" stroke-opacity="0.55" stroke-width="2.5"/>
     </g>
   </g>
 
-  <!-- The shared workspace window. -->
-  <g transform="translate(960 150)">
-    <rect width="880" height="780" rx="22" fill="url(#window)" stroke="#ffffff" stroke-opacity="0.08"/>
-
-    <!-- Rail with workspaces; one carries a red unread count. -->
-    <rect width="76" height="780" rx="22" fill="#161616"/>
-    <rect x="16" y="24" width="44" height="44" rx="12" fill="#34363b"/>
-    <rect x="16" y="92" width="44" height="44" rx="12" fill="#ffffff" fill-opacity="0.06"/>
-    <rect x="16" y="160" width="44" height="44" rx="12" fill="#ffffff" fill-opacity="0.06"/>
-    <circle cx="58" cy="94" r="11" fill="#ef7d7d" stroke="#161616" stroke-width="3"/>
-
-    <!-- Channel list. -->
-    <rect x="76" width="190" height="780" fill="#1b1b1a"/>
-    <rect x="100" y="34" width="120" height="10" rx="5" fill="#e8e6e1" opacity="0.5"/>
-    <g fill="#b5b1aa" opacity="0.45">
-      <rect x="100" y="96" width="96" height="8" rx="4"/>
-      <rect x="100" y="128" width="78" height="8" rx="4"/>
-      <rect x="100" y="160" width="104" height="8" rx="4"/>
-    </g>
-    <rect x="90" y="86" width="164" height="28" rx="6" fill="#2c2f34" opacity="0.8"/>
-    <rect x="100" y="96" width="96" height="8" rx="4" fill="#f2f0eb" opacity="0.7"/>
-    <circle cx="236" cy="132" r="9" fill="#ef7d7d"/>
-    <g fill="#b5b1aa" opacity="0.35">
-      <rect x="100" y="232" width="88" height="8" rx="4"/>
-      <rect x="100" y="264" width="110" height="8" rx="4"/>
-      <rect x="100" y="296" width="70" height="8" rx="4"/>
-    </g>
-
-    <!-- Channel messages: one passage marked as a highlight, one quote card from a private agent. -->
-    <g transform="translate(290 40)">
-      <circle cx="16" cy="16" r="16" fill="#74b9e0" opacity="0.6"/>
-      <rect x="44" y="6" width="90" height="8" rx="4" fill="#e8e6e1" opacity="0.55"/>
-      <rect x="44" y="24" width="230" height="7" rx="3.5" fill="#e8e6e1" opacity="0.25"/>
-
-      <circle cx="16" cy="86" r="16" fill="#7cc79a" opacity="0.6"/>
-      <rect x="44" y="76" width="70" height="8" rx="4" fill="#e8e6e1" opacity="0.55"/>
-      <rect x="40" y="90" width="176" height="18" rx="4" fill="#eab308" opacity="0.28"/>
-      <rect x="44" y="96" width="250" height="7" rx="3.5" fill="#e8e6e1" opacity="0.3"/>
-      <rect x="44" y="114" width="180" height="7" rx="3.5" fill="#e8e6e1" opacity="0.25"/>
-
-      <circle cx="16" cy="176" r="16" fill="#e3b263" opacity="0.6"/>
-      <rect x="44" y="166" width="84" height="8" rx="4" fill="#e8e6e1" opacity="0.55"/>
-      <rect x="44" y="186" width="250" height="88" rx="8" fill="#2f2f2d"/>
-      <rect x="44" y="186" width="4" height="88" rx="2" fill="#8fb0ec"/>
-      <rect x="62" y="202" width="110" height="7" rx="3.5" fill="#a3bdf0" opacity="0.7"/>
-      <rect x="62" y="222" width="210" height="6" rx="3" fill="#e8e6e1" opacity="0.25"/>
-      <rect x="62" y="238" width="180" height="6" rx="3" fill="#e8e6e1" opacity="0.25"/>
-      <rect x="62" y="254" width="140" height="6" rx="3" fill="#e8e6e1" opacity="0.25"/>
-
-      <circle cx="16" cy="326" r="16" fill="#b9a1f2" opacity="0.6"/>
-      <rect x="44" y="316" width="64" height="8" rx="4" fill="#e8e6e1" opacity="0.55"/>
-      <rect x="44" y="334" width="210" height="7" rx="3.5" fill="#e8e6e1" opacity="0.25"/>
-
-      <rect x="0" y="660" width="300" height="48" rx="12" fill="#2a2a28" stroke="#ffffff" stroke-opacity="0.06"/>
-      <rect x="20" y="680" width="120" height="8" rx="4" fill="#8c8880" opacity="0.6"/>
-    </g>
-
-    <!-- Idea board: proposed, discussing, decided, rejected. -->
-    <g transform="translate(616 40)">
-      <g>
-        <rect width="236" height="10" rx="5" fill="#e8e6e1" opacity="0.4"/>
-      </g>
-      <g transform="translate(0 36)">
-        <rect width="236" height="96" rx="10" fill="#2a2a28"/>
-        <rect width="236" height="4" rx="2" fill="#e3b263"/>
-        <rect x="16" y="22" width="120" height="7" rx="3.5" fill="#e8e6e1" opacity="0.45"/>
-        <rect x="16" y="42" width="190" height="6" rx="3" fill="#e8e6e1" opacity="0.22"/>
-        <rect x="16" y="68" width="54" height="14" rx="7" fill="#352c1d"/>
-      </g>
-      <g transform="translate(0 150)">
-        <rect width="236" height="96" rx="10" fill="#2a2a28"/>
-        <rect width="236" height="4" rx="2" fill="#74b9e0"/>
-        <rect x="16" y="22" width="140" height="7" rx="3.5" fill="#e8e6e1" opacity="0.45"/>
-        <rect x="16" y="42" width="170" height="6" rx="3" fill="#e8e6e1" opacity="0.22"/>
-        <rect x="16" y="68" width="62" height="14" rx="7" fill="#1d2d37"/>
-      </g>
-      <g transform="translate(0 264)">
-        <rect width="236" height="110" rx="10" fill="#2a2a28"/>
-        <rect width="236" height="4" rx="2" fill="#7cc79a"/>
-        <rect x="16" y="22" width="110" height="7" rx="3.5" fill="#e8e6e1" opacity="0.45"/>
-        <rect x="16" y="42" width="196" height="6" rx="3" fill="#e8e6e1" opacity="0.22"/>
-        <rect x="16" y="58" width="150" height="6" rx="3" fill="#e8e6e1" opacity="0.22"/>
-        <rect x="16" y="82" width="58" height="14" rx="7" fill="#1d3026"/>
-        <path d="M200 80 l8 8 l14 -16" fill="none" stroke="#7cc79a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-      </g>
-      <g transform="translate(0 392)">
-        <rect width="236" height="96" rx="10" fill="#2a2a28" opacity="0.8"/>
-        <rect width="236" height="4" rx="2" fill="#ef7d7d"/>
-        <rect x="16" y="22" width="130" height="7" rx="3.5" fill="#e8e6e1" opacity="0.3"/>
-        <rect x="16" y="26" width="130" height="2" fill="#ef7d7d" opacity="0.6"/>
-        <rect x="16" y="42" width="180" height="6" rx="3" fill="#e8e6e1" opacity="0.18"/>
-        <rect x="16" y="68" width="52" height="14" rx="7" fill="#3a2222"/>
-      </g>
-      <g transform="translate(0 512)">
-        <rect width="236" height="180" rx="10" fill="#1f2120" stroke="#ffffff" stroke-opacity="0.06"/>
-        <rect x="16" y="20" width="90" height="8" rx="4" fill="#e8e6e1" opacity="0.4"/>
-        <g fill="#7cc79a" opacity="0.6">
-          <rect x="16" y="48" width="8" height="8" rx="2"/>
-          <rect x="16" y="72" width="8" height="8" rx="2"/>
-        </g>
-        <rect x="16" y="96" width="8" height="8" rx="2" fill="#ef7d7d" opacity="0.6"/>
-        <rect x="16" y="120" width="8" height="8" rx="2" fill="#74b9e0" opacity="0.6"/>
-        <g fill="#e8e6e1" opacity="0.22">
-          <rect x="34" y="49" width="160" height="6" rx="3"/>
-          <rect x="34" y="73" width="130" height="6" rx="3"/>
-          <rect x="34" y="97" width="150" height="6" rx="3"/>
-          <rect x="34" y="121" width="110" height="6" rx="3"/>
-        </g>
-      </g>
+  <!-- The gate that sifts ideas: the site's mark, drawn large, with a sieve between its posts. -->
+  <g transform="translate(880 70)" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="34" y="52" width="92" height="190" fill="url(#mesh)"/>
+    <g fill="none" stroke="#8fb0ec" stroke-opacity="0.85" stroke-width="10" filter="url(#chalk)">
+      <path d="M-10 40 C 50 26, 110 26, 170 40"/>
+      <path d="M30 44V250"/>
+      <path d="M130 44V250"/>
+      <path d="M30 128H130"/>
+      <path d="M58 196H102" stroke-opacity="0.45"/>
     </g>
   </g>
+
+  <!-- The shared blackboard: proposed, discussing, decided and rejected columns, as coloured notes only. -->
+  <g transform="translate(1480 120)">
+    <rect x="-14" y="-14" width="404" height="868" rx="22" fill="none" stroke="#5a4a36" stroke-opacity="0.6" stroke-width="10"/>
+    <rect width="376" height="840" rx="14" fill="#1a201c" stroke="#ffffff" stroke-opacity="0.06"/>
+    <g stroke="#e8e6e1" stroke-opacity="0.12" stroke-width="2" stroke-dasharray="2 9" stroke-linecap="round">
+      <path d="M94 24V816"/>
+      <path d="M188 24V816"/>
+      <path d="M282 24V816"/>
+    </g>
+    <circle cx="47" cy="40" r="7" fill="#e3b263"/>
+    <circle cx="141" cy="40" r="7" fill="#74b9e0"/>
+    <circle cx="235" cy="40" r="7" fill="#7cc79a"/>
+    <circle cx="329" cy="40" r="7" fill="#ef7d7d"/>
+
+    <g transform="rotate(-3 47 110)">
+      <rect x="15" y="78" width="64" height="58" rx="6" fill="#e3b263" opacity="0.85"/>
+    </g>
+    <g transform="rotate(4 47 190)">
+      <rect x="15" y="160" width="64" height="58" rx="6" fill="#e3b263" opacity="0.7"/>
+    </g>
+    <g transform="rotate(-2 47 270)">
+      <rect x="15" y="242" width="64" height="58" rx="6" fill="#e3b263" opacity="0.55"/>
+    </g>
+
+    <g transform="rotate(3 141 110)">
+      <rect x="109" y="78" width="64" height="58" rx="6" fill="#74b9e0" opacity="0.8"/>
+    </g>
+    <g transform="rotate(-4 141 190)">
+      <rect x="109" y="160" width="64" height="58" rx="6" fill="#74b9e0" opacity="0.65"/>
+    </g>
+
+    <g transform="rotate(-2 235 110)">
+      <rect x="203" y="78" width="64" height="58" rx="6" fill="#7cc79a" opacity="0.85"/>
+      <path d="M220 108l10 10l20 -22" fill="none" stroke="#10141c" stroke-opacity="0.7" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <g transform="rotate(3 235 190)">
+      <rect x="203" y="160" width="64" height="58" rx="6" fill="#7cc79a" opacity="0.7"/>
+      <path d="M220 190l10 10l20 -22" fill="none" stroke="#10141c" stroke-opacity="0.6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+
+    <g transform="rotate(5 329 110)">
+      <rect x="297" y="78" width="64" height="58" rx="6" fill="#ef7d7d" opacity="0.5"/>
+      <path d="M317 95l24 24M341 95l-24 24" stroke="#10141c" stroke-opacity="0.6" stroke-width="5" stroke-linecap="round"/>
+    </g>
+
+    <!-- The decided ideas gathered into the summary at the foot of the board. -->
+    <rect x="24" y="560" width="328" height="230" rx="12" fill="none" stroke="#7cc79a" stroke-opacity="0.3" stroke-width="2.5" stroke-dasharray="10 8"/>
+    <g opacity="0.75">
+      <rect x="52" y="596" width="52" height="46" rx="6" fill="#7cc79a" opacity="0.7"/>
+      <rect x="116" y="596" width="52" height="46" rx="6" fill="#7cc79a" opacity="0.55"/>
+      <rect x="180" y="596" width="52" height="46" rx="6" fill="#74b9e0" opacity="0.45"/>
+      <rect x="244" y="596" width="52" height="46" rx="6" fill="#ef7d7d" opacity="0.35"/>
+    </g>
+  </g>
+
+  <!-- Chalk ledge along the foot of the board. -->
+  <rect x="0" y="1046" width="1920" height="34" fill="#0c0e0d"/>
+  <rect x="0" y="1046" width="1920" height="3" fill="#ffffff" opacity="0.05"/>
+  <rect x="1380" y="1034" width="70" height="12" rx="6" fill="#e8e6e1" opacity="0.55"/>
+  <rect x="1470" y="1036" width="44" height="10" rx="5" fill="#e3b263" opacity="0.5"/>
+  <rect x="340" y="1036" width="56" height="10" rx="5" fill="#74b9e0" opacity="0.45"/>
 </svg>

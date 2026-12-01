@@ -1,0 +1,30 @@
+' Sequence diagram of UC18 part A: generating, hashing and storing an MCP token, shown once.
+@startuml seq-uc18a
+!include ../_style.iuml
+title Biểu đồ tuần tự UC18 - Phần A: Tạo token MCP
+autonumber
+
+actor "Người dùng" as A
+boundary "Màn Token truy cập" as UI
+control "McpTokenController" as C
+entity "McpToken" as T
+
+A -> UI : bấm "Tạo token", nhập tên
+UI -> C : POST /api/v1/mcp-tokens {name}
+alt A.E1 - tên trống
+  C --> UI : 400 chỉ rõ ô tên
+else tên hợp lệ
+  C -> C : sinh "sgt_…", băm token
+  C -> T : lưu(name, băm, createdBy)
+  alt A.E2 - không lưu được
+    T --> C : lỗi
+    C --> UI : 500 không hiện token
+  else đã lưu
+    C --> UI : 201 {token} (chỉ lần này)
+    UI --> A : hiện token, nút "Sao chép"
+    UI -> C : GET /api/v1/mcp-tokens
+    C -> T : liệt kê(tên, vài ký tự đầu, ngày tạo, lần dùng)
+    C --> UI : danh sách, không có token đầy đủ
+  end
+end
+@enduml

@@ -800,9 +800,9 @@ Mọi việc trên đều được ghi là bạn làm, và quyền của bạn k
 Dù có bật quyền ghi, những việc sau vẫn chỉ làm trên website, do chính người bấm:
 
 - Nhập, kiểm tra hay xóa API key. Key không bao giờ rời máy chủ, và ở harness bạn chỉ thấy 4 ký tự cuối.
-- Chốt hay loại ý. Đó là quyết định của nhóm.
+- Chốt hay loại ý, hoặc chuyển ý sang Đang bàn. Đó là quyết định của nhóm.
 - Xóa thành viên, hay tự rời workspace. Những việc này không hoàn tác được.
-- Đổi mã tham gia, sửa đề bài, khóa từng việc hay cả bảng phân công, duyệt yêu cầu tham gia. Đây là việc của chủ, có hậu quả với cả nhóm.
+- Giao việc cho người khác, đổi mã tham gia, sửa đề bài, khóa từng việc hay cả bảng phân công, duyệt yêu cầu tham gia. Đây là việc của chủ, có hậu quả với cả nhóm.
 - Xóa hội thoại, vì nó kéo theo cả những highlight người khác đã lấy từ đó.
 - Theo dõi kênh theo thời gian thực. Harness hỏi một lần thì nhận một lần. Muốn biết tin mới, bạn hỏi lại.
 

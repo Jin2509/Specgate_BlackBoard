@@ -1,58 +1,95 @@
-' Sequence diagram of UC16 part C: the task board routes, the /task command and leaving members.
+' Sequence diagram of UC16 part C: owner-only task creation and assignment, member claim and release, locks, deadlines and leaving members.
 @startuml seq-uc16c
 !include ../_style.iuml
 title Biểu đồ tuần tự UC16 - Phần C: Bảng phân công
 autonumber
 
-actor "Thành viên" as A
+actor "Chủ workspace" as O
+actor "Thành viên" as M
 boundary "Trang Bảng phân công" as UI
 control "TaskController" as C
 control "ChannelController" as CC
 entity "Workspace" as W
 entity "Task" as T
-entity "Message" as M
+entity "Message" as MS
 
-A -> UI : mở trang
-UI -> C : GET /workspaces/{id}/tasks
-C --> UI : {locked, tasks}
-A -> UI : (2) gõ mô tả, thêm (việc con: kèm số việc cha)
+O -> UI : mở trang, thêm việc
 UI -> C : POST /workspaces/{id}/tasks {body, assigneeId?, parentNumber?}
 C -> W : bảng có khóa?
-alt C.E1 - bảng đang khóa
+alt C.E1 - bảng hoặc việc đang khóa
   C --> UI : 409 TASKS_LOCKED
-else C.E2 - thành viên giao cho người khác
+else C.E2 - thành viên không phải chủ
   C --> UI : 403 FORBIDDEN
 else C.E3 - việc cha đã ở cấp 3
   C --> UI : 400 TOO_DEEP
+else C.E5 - mô tả không hợp lệ
+  C --> UI : 400 BODY_INVALID
 else
   C -> W : tăng số việc
-  C -> T : (3) tạo việc N, Đang làm
-  C -> M : (4) tin hệ thống ở "chung"
+  C -> T : (2) tạo việc N ở "Cần làm"
+  C -> MS : tin hệ thống ở "chung"
   C --> UI : 201 việc mới
 end
-opt C.A3 - nhận việc
+opt C.A2 - chủ giao hoặc sửa người phụ trách
+  O -> UI : chọn người phụ trách
+  UI -> C : PATCH /tasks/{N} {assigneeId}
+  C -> T : cập nhật người phụ trách
+end
+opt C.A3 - thành viên nhận việc
+  M -> UI : bấm "Nhận việc"
   UI -> C : POST /tasks/{N}/claim
-  C --> UI : việc đứng tên người nhận, hoặc 409 TASK_TAKEN / TASK_DONE
+  alt C.E4 - đã có người hoặc đã xong
+    C --> UI : 409 TASK_TAKEN / TASK_DONE
+  else
+    C -> T : đứng tên người nhận, "Đang làm"
+    C --> UI : việc đã nhận
+  end
 end
-opt C.A4 - đánh dấu xong, mở lại
-  UI -> C : PUT /tasks/{N}/status {doing|done}
-  C --> UI : việc đã cập nhật
+opt C.A4 - bỏ nhận
+  M -> UI : bấm "Bỏ nhận"
+  UI -> C : POST /tasks/{N}/release
+  C -> T : về "Cần làm", chưa có người phụ trách
 end
-opt C.A5, C.A6 - chủ sửa, giao lại, xóa
+opt C.A5 - chuyển cột
+  M -> UI : chuyển việc của mình
+  UI -> C : PUT /tasks/{N}/status {todo|doing|done}
+  C -> W : bảng có khóa, và người gọi là chủ?
+  C -> T : cập nhật cột (người phụ trách vẫn được khi khóa)
+end
+opt C.A7 - đặt hoặc bỏ hạn chót
+  O -> UI : chọn hạn chót
+  UI -> C : PATCH /tasks/{N} {deadline}
+  alt C.E8 - hạn không sau thời điểm hiện tại
+    C --> UI : 400 DEADLINE_PAST
+  else
+    C -> T : lưu hạn chót
+  end
+end
+opt C.A8, C.A6 - sửa, xóa
+  O -> UI : sửa hoặc xóa việc N
   UI -> C : PATCH /tasks/{N} hoặc DELETE /tasks/{N}
-  C -> T : lưu, hoặc xóa việc và mọi việc con
+  alt C.E9 - việc cha còn việc con đang khóa
+    C --> UI : 409 CHILD_LOCKED
+  else
+    C -> T : lưu, hoặc xóa việc và mọi việc con
+  end
 end
-opt C.A8 - chủ khóa, mở khóa
-  UI -> C : PUT /tasks/lock {locked}
-  C -> M : tin hệ thống ở "chung"
+opt C.A9 - lệnh trong kênh
+  M -> CC : POST /channels/{tên}/messages "/task <mô tả>"
+  alt C.E2 - thành viên không phải chủ
+    CC --> M : "Chỉ chủ workspace thêm việc. Để nhận một việc đang chờ, mở Bảng phân công."
+  else chủ gõ lệnh
+    CC -> T : tạo việc cấp cao nhất ở "Cần làm"
+    CC -> MS : tin hệ thống trong kênh
+  end
 end
-opt C.A7 - lệnh trong kênh
-  A -> CC : POST /channels/{tên}/messages "/task @Long dựng runner"
-  CC -> T : tạo việc cấp cao nhất
-  CC -> M : tin hệ thống trong kênh đó
+opt C.A10, C.A11 - khóa từng việc, khóa cả bảng
+  O -> UI : khóa hoặc mở khóa
+  UI -> C : PUT /tasks/{N}/lock hoặc PUT /tasks/lock {locked}
+  C -> MS : tin hệ thống ở "chung"
 end
-opt C.A9 - thành viên rời hoặc bị xóa
-  C -> T : bỏ người phụ trách ở việc chưa xong
-  C -> M : "Long đã rời workspace. Việc 3 và việc 5\nhiện chưa có người phụ trách."
+opt C.A12 - thành viên rời hoặc bị xóa
+  C -> T : bỏ người phụ trách ở việc chưa xong, kể cả khi đang khóa
+  C -> MS : "Long đã rời workspace. Việc 3 và việc 5\nhiện chưa có người phụ trách."
 end
 @enduml

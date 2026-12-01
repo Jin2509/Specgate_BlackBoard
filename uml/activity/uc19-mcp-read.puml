@@ -1,0 +1,61 @@
+' Activity diagram of UC19: a harness agent reads workspace data through MCP using the user's token.
+@startuml act-uc19
+!include ../_style.iuml
+title Biểu đồ hoạt động UC19: Đọc dữ liệu nhóm qua MCP
+
+|Người dùng|
+start
+:Hỏi agent trong harness\nvề workspace của mình;
+|Harness|
+:(1) Chọn thao tác,\nthường "Danh sách workspace" trước;
+|Máy chủ MCP|
+if (Thao tác là ghi?) then (có)
+  if (Cờ ghi bật và token có quyền ghi?) then (không)
+    :[E4] Không có thao tác tương ứng;\ntrả lỗi "chỉ đọc";
+    |Harness|
+    :Báo người dùng;
+    stop
+  else (có)
+  endif
+else (đọc)
+endif
+:(2) Chuyển nguyên token\nxuống backend;
+|Backend SpecGate|
+if (Token hợp lệ, chưa thu hồi?) then (không)
+  |Máy chủ MCP|
+  :[E1] Lỗi chưa đăng nhập;
+  |Harness|
+  :Báo người dùng tạo token mới;
+  stop
+else (có)
+endif
+if (Là thành viên workspace đang hỏi?) then (không)
+  |Máy chủ MCP|
+  :[E2] Lỗi "chưa là thành viên",\nkhông trả kết quả rỗng;
+  |Harness|
+  :Báo người dùng;
+  stop
+else (có)
+endif
+if (Hội thoại riêng là của người này?) then (không)
+  |Máy chủ MCP|
+  :[E3] Lỗi "không tìm thấy";
+  |Harness|
+  :Báo người dùng;
+  stop
+else (có)
+endif
+|Backend SpecGate|
+:(3) Trả dữ liệu theo quyền\ncủa người dùng trên website;
+|Máy chủ MCP|
+:(3) Bỏ trường giao diện,\ncắt và đánh dấu đoạn dài,\nbọc nội dung do người viết\ntrong khung dữ liệu, giữ người nói;
+|Harness|
+:(4) Agent trả lời người dùng;
+stop
+note right
+  Nhóm thao tác đọc: [A.A1] tôi là ai, danh sách và xem workspace;
+  [A.A2] ngữ cảnh nhóm; [A.A3] bảng ý tưởng, bản tổng hợp, bảng phân công;
+  [A.A4] tin trong kênh, ngữ cảnh hội thoại, highlight, yêu cầu tham gia.
+  Bộ kiểm thử xác nhận token của người gọi được chuyển đúng ở mỗi thao tác.
+end note
+@enduml

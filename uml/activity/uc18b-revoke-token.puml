@@ -1,0 +1,21 @@
+' Activity diagram of UC18 part B: revoking a token so the harness can no longer use it.
+@startuml act-uc18b
+!include ../_style.iuml
+title Biểu đồ hoạt động UC18 - Phần B: Thu hồi token MCP
+
+|Người dùng|
+start
+:Bấm "Thu hồi" trên một token;
+:(1) Xác nhận trong hộp thoại;
+|Hệ thống|
+if (Token là của mình và còn tồn tại?) then (không)
+  :[B.E1] Báo "không tìm thấy",\nnhư thể token không tồn tại;
+  stop
+else (có)
+endif
+:(2) Đánh dấu thu hồi,\ntoken mất hiệu lực ngay;
+:(2) Bỏ token khỏi danh sách;
+|Harness|
+:Lần gọi sau bị từ chối\n(chưa đăng nhập);
+stop
+@enduml

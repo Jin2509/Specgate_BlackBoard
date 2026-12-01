@@ -2,9 +2,9 @@
 
 ## cho SpecGate Workspace (Sàng Ý), bản phát hành 1
 
-Phiên bản 1.1, bản duyệt
+Phiên bản 1.2, bản duyệt
 Người lập: Nhóm SpecGate
-Ngày 21/11/2026
+Ngày 01/12/2026
 
 ## Lịch sử sửa đổi
 
@@ -13,6 +13,7 @@ Ngày 21/11/2026
 | Nhóm SpecGate | 13/11/2026 | Bản nháp đầu, 15 ca theo SRS 0.2 | 1.0 nháp 1 |
 | Nhóm SpecGate | 18/11/2026 | Viết lại 20 ca theo `flow.md` đã chốt và SRS 0.3 | 1.0 bản duyệt |
 | Nhóm SpecGate | 21/11/2026 | Theo website đang chạy và SRS 0.4: UC01 thêm phần C (đăng nhập bằng mã email) và xác thực email trên màn giả lập; UC03 thêm Google Gemini; UC16 thêm phần C (bảng phân công) | 1.1 bản duyệt |
+| Nhóm SpecGate | 01/12/2026 | Theo [flow.md](flow.md) mục 13 và 15 (bảng phân công: chủ thêm việc, thêm hạn chót; thành viên nhận và bỏ nhận), và mục 15 (MCP) và SRS 0.6: UC18 token truy cập; UC19 đọc dữ liệu nhóm qua MCP, ghi là tùy chọn tắt mặc định; ghi chú MCP ở UC03, UC06, UC12–UC16 | 1.2 bản duyệt |
 
 ## Quy ước
 
@@ -28,11 +29,11 @@ Ngày 21/11/2026
 | Tác nhân chính | Ca sử dụng |
 | --- | --- |
 | Khách | UC01 Đăng nhập, đăng ký và đăng xuất |
-| Người dùng | UC01 (đăng xuất); UC02 Dùng Trang chủ và dấu báo ở thanh bên; UC03 Thiết lập API key và chọn mô hình; UC04 Chat với agent riêng; UC05 Highlight riêng; UC09 Tạo workspace chung; UC10 Xin tham gia workspace chung; UC17 Tiếp tục làm việc khi mạng chập chờn |
-| Thành viên | UC06 Ngữ cảnh nhóm cho hội thoại; UC07 Gửi highlight riêng vào kênh; UC08 Tóm tắt hội thoại cho nhóm; UC12 Nhắn tin trong kênh; UC13 Highlight cho agent; UC14 Quản lý bảng ý tưởng (thêm ý, chốt, loại); UC16 Thành viên và cài đặt workspace (phần A; phần C: thêm việc đứng tên mình, nhận việc, đánh dấu xong) |
-| Chủ workspace | UC11 Duyệt yêu cầu tham gia; UC14 (đưa vào bàn); UC15 Tóm tắt kênh và bản tổng hợp; UC16 (phần B; phần C: giao việc, sửa, xóa, khóa bảng phân công) |
+| Người dùng | UC01 (đăng xuất); UC02 Dùng Trang chủ và dấu báo ở thanh bên; UC03 Thiết lập API key và chọn mô hình; UC04 Chat với agent riêng; UC05 Highlight riêng; UC09 Tạo workspace chung; UC10 Xin tham gia workspace chung; UC17 Tiếp tục làm việc khi mạng chập chờn; UC18 Quản lý token MCP; UC19 Đọc dữ liệu nhóm qua MCP |
+| Thành viên | UC06 Ngữ cảnh nhóm cho hội thoại; UC07 Gửi highlight riêng vào kênh; UC08 Tóm tắt hội thoại cho nhóm; UC12 Nhắn tin trong kênh; UC13 Highlight cho agent; UC14 Quản lý bảng ý tưởng (thêm ý, chốt, loại); UC16 Thành viên và cài đặt workspace (phần A; phần C: nhận việc, bỏ nhận, đánh dấu xong) |
+| Chủ workspace | UC11 Duyệt yêu cầu tham gia; UC14 (đưa vào bàn); UC15 Tóm tắt kênh và bản tổng hợp; UC16 (phần B; phần C: thêm, giao, sửa, đặt hạn chót, xóa, khóa bảng phân công) |
 
-Tác nhân phụ: Google/GitHub và Máy chủ gửi thư (UC01), Nhà cung cấp AI (UC03, UC04, UC06, UC08, UC15). Chủ workspace là một Thành viên; Thành viên là một Người dùng.
+Tác nhân phụ: Google/GitHub và Máy chủ gửi thư (UC01), Nhà cung cấp AI (UC03, UC04, UC06, UC08, UC15), Harness và MCP server của SpecGate (UC18, UC19). Harness là công cụ lập trình có agent đi kèm (Claude Code, Antigravity, Cursor, Codex, Copilot); agent trong harness không phải agent riêng (BR-44). Chủ workspace là một Thành viên; Thành viên là một Người dùng.
 
 ![Sơ đồ ca sử dụng tổng quát](../uml/img/uc-00-overview.svg)
 
@@ -100,7 +101,7 @@ Tác nhân phụ: Google/GitHub và Máy chủ gửi thư (UC01), Nhà cung cấ
 | Mức ưu tiên | Cao |
 | Tần suất | Mỗi người 1 lần khi đăng ký; đổi mô hình vài lần mỗi tuần |
 | Quy tắc nghiệp vụ | BR-04, BR-05 |
-| Thông tin khác | Màn nhập key ghi rõ gói thuê bao không phải API key. Đổi key hay đổi mô hình không làm mất highlight riêng; tin cũ trong kênh giữ tên mô hình lúc gửi. |
+| Thông tin khác | Màn nhập key ghi rõ gói thuê bao không phải API key. Đổi key hay đổi mô hình không làm mất highlight riêng; tin cũ trong kênh giữ tên mô hình lúc gửi. Token MCP (UC18) không thay thế key; không có thao tác MCP nào đặt, xem hay xóa key. |
 | Giả định | AS-1 của [vision-and-scope.md](vision-and-scope.md): người dùng tự có API key. |
 
 ## UC04. Chat với agent riêng
@@ -163,7 +164,7 @@ Tác nhân phụ: Google/GitHub và Máy chủ gửi thư (UC01), Nhà cung cấ
 | Mức ưu tiên | Cao |
 | Tần suất | Phần lớn câu hỏi trong đồ án nhóm có chọn ngữ cảnh; tóm tắt tin cũ khoảng 1 lần mỗi tuần mỗi người |
 | Quy tắc nghiệp vụ | BR-06, BR-10, BR-11, BR-14, BR-29 |
-| Thông tin khác | Ngoài đoạn đã highlight, agent không đọc tin nào của người khác; bị nhắc tên cũng không làm tin lọt vào. Bản `/summarize` không tính là tin của mình. Agent được dặn nói rõ dựa vào ý của ai. Hệ thống không bao giờ tự tóm tắt khi người dùng chưa bấm. |
+| Thông tin khác | Ngoài đoạn đã highlight, agent không đọc tin nào của người khác; bị nhắc tên cũng không làm tin lọt vào. Bản `/summarize` không tính là tin của mình. Agent được dặn nói rõ dựa vào ý của ai. Hệ thống không bao giờ tự tóm tắt khi người dùng chưa bấm. Agent trong harness đọc khung này qua UC19 ("Ngữ cảnh một hội thoại"); khác agent riêng, nó đọc được cả tin trong kênh (BR-45). |
 | Giả định | Hội thoại mới không tự chọn sẵn ngữ cảnh (SRS điểm mở 9.8). |
 
 ## UC07. Gửi highlight riêng vào kênh
@@ -289,7 +290,7 @@ Tác nhân phụ: Google/GitHub và Máy chủ gửi thư (UC01), Nhà cung cấ
 | Mức ưu tiên | Cao |
 | Tần suất | Mỗi nhóm 100–300 tin mỗi ngày làm việc |
 | Quy tắc nghiệp vụ | BR-19, BR-20 |
-| Thông tin khác | Bốn loại tin phân biệt bằng mắt: tin của người, thẻ trích dẫn, thẻ tóm tắt hội thoại, tin hệ thống. Ảnh đại diện màu không trùng. Người đã rời hiện "(đã rời)". Không agent nào tự trả lời; nhắc tên người hay agent không làm agent nào lên tiếng. |
+| Thông tin khác | Bốn loại tin phân biệt bằng mắt: tin của người, thẻ trích dẫn, thẻ tóm tắt hội thoại, tin hệ thống. Ảnh đại diện màu không trùng. Người đã rời hiện "(đã rời)". Không agent nào tự trả lời; nhắc tên người hay agent không làm agent nào lên tiếng. Qua MCP, agent trong harness đọc được tin trong kênh (UC19, BR-45) và chỉ gửi tin khi bật quyền ghi (BR-46); tin bắt đầu bằng "/" không gửi qua MCP (BR-47). |
 | Giả định | Không có |
 
 ## UC13. Highlight cho agent
@@ -310,7 +311,7 @@ Tác nhân phụ: Google/GitHub và Máy chủ gửi thư (UC01), Nhà cung cấ
 | Mức ưu tiên | Cao |
 | Tần suất | Mỗi người 5–10 highlight mỗi ngày làm việc |
 | Quy tắc nghiệp vụ | BR-11, BR-12, BR-22, BR-28, BR-31 |
-| Thông tin khác | Mỗi đoạn giữ người nói và tin gốc riêng; agent không gộp lời hai người. Highlight lưu nguyên văn lúc chọn; nguồn bị xóa thì highlight vẫn còn. |
+| Thông tin khác | Mỗi đoạn giữ người nói và tin gốc riêng; agent không gộp lời hai người. Highlight lưu nguyên văn lúc chọn; nguồn bị xóa thì highlight vẫn còn. Highlight này đọc được trong harness qua UC19 (thao tác "Liệt kê highlight"), vẫn kèm người nói. |
 | Giả định | Chưa có chức năng sửa, xóa tin nên chưa xử lý highlight khi tin gốc đổi (SRS điểm mở 9.9). |
 
 ## UC14. Quản lý bảng ý tưởng
@@ -331,7 +332,7 @@ Tác nhân phụ: Google/GitHub và Máy chủ gửi thư (UC01), Nhà cung cấ
 | Mức ưu tiên | Cao |
 | Tần suất | Mỗi nhóm 10–30 ý mỗi tuần; 5–15 quyết định mỗi tuần |
 | Quy tắc nghiệp vụ | BR-20, BR-21, BR-23, BR-31 |
-| Thông tin khác | Ý mới luôn ở Đề xuất. Cột Đã loại luôn hiển thị để nhóm và agent nhớ những gì đã bị gạt bỏ. Highlight không tự lên bảng. |
+| Thông tin khác | Ý mới luôn ở Đề xuất. Cột Đã loại luôn hiển thị để nhóm và agent nhớ những gì đã bị gạt bỏ. Highlight không tự lên bảng. Harness đọc được bảng qua UC19. Thêm ý hoặc ghi chú qua MCP chỉ khi bật quyền ghi (BR-46); chốt, loại và chuyển sang Đang bàn không làm được qua MCP (BR-47). |
 | Giả định | Chốt và loại do mọi thành viên làm được (SRS điểm mở 9.3). |
 
 ## UC15. Tóm tắt kênh và bản tổng hợp
@@ -352,7 +353,7 @@ Tác nhân phụ: Google/GitHub và Máy chủ gửi thư (UC01), Nhà cung cấ
 | Mức ưu tiên | Cao |
 | Tần suất | `/summarize` 1–3 lần mỗi tuần; `/brief` trước mỗi buổi báo cáo |
 | Quy tắc nghiệp vụ | BR-14, BR-24, BR-31 |
-| Thông tin khác | Bản tóm tắt kênh không đọc hội thoại riêng, highlight, kênh hay workspace khác, và không tự vào ngữ cảnh agent của ai. |
+| Thông tin khác | Bản tóm tắt kênh không đọc hội thoại riêng, highlight, kênh hay workspace khác, và không tự vào ngữ cảnh agent của ai. Qua MCP, harness không chạy được `/summarize` hay `/brief` (BR-47); bản tổng hợp mới nhất đọc được qua UC19. |
 | Giả định | Giữ cả `/summarize` và `/brief` (SRS điểm mở 9.2). |
 
 ## UC16. Thành viên và cài đặt workspace
@@ -367,13 +368,13 @@ Tác nhân phụ: Google/GitHub và Máy chủ gửi thư (UC01), Nhà cung cấ
 | Kích hoạt | Mở trang "Thành viên và agent", khung "Agent đang đọc", hộp nhắc đặt biệt danh, nút "Tạo kênh", trang "Bảng phân công", lệnh `/task` |
 | Tiền điều kiện | PRE-1. Là thành viên; một số thao tác yêu cầu là chủ. |
 | Hậu điều kiện | POST-1. Thay đổi có hiệu lực ở mọi nơi và trong ngữ cảnh agent từ câu hỏi sau. |
-| Luồng chính | **16.A Tên, vai, tư cách thành viên**<br>1. Trang liệt kê mỗi người: ảnh màu, tên trong workspace, chủ hay thành viên, vai, tài khoản gốc, agent hoặc "chưa nhập key". (xem 16.A.A1 – 16.A.A5)<br>2. Không ai thấy key của người khác.<br>**16.B Cấu hình workspace** (xem 16.B.E3)<br>1. Chủ sửa đề bài, bấm "Lưu đề bài". (xem 16.B.A1 – 16.B.A3, 16.B.E1)<br>2. Hệ thống báo đã lưu; agent mọi thành viên đọc đề bài mới từ câu hỏi sau.<br>**16.C Bảng phân công** (xem 16.C.E1, 16.C.E2)<br>1. Thành viên mở trang "Bảng phân công": cây việc tối đa 3 cấp, mỗi việc ghi "việc N", mô tả, người phụ trách, trạng thái; việc cha hiện số việc con đã xong.<br>2. Gõ mô tả (tối đa 200 ký tự) ở cuối cây và thêm. (xem 16.C.E5)<br>3. Hệ thống tạo việc cấp cao nhất, đứng tên người tạo, "Đang làm". (xem 16.C.A1, 16.C.A2)<br>4. Kênh "chung" hiện tin hệ thống về việc mới.<br>5. Agent mọi thành viên đọc các việc chưa xong từ câu hỏi sau. |
-| Luồng thay thế | **16.A.A1 Đặt biệt danh khi tên trùng** (từ 11.0.A1); có thể để sau.<br>**16.A.A2 Sửa vai** (tối đa 40 ký tự) trong khung "Agent đang đọc".<br>**16.A.A3 Đổi tên trong workspace**. (xem 16.A.E1)<br>**16.A.A4 Rời workspace** (không phải chủ). (xem 16.A.E2)<br>**16.A.A5 Chủ xóa thành viên**.<br>**16.B.A1 Đổi mã tham gia**: mã cũ hết hiệu lực ngay.<br>**16.B.A2 Tạo kênh**: tên chữ thường không dấu, số, gạch ngang. (xem 16.B.E2)<br>**16.B.A3 Đổi tên và chế độ hiển thị** của workspace.<br>**16.C.A1 Thêm việc con** trong khung việc cấp 1 hoặc 2. (xem 16.C.E3)<br>**16.C.A2 Chủ giao việc** cho một thành viên, cho chính mình, hoặc để trống.<br>**16.C.A3 Nhận việc** chưa có người phụ trách, chưa xong. (xem 16.C.E4)<br>**16.C.A4 Đánh dấu xong, mở lại**: người phụ trách làm được cả khi bảng khóa; chủ làm với việc người khác khi chưa khóa.<br>**16.C.A5 Chủ sửa, giao lại**.<br>**16.C.A6 Chủ xóa việc**, xác nhận; xóa luôn việc con.<br>**16.C.A7 Lệnh `/task <mô tả>`**: việc cấp cao nhất đứng tên người gõ; chủ thêm `@tên` để giao.<br>**16.C.A8 Chủ khóa, mở khóa bảng**; kênh "chung" có tin hệ thống.<br>**16.C.A9 Thành viên rời hoặc bị xóa**: việc chưa xong của họ thành chưa có người phụ trách, kể cả khi bảng khóa; kênh "chung" có tin. |
-| Ngoại lệ | **16.A.E1 Tên mới trùng tên một thành viên, kể cả người đã rời**: không cho lưu.<br>**16.A.E2 Chủ chọn rời workspace của mình**: không có lựa chọn này.<br>**16.B.E1 Đề bài trống**: không cho lưu.<br>**16.B.E2 Tên kênh không hợp lệ hoặc trùng**: báo lỗi.<br>**16.B.E3 Thành viên không phải chủ**: đề bài chỉ đọc; không có nút đổi mã, tạo kênh.<br>**16.C.E1 Bảng đang khóa**: thêm, sửa, xóa, giao lại, nhận việc đều bị từ chối, kể cả `/task`.<br>**16.C.E2 Thành viên giao việc cho người khác**: bị từ chối, chỉ chủ giao được.<br>**16.C.E3 Việc con dưới việc cấp 3**: báo tối đa 3 cấp.<br>**16.C.E4 Việc đã có người phụ trách hoặc đã xong**: không nhận được.<br>**16.C.E5 Mô tả trống hoặc quá 200 ký tự**: không tạo. |
+| Luồng chính | **16.A Tên, vai, tư cách thành viên**<br>1. Trang liệt kê mỗi người: ảnh màu, tên trong workspace, chủ hay thành viên, vai, tài khoản gốc, agent hoặc "chưa nhập key". (xem 16.A.A1 – 16.A.A5)<br>2. Không ai thấy key của người khác.<br>**16.B Cấu hình workspace** (xem 16.B.E3)<br>1. Chủ sửa đề bài, bấm "Lưu đề bài". (xem 16.B.A1 – 16.B.A3, 16.B.E1)<br>2. Hệ thống báo đã lưu; agent mọi thành viên đọc đề bài mới từ câu hỏi sau.<br>**16.C Bảng phân công**<br>1. Chủ mở "Bảng phân công", gõ mô tả (tối đa 200 ký tự) ở cuối cây và thêm. (xem 16.C.E5)<br>2. Hệ thống tạo việc cấp cao nhất ở "Cần làm", số việc tăng dần; việc mới luôn ở "Cần làm", kể cả khi đã giao cho ai. (xem 16.C.A2)<br>3. Kênh "chung" hiện tin hệ thống về việc mới: việc gì, thuộc việc nào, ai phụ trách, ai giao.<br>4. Từ câu hỏi tiếp theo, agent của mọi thành viên đọc các việc chưa xong, kèm người phụ trách, việc cha, hạn chót và việc quá hạn. (xem 16.C.E1)
+| Luồng thay thế | **16.A.A1 Đặt biệt danh khi tên trùng** (từ 11.0.A1); có thể để sau.<br>**16.A.A2 Sửa vai** (tối đa 40 ký tự) trong khung "Agent đang đọc".<br>**16.A.A3 Đổi tên trong workspace**. (xem 16.A.E1)<br>**16.A.A4 Rời workspace** (không phải chủ). (xem 16.A.E2)<br>**16.A.A5 Chủ xóa thành viên**.<br>**16.B.A1 Đổi mã tham gia**: mã cũ hết hiệu lực ngay.<br>**16.B.A2 Tạo kênh**: tên chữ thường không dấu, số, gạch ngang. (xem 16.B.E2)<br>**16.B.A3 Đổi tên và chế độ hiển thị** của workspace.<br>**16.C.A1 Thêm việc con** trên khung việc cấp 1 hoặc 2. Tin hệ thống ghi việc cha.<br>**16.C.A2 Giao việc**: chủ chọn một thành viên, "Tôi", hoặc "Chưa có người phụ trách", khi thêm hoặc sửa sau đó.<br>**16.C.A3 Nhận việc**: thành viên nhận việc chưa có người phụ trách và chưa xong; việc chuyển sang "Đang làm".<br>**16.C.A4 Bỏ nhận**: người phụ trách trả việc về "Cần làm".<br>**16.C.A5 Chuyển cột**: người phụ trách chuyển việc của mình, kể cả khi bảng hoặc việc đang khóa; chủ chuyển việc của người khác khi bảng chưa khóa.<br>**16.C.A6 Sửa hoặc giao lại**: chủ sửa mô tả hoặc người phụ trách.<br>**16.C.A7 Đặt hoặc bỏ hạn chót**: chủ làm; khi hạn đã qua mà việc chưa xong, kênh "chung" có một tin hệ thống.<br>**16.C.A8 Xóa việc**: chủ xóa và xác nhận; việc con bị xóa theo.<br>**16.C.A9 Lệnh trong kênh**: chủ gõ `/task <mô tả>`, hoặc `/task @tên <mô tả>` để giao luôn.<br>**16.C.A10 Khóa từng việc** hoặc **khóa cả bảng**: chủ khóa hoặc mở khóa; kênh "chung" có tin hệ thống. Khóa từng việc chặn nhận, bỏ nhận, giao lại, sửa, thêm việc con và xóa việc đó.<br>**16.C.A11 Thành viên rời hoặc bị xóa** (16.A.A4, 16.A.A5): việc chưa xong thành chưa có người phụ trách, kể cả khi bảng đang khóa; kênh "chung" có tin liệt kê.
+| Ngoại lệ | **16.A.E1 Tên mới trùng tên một thành viên, kể cả người đã rời**: không cho lưu.<br>**16.A.E2 Chủ chọn rời workspace của mình**: không có lựa chọn này.<br>**16.B.E1 Đề bài trống**: không cho lưu.<br>**16.B.E2 Tên kênh không hợp lệ hoặc trùng**: báo lỗi.<br>**16.B.E3 Thành viên không phải chủ**: đề bài chỉ đọc; không có nút đổi mã, tạo kênh.<br>**16.C.E1 Bảng hoặc việc đang khóa**: thêm, sửa, xóa, giao lại, nhận và bỏ nhận bị từ chối, kể cả bằng `/task`; chuyển cột của người phụ trách vẫn được.<br>**16.C.E2 Thành viên không phải chủ thêm việc hoặc giao việc**: từ chối; gõ `/task` thì được nhắc chỉ chủ thêm việc.<br>**16.C.E3 Việc con dưới việc cấp 3**: báo tối đa 3 cấp.<br>**16.C.E4 Nhận việc đã có người phụ trách hoặc đã xong**: không nhận được.<br>**16.C.E5 Mô tả trống hoặc quá 200 ký tự**: không tạo.<br>**16.C.E6 Hạn chót không sau thời điểm hiện tại**: không lưu.<br>**16.C.E7 Xóa việc cha khi còn việc con đang khóa**: không xóa.
 | Mức ưu tiên | Cao |
 | Tần suất | Vài lần khi lập nhóm; thỉnh thoảng sau đó |
 | Quy tắc nghiệp vụ | BR-17, BR-18, BR-20, BR-25, BR-32, BR-35 – BR-39 |
-| Thông tin khác | Mỗi tin, thẻ, highlight gắn với thành viên chứ không chỉ chuỗi tên; người đã rời hiện "‹tên› (đã rời)" ở mọi nơi. Bảng phân công không có hạn chót hay mức ưu tiên; agent không tự tạo, nhận hay đổi trạng thái việc. |
+| Thông tin khác | Mỗi tin, thẻ, highlight gắn với thành viên chứ không chỉ chuỗi tên; người đã rời hiện "‹tên› (đã rời)" ở mọi nơi. Bảng phân công không có mức ưu tiên; hạn chót do chủ đặt. Agent không tự tạo, nhận hay đổi trạng thái việc. Harness đọc bảng phân công qua UC19. Tạo việc hoặc đổi trạng thái việc qua MCP chỉ khi bật quyền ghi (BR-46); giao việc và khóa bảng không làm được qua MCP (BR-47). |
 | Giả định | Xử lý highlight và hội thoại khi rời nhóm còn mở (SRS điểm mở 9.4). Giữ cả vai và bảng phân công, chưa giới hạn số việc (SRS điểm mở 9.10, 9.11). |
 
 ## UC17. Tiếp tục làm việc khi mạng chập chờn
@@ -396,3 +397,45 @@ Tác nhân phụ: Google/GitHub và Máy chủ gửi thư (UC01), Nhà cung cấ
 | Quy tắc nghiệp vụ | BR-26 |
 | Thông tin khác | Website không có chế độ ngoại tuyến. |
 | Giả định | AS-3: người dùng thường có Internet. |
+
+## UC18. Quản lý token MCP
+
+| Mục | Nội dung |
+| --- | --- |
+| Mã và tên | UC18 Quản lý token MCP |
+| Người lập / Ngày lập | Nhóm SpecGate / 01/12/2026 |
+| Tác nhân chính | Người dùng |
+| Tác nhân phụ | Không có |
+| Mô tả | Người dùng tạo, xem và thu hồi token cá nhân để harness (Claude Code, Antigravity…) đăng nhập vào MCP của SpecGate. Token không thay thế API key và không phải phiên đăng nhập website. |
+| Kích hoạt | Mở "Token truy cập" cạnh "Key và mô hình"; bấm "Thu hồi" trên một token |
+| Tiền điều kiện | PRE-1. Đã đăng nhập. Không cần API key. |
+| Hậu điều kiện | POST-1. Token mới dùng được ngay từ harness.<br>POST-2. Token đã thu hồi bị từ chối ở lần gọi sau. |
+| Luồng chính | **18.A Tạo token**<br>1. Bấm "Tạo token", đặt tên gợi nhớ (ví dụ "Claude Code trên laptop"), bấm "Tạo". (xem 18.A.E1)<br>2. Hệ thống sinh token bắt đầu bằng "sgt_", hiện đúng một lần, kèm nút "Sao chép" và lời nhắc không xem lại được. (xem 18.A.E2)<br>3. Người dùng đặt token vào biến môi trường của harness. Danh sách hiện token mới với tên, vài ký tự đầu, ngày tạo.<br>**18.B Thu hồi token**<br>1. Bấm "Thu hồi" trên một token, xác nhận trong hộp thoại.<br>2. Token mất hiệu lực ngay và biến mất khỏi danh sách. (xem 18.B.E1) |
+| Luồng thay thế | **18.A.A1 Làm mất token**: tạo token mới; token cũ vẫn dùng được cho đến khi thu hồi. |
+| Ngoại lệ | **18.A.E1 Tên trống**: không tạo, chỉ rõ ô tên.<br>**18.A.E2 Không tạo được (lỗi mạng hoặc máy chủ)**: không hiện token nào; người dùng thử lại.<br>**18.B.E1 Token không phải của mình hoặc đã không còn**: báo "không tìm thấy", như thể token không tồn tại. |
+| Mức ưu tiên | Cao |
+| Tần suất | Một lần cho mỗi harness; thu hồi hiếm |
+| Quy tắc nghiệp vụ | BR-42, BR-43 |
+| Thông tin khác | Danh sách token không bao giờ hiện token đầy đủ. Trong đợt này token chỉ dùng để đọc (UC19). Màn quản lý token không hiện API key. |
+| Giả định | Harness có hỗ trợ MCP và đọc được biến môi trường (README của MCP server có cấu hình mẫu). |
+
+## UC19. Đọc dữ liệu nhóm qua MCP
+
+| Mục | Nội dung |
+| --- | --- |
+| Mã và tên | UC19 Đọc dữ liệu nhóm qua MCP |
+| Người lập / Ngày lập | Nhóm SpecGate / 01/12/2026 |
+| Tác nhân chính | Người dùng (qua agent trong harness) |
+| Tác nhân phụ | Harness (Claude Code, Antigravity, Cursor, Codex, Copilot); MCP server của SpecGate |
+| Mô tả | Người dùng hỏi agent trong harness về workspace của mình, và agent đọc qua MCP mà không rời harness, với quyền đúng như trên website. Đợt đầu chỉ đọc; thao tác ghi là tùy chọn, tắt mặc định. |
+| Kích hoạt | Người dùng hỏi trong harness; harness xin danh sách thao tác khi khởi động |
+| Tiền điều kiện | PRE-1. Có token MCP còn hiệu lực (UC18).<br>PRE-2. Là thành viên của workspace đang hỏi; với hội thoại riêng, là chủ hội thoại đó. |
+| Hậu điều kiện | POST-1. Kết quả trả cho harness đã được gọt và cắt, không chứa token, key hay mật khẩu.<br>POST-2. Khi cờ ghi tắt, không dữ liệu nào bị ghi. |
+| Luồng chính | **19.0 Một câu hỏi đi qua MCP**<br>1. Người dùng hỏi trong harness. Harness chọn thao tác, thường gọi "Danh sách workspace" trước để biết mã workspace. (xem 19.0.E4)<br>2. MCP server chuyển nguyên token của người dùng xuống backend. (xem 19.0.E1)<br>3. Backend kiểm tra thành viên và quyền trên từng dữ liệu. (xem 19.0.E2, 19.0.E3)<br>4. MCP server gọt kết quả: bỏ trường giao diện, cắt đoạn quá dài và đánh dấu, đóng khung nội dung do người viết, giữ người nói.<br>5. Harness trả lời người dùng. (xem 19.0.E5) |
+| Luồng thay thế | **19.0.A1 Biết mình là ai và ở đâu**: "Tôi là ai", "Danh sách workspace", "Xem một workspace".<br>**19.0.A2 Đọc bảng và công việc**: "Bảng ý tưởng" (bốn cột hoặc một cột), "Bản tổng hợp" (cắt ở khoảng 8 000 ký tự), "Bảng phân công" (ba cột, hạn chót, việc quá hạn, bảng có khóa không; lọc theo trạng thái hoặc người phụ trách).<br>**19.0.A3 Đọc tin trong kênh**: mặc định 50 tin, tối đa 200 mỗi lần, đọc tiếp từ chỗ dừng; mỗi tin ghi người nói.<br>**19.0.A4 Đọc phần riêng**: "Ngữ cảnh một hội thoại" (khung "Agent đang đọc" của hội thoại của mình); "Liệt kê highlight" (highlight cho agent của mình, kèm người nói); "Yêu cầu tham gia" (của mình; chủ thấy thêm yêu cầu đang chờ duyệt, điểm mở 15).<br>**19.0.A5 Câu hỏi mẫu và tài liệu đọc sẵn**: "Xem lại việc của tôi", "Tóm tắt kênh", "Phác thảo ý tưởng"; nếu harness hỗ trợ, bản tổng hợp, bảng ý tưởng và bảng phân công gắn được vào ngữ cảnh khi người dùng cho phép.<br>**19.0.A6 Ghi (tùy chọn, tắt mặc định)**: khi người vận hành bật cờ và token có quyền ghi, harness có thêm: gửi tin vào kênh dưới tên người dùng, thêm ý hoặc ghi chú, tạo việc, đổi trạng thái việc (Cần làm, Đang làm, Xong), hỏi agent riêng (trả một lần khi xong), gửi câu trả lời đó vào kênh dưới dạng thẻ trích dẫn. Backend kiểm quyền từng thao tác. |
+| Ngoại lệ | **19.0.E1 Token thiếu, sai, hết hiệu lực hoặc đã thu hồi**: harness nhận lỗi chưa đăng nhập, kèm hướng dẫn tạo token mới (UC18).<br>**19.0.E2 Không phải thành viên workspace đang hỏi**: harness nhận lỗi "chưa là thành viên", không nhận kết quả rỗng.<br>**19.0.E3 Hỏi hội thoại riêng của người khác**: harness nhận lỗi "không tìm thấy".<br>**19.0.E4 Thao tác ghi khi cờ tắt hoặc token không có quyền ghi**: không có công cụ tương ứng; harness chỉ thấy thao tác đọc (BR-46).<br>**19.0.E5 Backend không phản hồi**: harness nhận lỗi rõ ràng, không nhận dữ liệu cũ mà không báo. |
+| Mức ưu tiên | Trung bình (bản tối thiểu trong bản 1: tôi là ai, danh sách workspace, bản tổng hợp, bảng ý tưởng, tin trong kênh, và chặn token sai) |
+| Tần suất | Vài lần mỗi ngày làm việc của mỗi người dùng harness |
+| Quy tắc nghiệp vụ | BR-44, BR-45, BR-46, BR-47, BR-48 |
+| Thông tin khác | Agent trong harness khác agent riêng: nó không có tên trong nhóm, không nhận lời dặn của SpecGate, và đọc được cả tin trong kênh mà không cần highlight (BR-45). Dữ liệu đã đọc nằm trong harness, ngoài tầm kiểm soát của SpecGate. Không thao tác nào trả key đầy đủ, mật khẩu hay token. |
+| Giả định | Harness và nhà cung cấp của nó quyết định cách agent dùng dữ liệu đọc được. Các điểm còn mở ở [SRS](SRS.md) mục 9 (điểm 12 – 16) chưa được nhóm quyết. |

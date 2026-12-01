@@ -1,0 +1,26 @@
+' Sequence diagram of UC18 part B: revoking an MCP token; later calls with it are refused.
+@startuml seq-uc18b
+!include ../_style.iuml
+title Biểu đồ tuần tự UC18 - Phần B: Thu hồi token MCP
+autonumber
+
+actor "Người dùng" as A
+boundary "Màn Token truy cập" as UI
+control "McpTokenController" as C
+entity "McpToken" as T
+
+A -> UI : bấm "Thu hồi", xác nhận
+UI -> C : DELETE /api/v1/mcp-tokens/{id}
+C -> T : tìm(id, owner = người đăng nhập)
+alt B.E1 - không phải của mình hoặc không còn
+  T --> C : không có
+  C --> UI : 404 "không tìm thấy"
+else token của mình
+  C -> T : đánh dấu thu hồi, revokedAt
+  C --> UI : 204
+  UI --> A : bỏ token khỏi danh sách
+end
+note over C, T
+  Lần gọi MCP sau với token này: tra băm, thấy đã thu hồi, trả lỗi chưa đăng nhập.
+end note
+@enduml

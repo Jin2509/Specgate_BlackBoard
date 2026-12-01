@@ -1,0 +1,28 @@
+' Activity diagram of UC18 part A: creating a token for the MCP harness.
+@startuml act-uc18a
+!include ../_style.iuml
+title Biểu đồ hoạt động UC18 - Phần A: Tạo token MCP
+
+|Người dùng|
+start
+:Mở "Token truy cập", bấm "Tạo token";
+:(1) Đặt tên gợi nhớ, bấm "Tạo";
+|Hệ thống|
+if (Tên có nội dung?) then (không)
+  :[A.E1] Không tạo,\nchỉ rõ ô tên;
+  stop
+else (có)
+endif
+if (Lưu được?) then (không)
+  :[A.E2] Không hiện token nào;\nbáo thử lại;
+  stop
+else (có)
+endif
+:(2) Sinh token "sgt_…",\nlưu dạng băm;
+:(2) Hiện token đúng một lần,\nkèm "Sao chép" và lời nhắc;
+|Người dùng|
+:(3) Đặt token vào biến môi trường của harness;
+|Hệ thống|
+:(3) Danh sách hiện token mới\n(tên, vài ký tự đầu, ngày tạo);
+stop
+@enduml

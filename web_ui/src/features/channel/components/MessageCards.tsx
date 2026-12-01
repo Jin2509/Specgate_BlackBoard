@@ -53,11 +53,21 @@ function CardView({ card, ownerColor }: { card: Card; ownerColor?: number }) {
             {card.model ? <span className="font-mono text-subtle">{card.model}</span> : null}
             {card.digest ? <span className="text-subtle">{t.channel.oldMessagesDigest}</span> : null}
           </figcaption>
-          <blockquote className="text-[0.90625rem] leading-relaxed whitespace-pre-line text-foreground">
-            <CutMark isShown={card.cutStart} />
-            <span data-part-text>{card.text}</span>
-            <CutMark isShown={card.cutEnd} />
-          </blockquote>
+          {card.markdown ? (
+            <blockquote className="text-[0.90625rem] leading-relaxed text-foreground">
+              <CutMark isShown={card.cutStart} />
+              <div data-part-text>
+                <Markdown text={card.markdown} />
+              </div>
+              <CutMark isShown={card.cutEnd} />
+            </blockquote>
+          ) : (
+            <blockquote className="text-[0.90625rem] leading-relaxed whitespace-pre-line text-foreground">
+              <CutMark isShown={card.cutStart} />
+              <span data-part-text>{card.text}</span>
+              <CutMark isShown={card.cutEnd} />
+            </blockquote>
+          )}
           {card.partial ? (
             <p className="mt-1 text-xs text-subtle" data-no-select>
               {t.channel.partialCut}
@@ -88,9 +98,9 @@ function CardView({ card, ownerColor }: { card: Card; ownerColor?: number }) {
                     <span className="font-medium text-muted-foreground" data-no-select>
                       {turn.speaker}:{" "}
                     </span>
-                    <span data-turn-text className="whitespace-pre-line">
-                      {turn.text}
-                    </span>
+                    <div data-turn-text>
+                      <Markdown text={turn.text} />
+                    </div>
                   </li>
                 ))}
               </ol>

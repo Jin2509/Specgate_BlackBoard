@@ -27,7 +27,7 @@ export function MascotGuide() {
       onMouseLeave={() => setIsPaused(false)}
       onFocus={() => setIsPaused(true)}
       onBlur={() => setIsPaused(false)}
-      className="mx-auto flex w-full max-w-md flex-col items-center lg:mx-0"
+      className="mx-auto flex w-full max-w-md flex-col items-center lg:max-w-lg"
     >
       <div className="relative w-full rounded-3xl border-2 border-chalk/50 bg-black/25 px-7 py-6 backdrop-blur-sm">
         {/* Rotating text is announced only once the person is interacting with it, not every few seconds. */}
@@ -44,7 +44,7 @@ export function MascotGuide() {
         />
       </div>
 
-      <ChalkMascot className="mt-6 w-52 sm:w-64" />
+      <ChalkMascot className="mt-6 w-52 sm:w-64 lg:w-80" />
 
       <div className="mt-4 flex items-center gap-2">
         {tips.map((tip, index) => (

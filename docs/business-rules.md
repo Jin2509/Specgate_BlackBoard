@@ -2,9 +2,9 @@
 
 ## cho SpecGate Workspace (Sàng Ý), bản phát hành 1
 
-Phiên bản 1.1, bản duyệt
+Phiên bản 1.2, bản duyệt
 Người lập: Nhóm SpecGate
-Ngày 21/11/2026
+Ngày 01/12/2026
 
 ## Lịch sử sửa đổi
 
@@ -13,6 +13,7 @@ Ngày 21/11/2026
 | Nhóm SpecGate | 13/11/2026 | Bản nháp đầu, cùng SRS 0.2 | 1.0 nháp 1 |
 | Nhóm SpecGate | 18/11/2026 | Theo `flow.md` đã chốt; thêm BR-26 – BR-33 cho các giới hạn và quy tắc tính toán | 1.0 bản duyệt |
 | Nhóm SpecGate | 21/11/2026 | Theo website đang chạy và SRS 0.4: BR-01 thêm đăng nhập bằng email; thêm BR-34 (mã đăng nhập email) và BR-35 – BR-39 (bảng phân công) | 1.1 bản duyệt |
+| Nhóm SpecGate | 01/12/2026 | Theo [flow.md](flow.md) mục 15 và SRS 0.6: BR-42 – BR-48 (token MCP, agent trong harness, truy cập chỉ đọc đợt đầu) | 1.2 bản duyệt |
 
 ## Quy ước
 
@@ -62,10 +63,17 @@ Ngày 21/11/2026
 | BR-33 | Bản tóm tắt hội thoại cho nhóm đính kèm tối đa 4 lượt hỏi đáp gốc. | Constraint | Dynamic | `flow.md` §6 |
 | BR-34 | Mã đăng nhập gửi qua email gồm 6 chữ số, dùng một lần, hết hạn sau 10 phút và chỉ lưu ở dạng băm; gửi mã mới làm mã cũ hết hiệu lực; hai lần gửi tới cùng email cách nhau ít nhất 60 giây, tối đa 5 mã mỗi giờ; nhập sai 5 lần thì mã hết hiệu lực. Tạo tài khoản trên màn giả lập cũng phải qua mã này. | Constraint | Dynamic | `flow.md` §1; cấu hình máy chủ (`EMAIL_CODE_*`) |
 | BR-35 | Bảng phân công do con người viết và giao; agent không tự tạo, tự nhận hay tự đổi trạng thái việc, và `/task` nằm trong lời agent không chạy. Số việc tách khỏi số ý và luôn được ghi "việc N". | Constraint | Static | `flow.md` §13 |
-| BR-36 | Chủ workspace giao việc cho bất kỳ thành viên nào, kể cả chính mình, hoặc để chưa có người phụ trách, và sửa, giao lại, xóa mọi việc. Thành viên chỉ tự nhận việc cho mình (tạo việc đứng tên mình hoặc nhận việc chưa có người phụ trách). Chỉ người phụ trách, hoặc chủ khi bảng chưa khóa, đổi được trạng thái việc. | Constraint | Static | `flow.md` §13 |
-| BR-37 | Cây việc chia tối đa 3 cấp; xóa một việc thì xóa luôn mọi việc con; mô tả mỗi việc tối đa 200 ký tự. | Constraint | Dynamic | `flow.md` §13 |
-| BR-38 | Khi bảng phân công bị khóa, không ai thêm, sửa, xóa, giao lại hay nhận việc; người phụ trách vẫn đánh dấu xong được; khi thành viên rời hoặc bị xóa, hệ thống vẫn chuyển việc chưa xong của họ thành chưa có người phụ trách và báo ở kênh "chung". | Action Enabler | Static | `flow.md` §13 |
-| BR-39 | Agent của mọi thành viên chỉ nhận các việc chưa xong, mỗi việc kèm người phụ trách và việc cha nếu có; việc đã xong không gửi. | Computation | Static | `flow.md` §13 |
+| BR-36 | Chủ thêm, giao, giao lại, sửa, đặt hạn chót và xóa mọi việc, kể cả việc cho chính mình. Thành viên không thêm việc; chỉ tự nhận việc chưa có người phụ trách và bỏ nhận việc của mình. Chỉ người phụ trách đổi cột việc của mình; chủ đổi cột việc của người khác khi bảng chưa khóa | Constraint | Static | `flow.md` §13 |
+| BR-37 | Cây việc tối đa 3 cấp; xóa một việc thì xóa luôn mọi việc con, trừ khi có việc con đang khóa; mô tả mỗi việc tối đa 200 ký tự; hạn chót chỉ chủ đặt và phải sau thời điểm hiện tại | Constraint | Dynamic | `flow.md` §13 |
+| BR-38 | Khóa từng việc chặn nhận, bỏ nhận, giao lại, sửa, thêm việc con và xóa việc đó. Khóa cả bảng chặn thêm, sửa, xóa, giao lại, nhận và bỏ nhận, kể cả bằng `/task`. Cả hai mức không chặn người phụ trách đổi cột việc của mình. Khi thành viên rời hoặc bị xóa, hệ thống vẫn gỡ họ khỏi các việc chưa xong và báo ở kênh "chung" | Action Enabler | Static | `flow.md` §13 |
+| BR-39 | Agent của mọi thành viên chỉ nhận các việc chưa xong, mỗi việc kèm người phụ trách, việc cha, hạn chót nếu có và việc đã quá hạn; việc đã xong không gửi | Computation | Static | `flow.md` §13 |
+| BR-42 | Token MCP là thông tin đăng nhập của đúng người tạo; quyền là quyền của người đó trên website, backend quyết mỗi lần gọi; không có token dùng chung. | Constraint | Static | `flow.md` §15 "Lấy token", "Một câu hỏi đi qua hệ thống" |
+| BR-43 | Token hiện đúng một lần, chỉ lưu dạng băm; không tự hết hạn; thu hồi có hiệu lực ngay; mỗi người chỉ thu hồi được token của mình; token tách khỏi phiên đăng nhập trình duyệt. | Constraint | Dynamic | `flow.md` §15 "Lấy token"; điểm mở 14 |
+| BR-44 | Agent trong harness không phải agent riêng: không có tên trong nhóm, không hiện trong cột agent, không nhận các lời dặn SpecGate viết cho agent riêng; máy chủ MCP chỉ cung cấp người nói và lý do loại ý. | Constraint | Static | `flow.md` §15 "Agent trong harness khác agent riêng ở đâu?" |
+| BR-45 | Agent trong harness đọc được mọi thứ người dùng xem được trên website, kể cả toàn bộ tin trong kênh, không cần highlight; đây là ngoại lệ có chủ đích của BR-11 và dữ liệu đó đi tới nhà cung cấp của harness người dùng chọn. | Constraint | Static | `flow.md` §15 "Agent trong harness khác agent riêng ở đâu?" |
+| BR-46 | Đợt đầu chỉ đọc; thao tác ghi chỉ có khi người vận hành bật cờ cấu hình và token có quyền ghi; backend kiểm quyền ghi ở từng thao tác, không chỉ lúc nhận token. | Constraint | Dynamic | `flow.md` §15 "Agent trong harness làm được gì khi bật quyền ghi?" |
+| BR-47 | Không thao tác nào qua MCP, kể cả khi bật ghi, làm được: đặt, xem hay xóa key; chốt, loại, hay chuyển ý sang Đang bàn; xóa thành viên hay tự rời; duyệt yêu cầu; đổi mã; sửa đề bài; khóa bảng hay khóa việc; giao việc; xóa hội thoại; theo dõi kênh theo thời gian thực. Tin gửi qua MCP bắt đầu bằng "/" bị từ chối. | Constraint | Static | `flow.md` §15 "Những việc không bao giờ làm được qua harness" |
+| BR-48 | Kết quả MCP có trần: tin kênh mặc định 50, tối đa 200 mỗi lần, đọc tiếp từ chỗ dừng; bản tổng hợp cắt ở khoảng 8 000 ký tự; mỗi kết quả khoảng 20 000 ký tự; phần bị cắt được đánh dấu; nội dung người viết được đóng khung như dữ liệu. | Computation | Dynamic | `flow.md` §15 "Agent trong harness đọc được gì?", "An toàn và giới hạn" |
 
 ## Truy vết quy tắc và ca sử dụng
 
@@ -88,3 +96,5 @@ Ngày 21/11/2026
 | BR-14, BR-24, BR-31 | UC15 |
 | BR-17, BR-18, BR-25, BR-32, BR-35, BR-36, BR-37, BR-38, BR-39 | UC16 |
 | BR-26 | UC17 |
+| BR-42, BR-43 | UC18 |
+| BR-44, BR-45, BR-46, BR-47, BR-48 | UC19 |
