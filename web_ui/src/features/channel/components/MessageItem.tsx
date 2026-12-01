@@ -1,5 +1,6 @@
+"use client";
 // Renders one channel message (a person's words with cards, or a system line), with the viewer's chalk marks.
-import { CornerDownRight, Info } from "lucide-react";
+import { CornerDownRight, Info, Reply } from "lucide-react";
 
 import { ActorAvatar } from "@/components/ActorAvatar";
 import { AiTag } from "@/components/AiTag";
@@ -12,10 +13,23 @@ import { toClock } from "@/utils/date-format";
 import { MessageAttachment } from "./MessageAttachment";
 import { MessageCards } from "./MessageCards";
 import { MessageSegment } from "./MessageSegment";
+import { setReplyTarget } from "../stores/reply-target-store";
+
+const REPLY_FLASH_MS = 1600;
 
 /** Whether the message is already in the viewer's agent context; a channel summary (/summarize) is not. */
 export function isOwnMessage(message: Pick<Message, "senderKind" | "senderId" | "attachment">, viewerId: string): boolean {
   return message.senderKind !== "system" && message.senderId === viewerId && message.attachment?.type !== "summary";
+}
+
+/** Bring the message a reply points to into view and flash it, so the reader sees what is being answered. */
+function showRepliedMessage(messageId: string | undefined): void {
+  if (!messageId) return;
+  const target = document.querySelector<HTMLElement>(`[data-message-id="${CSS.escape(messageId)}"]`);
+  if (!target) return;
+  target.scrollIntoView({ behavior: "smooth", block: "center" });
+  target.classList.add("bg-hover");
+  window.setTimeout(() => target.classList.remove("bg-hover"), REPLY_FLASH_MS);
 }
 
 function toNameTitle(message: Message): string | undefined {
@@ -86,11 +100,37 @@ export function MessageItem({
         title={toNameTitle(message)}
         className="absolute left-4 mt-0.5"
       />
+      {message.body.length > 0 ? (
+        <button
+          type="button"
+          aria-label={t.channel.replyAction}
+          title={t.channel.replyAction}
+          onClick={() =>
+            setReplyTarget({
+              channelId: message.channelId,
+              id: message.id,
+              speaker: message.senderName,
+              text: message.body.map((segment) => segment.v).join(" "),
+            })
+          }
+          className="absolute top-1 right-2 rounded p-1 text-subtle opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 hover:bg-hover hover:text-foreground focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        >
+          <Reply className="size-4" />
+        </button>
+      ) : null}
       {message.replyTo ? (
-        <p className="mb-0.5 flex items-center gap-1 truncate text-xs text-subtle" data-no-select>
-          <CornerDownRight className="size-3" />{" "}
-          {format(t.channel.replyTo, { speaker: message.replyTo.speaker, text: message.replyTo.text })}
-        </p>
+        <button
+          type="button"
+          data-no-select
+          title={t.channel.showRepliedMessage}
+          onClick={() => showRepliedMessage(message.replyTo?.id)}
+          className="mb-0.5 flex max-w-full items-center gap-1 truncate rounded text-left text-xs text-subtle hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        >
+          <CornerDownRight className="size-3 shrink-0" />
+          <span className="truncate">
+            {format(t.channel.replyTo, { speaker: message.replyTo.speaker, text: message.replyTo.text })}
+          </span>
+        </button>
       ) : null}
       <header className="flex flex-wrap items-center gap-x-1.5 leading-5.5" data-no-select>
         {isAgent ? (

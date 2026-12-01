@@ -1,6 +1,6 @@
 "use client";
 // Composes a channel message with @ and / suggestions, attached private highlights and a draft kept across reloads.
-import { AtSign, Highlighter, LoaderCircle, SendHorizontal, SquareSlash, X } from "lucide-react";
+import { AtSign, CornerDownRight, Highlighter, LoaderCircle, SendHorizontal, SquareSlash, X } from "lucide-react";
 import { useActionState, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 
 import { useDraft } from "@/hooks/use-draft";
@@ -17,6 +17,7 @@ import { ChannelDocumentButton } from "./ChannelDocumentButton";
 import { HighlightPicker } from "./HighlightPicker";
 import { SuggestionMenu } from "./SuggestionMenu";
 import { createMessage, type MessageFormState } from "../api/channel-actions";
+import { setReplyTarget, useReplyTarget } from "../stores/reply-target-store";
 import {
   listCommandSuggestions,
   listMentionSuggestionsWithHighlights,
@@ -65,9 +66,20 @@ export function Composer({
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const [state, formAction, isPending] = useActionState<MessageFormState, FormData>(createMessage, {});
+  const replyTarget = useReplyTarget();
+  const activeReply = replyTarget?.channelId === channelId ? replyTarget : null;
   useEffect(() => {
     if (state.error && state.code !== ALREADY_SENT_CODE) showErrorToast(state.error);
   }, [state]);
+  // Shared stores (reply target, stored draft) must not change during render, so a sent message clears them here.
+  useEffect(() => {
+    if (!state.sentAt) return;
+    setReplyTarget(null);
+    setDraft("");
+  }, [state.sentAt, setDraft]);
+  useEffect(() => {
+    if (replyTarget) inputRef.current?.focus();
+  }, [replyTarget]);
   const value = text ?? (draft || demoText || "");
   const trigger = toTrailingTrigger(value);
 
@@ -80,7 +92,7 @@ export function Composer({
   const [handledSentAt, setHandledSentAt] = useState<number | undefined>(undefined);
   if (state.sentAt && state.sentAt !== handledSentAt) {
     setHandledSentAt(state.sentAt);
-    updateValue("");
+    setText("");
     setQuoteIds([]);
   }
 
@@ -131,6 +143,7 @@ export function Composer({
       {quoteIds.map((id) => (
         <input key={id} type="hidden" name="quoteId" value={id} />
       ))}
+      {activeReply ? <input type="hidden" name="replyToId" value={activeReply.id} /> : null}
 
       {isPickerOpen ? (
         <HighlightPicker
@@ -163,6 +176,22 @@ export function Composer({
       ) : null}
 
       <div className="rounded-lg border border-border bg-composer focus-within:border-primary/50">
+        {activeReply ? (
+          <div className="flex items-center gap-2 border-b border-border px-3 pt-2 pb-1.5 text-xs text-muted-foreground">
+            <CornerDownRight className="size-3.5 shrink-0" />
+            <p className="min-w-0 flex-1 truncate">
+              {format(t.channel.replyingTo, { speaker: activeReply.speaker, text: activeReply.text })}
+            </p>
+            <button
+              type="button"
+              aria-label={t.channel.cancelReply}
+              onClick={() => setReplyTarget(null)}
+              className="rounded p-0.5 text-subtle hover:bg-hover hover:text-foreground"
+            >
+              <X className="size-3.5" />
+            </button>
+          </div>
+        ) : null}
         {chosenHighlights.length ? (
           <ul className="space-y-1.5 border-b border-border px-3 pt-2.5 pb-2">
             {chosenHighlights.map((highlight) => (

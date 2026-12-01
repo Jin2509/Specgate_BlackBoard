@@ -18,7 +18,7 @@ HELP = [
     ("/idea <nội dung>", "Ghi một ý lên bảng (cột Đề xuất)"),
     ("/note <nội dung>", "Thêm ghi chú"),
     ("/pin", "Trả lời một tin rồi gõ /pin để đưa tin đó lên bảng"),
-    ("/decide #<số> chốt|loại <lý do>", "Chốt hoặc loại một ý, bắt buộc lý do"),
+    ("/decide <số> chốt|loại <lý do>", "Chốt hoặc loại một ý, bắt buộc lý do"),
     ("/summarize", "Tóm tắt kênh bằng agent và key của chủ workspace (chỉ chủ)"),
     ("/brief", "Dựng bản tổng hợp từ bảng (chỉ chủ)"),
     ("/task [@tên] <mô tả>", "Tạo một việc đứng tên bạn trên bảng phân công; chủ thêm @tên để giao việc"),
