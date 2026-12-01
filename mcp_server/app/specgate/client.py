@@ -80,13 +80,10 @@ def _error(response: httpx.Response) -> BackendError:
         body = {}
     code = body.get("code") or f"HTTP_{response.status_code}"
     message = body.get("message") or "Máy chủ SpecGate từ chối yêu cầu."
-    if response.status_code == 404:
-        # NFR-04: a private conversation answers "not found", and the tool says the same.
-        return BackendError(
-            404,
-            code,
-            "Không tìm thấy. Nếu đây là hội thoại riêng, nó không thuộc về bạn.",
-        )
+    if "hội thoại" in message:
+        # NFR-04: another person's conversation answers as if it did not exist. Only conversations get this
+        # wording; a workspace with no brief yet must hear the real reason, not a guess about privacy.
+        message = "Không tìm thấy. Nếu đây là hội thoại riêng, nó không thuộc về bạn."
     return BackendError(response.status_code, code, message)
 
 
