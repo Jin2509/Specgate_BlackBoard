@@ -1,6 +1,6 @@
 """Checks the owner's channel ordering and the unread counts on the rail and the channel list."""
 
-from tests.test_ws import api, login, post, team  # noqa: F401
+from test_ws import api, login, post, team  # noqa: F401
 
 
 def channel_names(api, h, ws):
