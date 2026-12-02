@@ -35,3 +35,11 @@ backend/data/
 .idea/
 *.swp
 
+
+# Local server secrets (never commit)
+deploy/.site-password
+deploy/.env.prod
+backend/.env
+
+# Local deploy backups (kept for rollback, never committed)
+deploy/*.pre-*

@@ -1,0 +1,44 @@
+# Overlay for a box that already runs its own edge Caddy (~/caddy).
+# This stack publishes no host ports; the edge reaches it over the external proxy-net
+# by the aliases below. Use instead of deploy/compose.prod.yaml, which brings its own Caddy.
+#
+#   docker compose --env-file deploy/.env.prod -f compose.yaml -f deploy/compose.edge.yaml up -d --build
+services:
+  backend:
+    ports: !reset []
+    restart: unless-stopped
+    environment:
+      CORS_ORIGINS: '["https://${DOMAIN}"]'
+    networks:
+      default: {}
+      proxy-net:
+        aliases:
+          - specgate-backend
+
+  web:
+    ports: !reset []
+    restart: unless-stopped
+    networks:
+      default: {}
+      proxy-net:
+        aliases:
+          - specgate-web
+
+  mcp:
+    ports: !reset []
+    restart: unless-stopped
+    environment:
+      # The edge preserves the client's Host header, so the public name must be listed here.
+      # 127.0.0.1:8080 is for the container's own health probe, which never leaves the container.
+      MCP_ALLOWED_HOSTS: 127.0.0.1:8080,localhost:8080,${DOMAIN}
+      MCP_ALLOWED_ORIGINS: https://app.lobehub.com,https://lobehub.com,https://ai.rhikaku.net,https://${DOMAIN}
+      MCP_PUBLIC_URL: https://${DOMAIN}/mcp
+    networks:
+      default: {}
+      proxy-net:
+        aliases:
+          - specgate-mcp
+
+networks:
+  proxy-net:
+    external: true
