@@ -48,6 +48,66 @@ cp backend/.env.example backend/.env && nano backend/.env                     # 
 
 Lần build đầu mất vài phút. Xem Caddy xin chứng chỉ bằng `docker compose --env-file deploy/.env.prod -f compose.yaml -f deploy/compose.prod.yaml logs -f caddy`, rồi mở `https://<tên-miền>`.
 
+## Đăng nhập Google, GitHub và mã email
+
+Ba cách đăng nhập đều chạy qua backend. Địa chỉ gọi lại (callback) có dạng `<PUBLIC_API_URL>/api/v1/auth/<google|github>/callback`. Trên server, Caddy chuyển `/api/*` thẳng tới backend, nên `PUBLIC_API_URL` và `FRONTEND_URL` cùng là `https://<tên-miền>`.
+
+### Google
+
+1. Vào [Google Cloud Console](https://console.cloud.google.com/) và tạo một project, ví dụ `specgate-demo`.
+2. **APIs & Services → OAuth consent screen**: chọn **External**, điền tên ứng dụng và email hỗ trợ. Ở **Test users**, thêm email Google của mọi người sẽ đăng nhập thử. Khi ứng dụng còn ở trạng thái **Testing**, chỉ những email này đăng nhập được.
+3. **Credentials → Create credentials → OAuth client ID**, loại **Web application**:
+   - Authorized JavaScript origins: `https://<tên-miền>`
+   - Authorized redirect URIs: `https://<tên-miền>/api/v1/auth/google/callback`
+4. Chép Client ID và Client secret vào `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`.
+
+### GitHub
+
+1. Vào **GitHub → Settings → Developer settings → OAuth Apps → New OAuth App**.
+2. Homepage URL: `https://<tên-miền>`. Authorization callback URL: `https://<tên-miền>/api/v1/auth/github/callback`.
+3. Tạo xong, bấm **Generate a new client secret**, rồi chép vào `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`.
+
+Mỗi OAuth App của GitHub chỉ nhận một callback. Muốn thử trên máy thì tạo thêm một app riêng với callback `http://localhost:8000/api/v1/auth/github/callback`.
+
+### Mã gửi qua email (SMTP)
+
+Với Gmail, bật xác minh 2 bước cho tài khoản gửi, rồi tạo **App password** tại `https://myaccount.google.com/apppasswords`. Không dùng mật khẩu đăng nhập Gmail. Có thể dùng dịch vụ gửi thư khác: port 465 dùng TLS ngay từ đầu, các port khác dùng STARTTLS.
+
+### Điền `backend/.env` trên server
+
+```bash
+SECRET_KEY=<python -c "import secrets;print(secrets.token_urlsafe(48))">
+FRONTEND_URL=https://<tên-miền>
+PUBLIC_API_URL=https://<tên-miền>
+COOKIE_SECURE=true
+AUTH_DEV_LOGIN=false
+LLM_FAKE=false
+GOOGLE_CLIENT_ID=...
+GOOGLE_CLIENT_SECRET=...
+GITHUB_CLIENT_ID=...
+GITHUB_CLIENT_SECRET=...
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USERNAME=<địa chỉ gửi>@gmail.com
+SMTP_PASSWORD=<app password 16 ký tự>
+SMTP_FROM_ADDRESS=SpecGate <<địa chỉ gửi>@gmail.com>
+```
+
+Chạy lại `./deploy/update.sh`, rồi kiểm tra từng bước:
+
+1. `curl -u <BASIC_USER>:<mật-khẩu> https://<tên-miền>/api/v1/auth/providers` trả `{"google":true,"github":true,"devLogin":false,"email":true}`.
+2. Trang `/login` có hai nút Google, GitHub và ô email; không còn màn giả lập.
+3. Đăng nhập lần lượt bằng Google, bằng GitHub, và bằng mã email. Lần đầu mỗi cách phải mở màn nhập API key, lần sau mở Trang chủ.
+
+| Lỗi thường gặp | Nguyên nhân |
+| --- | --- |
+| Google báo `redirect_uri_mismatch` | Redirect URI trong Console khác `PUBLIC_API_URL` + `/api/v1/auth/google/callback` (sai `https`, thừa `/` cuối, hoặc sai tên miền) |
+| Google báo `access_denied` hoặc "app chưa được xác minh" | Email chưa có trong Test users |
+| Quay về `/login?error=oauth` | Sai client secret, hoặc mã đổi token đã hết hạn; xem `docker compose logs backend` |
+| Đăng nhập xong vẫn bị đá ra `/login` | `COOKIE_SECURE=true` nhưng trang mở bằng `http`, hoặc `FRONTEND_URL` khác tên miền đang mở |
+| Ô email không hiện | Thiếu `SMTP_HOST` hoặc `SMTP_FROM_ADDRESS` |
+| Báo "Không gửi được email" | Sai app password, hoặc nhà mạng chặn port 587; xem log backend (log không chứa mã) |
+
 ## Tự deploy khi push (GitHub Actions)
 
 `deploy.yml` chỉ chạy khi repo có biến `DEPLOY_HOST`, nên chưa cấu hình thì không đỏ. Vào **Settings → Environments → production** của repo:
