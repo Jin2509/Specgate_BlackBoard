@@ -1,0 +1,87 @@
+// Configures Playwright: Chromium, HTML and JUnit reports, and a throwaway backend, MCP server and Next.js app per run.
+import { defineConfig, devices } from "@playwright/test";
+
+import {
+  BACKEND_DIR,
+  BACKEND_PORT,
+  BACKEND_URL,
+  DATABASE_FILE,
+  E2E_DATA_DIR,
+  MAIL_OUTBOX_DIR,
+  MCP_BASE_URL,
+  MCP_DIR,
+  MCP_PORT,
+  WEB_PORT,
+  WEB_URL,
+} from "./tests/e2e/support/e2e-environment";
+
+const isCi = Boolean(process.env.CI);
+const SERVER_START_TIMEOUT_MS = 180_000;
+const TEST_TIMEOUT_MS = 60_000;
+const EXPECT_TIMEOUT_MS = 15_000;
+
+export default defineConfig({
+  testDir: "./tests/e2e",
+  timeout: TEST_TIMEOUT_MS,
+  expect: { timeout: EXPECT_TIMEOUT_MS },
+  fullyParallel: false,
+  workers: 1,
+  forbidOnly: isCi,
+  retries: isCi ? 1 : 0,
+  reporter: [["list"], ["html", { open: "never" }], ["junit", { outputFile: "test-results/e2e-junit.xml" }]],
+  use: {
+    baseURL: WEB_URL,
+    locale: "vi-VN",
+    trace: "retain-on-failure",
+    screenshot: "only-on-failure",
+  },
+  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  webServer: [
+    {
+      command: "node tests/e2e/support/start-backend.mjs",
+      url: `${BACKEND_URL}/api/v1/health`,
+      reuseExistingServer: !isCi,
+      timeout: SERVER_START_TIMEOUT_MS,
+      env: {
+        E2E_BACKEND_DIR: BACKEND_DIR,
+        E2E_DATA_DIR,
+        E2E_BACKEND_PORT: String(BACKEND_PORT),
+        DATABASE_URL: `sqlite:///${DATABASE_FILE.replaceAll("\\", "/")}`,
+        SECRET_KEY: "e2e-only-secret-key",
+        LLM_FAKE: "true",
+        AUTH_DEV_LOGIN: "true",
+        MAIL_OUTBOX_DIR,
+        SMTP_HOST: "",
+        // The 60-second resend wait has a backend unit test; e2e scenarios ask for codes back to back.
+        EMAIL_CODE_RESEND_SECONDS: "0",
+        // Overdue tasks are announced within this delay, so a deadline a few seconds away is seen quickly.
+        TASK_DEADLINE_CHECK_S: "1",
+        CORS_ORIGINS: JSON.stringify([WEB_URL]),
+        FRONTEND_URL: WEB_URL,
+        PUBLIC_API_URL: BACKEND_URL,
+      },
+    },
+    {
+      command: "node tests/e2e/support/start-mcp.mjs",
+      url: `${MCP_BASE_URL}/health`,
+      reuseExistingServer: !isCi,
+      timeout: SERVER_START_TIMEOUT_MS,
+      env: {
+        E2E_MCP_DIR: MCP_DIR,
+        E2E_MCP_PORT: String(MCP_PORT),
+        MCP_BACKEND_URL: BACKEND_URL,
+        MCP_ALLOWED_HOSTS: `127.0.0.1:${MCP_PORT},localhost:${MCP_PORT}`,
+        MCP_PUBLIC_URL: `${MCP_BASE_URL}/mcp`,
+        MCP_LOG_LEVEL: "warning",
+        PYTHONUTF8: "1",
+      },
+    },
+    {
+      command: process.env.E2E_WEB_COMMAND ?? `pnpm exec next dev -p ${WEB_PORT}`,
+      url: WEB_URL + "/login",
+      reuseExistingServer: !isCi,
+      timeout: SERVER_START_TIMEOUT_MS,
+      env: { BACKEND_URL, SPECGATE_BACKEND_URL: BACKEND_URL, PORT: String(WEB_PORT) },
+    },
+  ],
+});
