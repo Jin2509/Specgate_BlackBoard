@@ -1,8 +1,10 @@
-"""Sends the sign-in code email over SMTP (stdlib smtplib), configured by the SMTP_* settings."""
+"""Sends the sign-in code email over SMTP (stdlib smtplib), or writes it to the dev/test outbox folder."""
 
+import json
 import smtplib
 import ssl
 from email.message import EmailMessage
+from pathlib import Path
 
 import certifi
 
@@ -16,12 +18,20 @@ class MailError(Exception):
     """The SMTP server could not be reached or refused the message. Never carries the code or credentials."""
 
 
+def uses_outbox() -> bool:
+    """A public server turns dev login off, which also turns the outbox off, so codes never land on its disk."""
+    return bool(settings.mail_outbox_dir and settings.auth_dev_login)
+
+
 def is_configured() -> bool:
-    return bool(settings.smtp_host and settings.smtp_from_address)
+    return uses_outbox() or bool(settings.smtp_host and settings.smtp_from_address)
 
 
 def send_login_code(address: str, code: str) -> None:
     """Send the one-time code. Raises MailError when delivery fails."""
+    if uses_outbox():
+        _write_outbox(address, code)
+        return
     message = EmailMessage()
     message["Subject"] = f"Mã đăng nhập SpecGate: {code}"
     message["From"] = settings.smtp_from_address
@@ -50,3 +60,12 @@ def _deliver(smtp: smtplib.SMTP, message: EmailMessage) -> None:
     if settings.smtp_username:
         smtp.login(settings.smtp_username, settings.smtp_password)
     smtp.send_message(message)
+
+
+def _write_outbox(address: str, code: str) -> None:
+    outbox = Path(settings.mail_outbox_dir)
+    try:
+        outbox.mkdir(parents=True, exist_ok=True)
+        (outbox / f"{address}.json").write_text(json.dumps({"to": address, "code": code}), encoding="utf-8")
+    except OSError as err:
+        raise MailError(type(err).__name__) from None

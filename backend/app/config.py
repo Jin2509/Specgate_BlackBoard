@@ -45,6 +45,8 @@ class Settings(BaseSettings):
     smtp_username: str = ""
     smtp_password: str = ""
     smtp_from_address: str = ""
+    # Dev/test only (needs auth_dev_login): write each code to <dir>/<email>.json instead of sending it, for e2e tests.
+    mail_outbox_dir: str = ""
     email_code_ttl_minutes: int = 10
     email_code_attempts_max: int = 5        # wrong guesses before the code is void
     email_code_resend_seconds: int = 60     # wait before asking for another code
