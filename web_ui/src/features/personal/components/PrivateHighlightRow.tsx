@@ -2,7 +2,6 @@
 // Renders one private highlight with its sends, and lets the user edit, attach turns, send or delete it.
 import { Check, ListCollapse, LoaderCircle, Paperclip, Pencil, Send, Trash2 } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
 import { Button } from "@/components/ui/Button";
@@ -36,7 +35,6 @@ export function PrivateHighlightRow({
   onPickChange: (isPicked: boolean) => void;
   onSend: () => void;
 }) {
-  const router = useRouter();
   const [isEditing, setIsEditing] = useState(false);
   const [text, setText] = useState(item.text);
   const [note, setNote] = useState(item.note ?? "");
@@ -50,14 +48,12 @@ export function PrivateHighlightRow({
       const outcome = await updatePrivateHighlight(item.id, { text, color, note: note || null });
       if (!outcome.ok) return showErrorToast(outcome.error);
       setIsEditing(false);
-      router.refresh();
     });
   }
 
   function handleDelete() {
     startTransition(async () => {
       await deletePrivateHighlight(item.id);
-      router.refresh();
     });
   }
 

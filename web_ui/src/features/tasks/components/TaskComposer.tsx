@@ -1,7 +1,6 @@
 "use client";
 // Adds a task in place, at the top level or under a larger task, without opening a dialog.
 import { CornerDownLeft, LoaderCircle, Plus } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useState, useTransition, type KeyboardEvent } from "react";
 
 import { Button } from "@/components/ui/Button";
@@ -29,7 +28,6 @@ export interface TaskComposerProps {
 }
 
 export function TaskComposer({ workspaceId, members, viewerId, isOwner, parentNumber, onCancel, className }: TaskComposerProps) {
-  const router = useRouter();
   const [body, setBody] = useState("");
   const [assigneeId, setAssigneeId] = useState(viewerId);
   const [isPending, startTransition] = useTransition();
@@ -48,7 +46,6 @@ export function TaskComposer({ workspaceId, members, viewerId, isOwner, parentNu
       });
       if (!outcome.ok) return showErrorToast(outcome.error);
       setBody("");
-      router.refresh();
     });
   }
 

@@ -1,6 +1,5 @@
 "use client";
 // Deletes many private highlights at once by colour, conversation or sent state; cards in channels stay.
-import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
 import { FormAlert } from "@/components/FormAlert";
@@ -22,7 +21,6 @@ export function CleanupDialog({
   onOpenChange: (isOpen: boolean) => void;
   conversations: Array<{ id: string; title: string }>;
 }) {
-  const router = useRouter();
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [color, setColor] = useState<HighlightColor | "">("");
   const [conversationId, setConversationId] = useState("");
@@ -41,7 +39,6 @@ export function CleanupDialog({
       });
       if (!outcome.ok) return setErrorMessage(outcome.error);
       setResultText(format(t.privateHighlights.cleanupDone, { deleted: outcome.value.deleted, total: outcome.value.total }));
-      router.refresh();
     });
   }
 

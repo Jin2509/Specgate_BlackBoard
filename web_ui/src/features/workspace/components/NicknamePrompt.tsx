@@ -1,6 +1,5 @@
 "use client";
 // Asks a newcomer whose name clashes with a member's to choose a nickname for this workspace.
-import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
 import { FormAlert } from "@/components/FormAlert";
@@ -21,7 +20,6 @@ export function NicknamePrompt({
   workspaceName: string;
   currentName: string;
 }) {
-  const router = useRouter();
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isOpen, setIsOpen] = useState(true);
   const [nickname, setNickname] = useState(currentName);
@@ -33,7 +31,6 @@ export function NicknamePrompt({
       const outcome = await updateNickname(workspaceId, nickname);
       if (!outcome.ok) return setErrorMessage(outcome.error);
       setIsOpen(false);
-      router.refresh();
     });
   }
 

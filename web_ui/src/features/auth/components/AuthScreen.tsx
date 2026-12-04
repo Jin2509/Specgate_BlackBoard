@@ -17,7 +17,7 @@ export function AuthScreen({ children, className }: { children: ReactNode; class
       </span>
       <div
         className={cn(
-          "w-full rounded-2xl border border-foreground/15 bg-card/85 p-8 text-foreground shadow-2xl backdrop-blur-xl",
+          "auth-rise w-full rounded-2xl border border-foreground/15 bg-card/85 p-8 text-foreground shadow-2xl backdrop-blur-xl",
           className,
         )}
       >

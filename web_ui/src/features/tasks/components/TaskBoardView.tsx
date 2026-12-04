@@ -1,7 +1,6 @@
 "use client";
 // Renders the task board as a tree of tasks with deadlines: the owner adds and locks, members claim and report progress.
 import { ClipboardList, Lock, LockOpen, Plus } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
 import { ConfirmDialog } from "@/components/ConfirmDialog";
@@ -49,7 +48,6 @@ export function TaskBoardView({
   isOwner: boolean;
   joinCode: string | null;
 }) {
-  const router = useRouter();
   // undefined: no dialog; null: a new top-level task; a number: a subtask of that task.
   const [creatingUnder, setCreatingUnder] = useState<number | null | undefined>(undefined);
   const [collapsedNumbers, setCollapsedNumbers] = useState<ReadonlySet<number>>(new Set());
@@ -68,7 +66,6 @@ export function TaskBoardView({
       const outcome = await update();
       if (!outcome.ok) return showErrorToast(outcome.error);
       onSuccess?.();
-      router.refresh();
     });
   }
 
@@ -198,10 +195,7 @@ export function TaskBoardView({
           task={editingTask}
           isOpen
           onOpenChange={(isOpen) => (isOpen ? null : setEditingTask(null))}
-          onSave={() => {
-            setEditingTask(null);
-            router.refresh();
-          }}
+          onSave={() => setEditingTask(null)}
         />
       ) : null}
       <ConfirmDialog

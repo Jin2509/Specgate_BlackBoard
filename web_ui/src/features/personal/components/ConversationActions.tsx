@@ -2,7 +2,6 @@
 // Offers "Summarize for the team" and deleting the conversation, always confirmed and asking whether to keep its highlights.
 import { ListCollapse, LoaderCircle, Trash2 } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
 import { Button } from "@/components/ui/Button";
@@ -25,7 +24,6 @@ export function ConversationActions({
   highlightCount: number;
   hasAnswer: boolean;
 }) {
-  const router = useRouter();
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
   const [isSummaryReady, setIsSummaryReady] = useState(false);
@@ -35,7 +33,6 @@ export function ConversationActions({
       const outcome = await createConversationSummary(id);
       if (!outcome.ok) return showErrorToast(outcome.error);
       setIsSummaryReady(true);
-      router.refresh();
     });
   }
 

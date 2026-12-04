@@ -24,7 +24,7 @@ export function EmailSignInForm({ next }: { next: string }) {
     <form action={formAction} className="grid gap-3" noValidate>
       <input type="hidden" name="next" value={next} />
       {state.step === "email" ? (
-        <>
+        <div key="email" className="auth-step-in grid gap-3">
           <div className="grid gap-1.5">
             <Label htmlFor="sign-in-email" className={LABEL_CLASS}>
               {t.auth.emailLabel}
@@ -47,9 +47,11 @@ export function EmailSignInForm({ next }: { next: string }) {
             {isPending ? <LoaderCircle className="animate-spin" /> : <Mail />}
             {isPending ? t.auth.sendingCode : t.auth.sendCode}
           </Button>
-        </>
+        </div>
       ) : (
-        <CodeStep state={state} isPending={isPending} />
+        <div key="code" className="auth-step-in grid gap-3">
+          <CodeStep state={state} isPending={isPending} />
+        </div>
       )}
     </form>
   );

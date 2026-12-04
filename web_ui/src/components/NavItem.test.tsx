@@ -1,4 +1,4 @@
-// Tests the sidebar link: its count and its red unread badge.
+// Tests the sidebar link: its count, its red unread badge and its loading bar.
 import { render, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
@@ -39,5 +39,16 @@ describe("NavItem", () => {
       </NavItem>,
     );
     expect(within(container).queryByText("0")).not.toBeInTheDocument();
+  });
+
+  it("should keep the loading bar hidden while no navigation is pending", () => {
+    const { container } = render(
+      <NavItem href="/w/1/board" isActive={false} icon={null}>
+        board
+      </NavItem>,
+    );
+    const loadingBar = container.querySelector(".link-pending");
+    expect(loadingBar).toBeInTheDocument();
+    expect(loadingBar).not.toHaveAttribute("data-pending");
   });
 });

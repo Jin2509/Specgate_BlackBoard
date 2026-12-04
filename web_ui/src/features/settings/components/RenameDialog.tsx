@@ -1,7 +1,6 @@
 "use client";
 // Renames the viewer within one workspace; the name must stay unique there.
 import { LoaderCircle } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
 import { FormAlert } from "@/components/FormAlert";
@@ -26,7 +25,6 @@ export function RenameDialog({
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
 }) {
-  const router = useRouter();
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [nickname, setNickname] = useState(currentName);
   const [isPending, startTransition] = useTransition();
@@ -43,7 +41,6 @@ export function RenameDialog({
               const outcome = await updateNickname(workspaceId, nickname);
               if (!outcome.ok) return setErrorMessage(outcome.error);
               onOpenChange(false);
-              router.refresh();
             });
           }}
         >

@@ -1,7 +1,6 @@
 "use client";
 // Reviews and sends private highlights to a channel as one message under the user's name, one quote card per item.
 import { LoaderCircle, Send } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
 import { FormAlert } from "@/components/FormAlert";
@@ -66,7 +65,6 @@ function SendForm({
   onClose: () => void;
   onSent: () => void;
 }) {
-  const router = useRouter();
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [workspaceId, setWorkspaceId] = useState(targets[0]?.id ?? "");
   const target = targets.find((candidate) => candidate.id === workspaceId);
@@ -101,7 +99,6 @@ function SendForm({
       }
       showSuccessToast(format(t.privateHighlights.sentToChannel, { channel: channel?.name ?? channelId }));
       onSent();
-      router.refresh();
     });
   }
 

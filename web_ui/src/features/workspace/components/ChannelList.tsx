@@ -1,7 +1,6 @@
 "use client";
 // Lists a workspace's channels with their unread badges; the owner drags a channel to change the order for everyone.
 import { GripVertical, Hash } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useState, useTransition, type DragEvent } from "react";
 
 import { NavItem } from "@/components/NavItem";
@@ -29,7 +28,6 @@ export function ChannelList({
   canReorder: boolean;
   isChannelActive: (channel: Channel) => boolean;
 }) {
-  const router = useRouter();
   const serverOrder = channels.map((channel) => channel.id);
   // Kept only while a dropped order is saving or until the server sends the same order back.
   const [pendingOrder, setPendingOrder] = useState<string[] | null>(null);
@@ -55,7 +53,6 @@ export function ChannelList({
         showErrorToast(outcome.error);
         return;
       }
-      router.refresh();
     });
   }
 

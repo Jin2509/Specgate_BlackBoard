@@ -1,7 +1,7 @@
 // Tests which sign-in methods the login card offers for each backend configuration.
-import { cleanup, render, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, within } from "@testing-library/react";
 import type { ReactElement } from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { format, t } from "@/lib/i18n";
 
@@ -43,5 +43,27 @@ describe("LoginForm", () => {
   it("should not show the email form when email sign-in is off", () => {
     const view = renderForm(<LoginForm oauthProviders={{ google: true }} />);
     expect(view.queryByLabelText(t.auth.emailLabel)).not.toBeInTheDocument();
+  });
+
+  describe("when a provider is chosen", () => {
+    // jsdom cannot follow links; stopping the navigation at the window keeps React's handler running first.
+    const stopNavigation = (event: Event) => event.preventDefault();
+    beforeEach(() => window.addEventListener("click", stopNavigation));
+    afterEach(() => window.removeEventListener("click", stopNavigation));
+
+    it("should mark the chosen provider as busy and block a second choice", () => {
+      const view = renderForm(<LoginForm oauthProviders={{ google: true, github: true }} />);
+      fireEvent.click(providerButton(view, "Google")!);
+      expect(providerButton(view, "Google")).toHaveAttribute("aria-busy", "true");
+      expect(providerButton(view, "GitHub")).toHaveClass("pointer-events-none");
+      expect(providerButton(view, "GitHub")).not.toHaveAttribute("aria-busy");
+    });
+
+    it("should stay usable when the provider opens in a new tab", () => {
+      const view = renderForm(<LoginForm oauthProviders={{ google: true, github: true }} />);
+      fireEvent.click(providerButton(view, "Google")!, { metaKey: true });
+      expect(providerButton(view, "Google")).not.toHaveAttribute("aria-busy");
+      expect(providerButton(view, "GitHub")).not.toHaveClass("pointer-events-none");
+    });
   });
 });
