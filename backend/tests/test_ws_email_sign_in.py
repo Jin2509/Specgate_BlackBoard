@@ -1,5 +1,6 @@
 """Email sign-in with a one-time code: sending, checking, rate limits, attempt limits and SMTP delivery."""
 
+import json
 from datetime import timedelta
 
 from sqlalchemy import update
@@ -199,3 +200,23 @@ def test_mailer_should_verify_tls_with_certifi_roots(monkeypatch):
     monkeypatch.setattr(settings, "smtp_from_address", "noreply@example.test")
     mailer.send_login_code(EMAIL, "123456")
     assert cafiles == [mailer.certifi.where()]
+
+
+def test_outbox_should_write_the_code_to_a_file_when_dev_login_is_on(monkeypatch, tmp_path):
+    monkeypatch.setattr(settings, "mail_outbox_dir", str(tmp_path))
+    monkeypatch.setattr(settings, "auth_dev_login", True)
+    monkeypatch.setattr(settings, "smtp_host", "")
+
+    mailer.send_login_code(EMAIL, "123456")
+
+    assert mailer.is_configured() is True
+    assert json.loads((tmp_path / f"{EMAIL}.json").read_text(encoding="utf-8")) == {"to": EMAIL, "code": "123456"}
+
+
+def test_outbox_should_be_ignored_when_dev_login_is_off(monkeypatch, tmp_path):
+    monkeypatch.setattr(settings, "mail_outbox_dir", str(tmp_path))
+    monkeypatch.setattr(settings, "auth_dev_login", False)
+    monkeypatch.setattr(settings, "smtp_host", "")
+
+    assert mailer.is_configured() is False
+    assert mailer.uses_outbox() is False

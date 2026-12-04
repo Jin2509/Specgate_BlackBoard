@@ -77,9 +77,38 @@ Tài khoản thử (màn chọn tài khoản giả lập sau khi bấm nút): Gi
 |---|---|
 | `pnpm check` | Toàn bộ kiểm tra của CI: cấm mã hex, ESLint, `tsc`, Prettier, Vitest |
 | `pnpm test` | Vitest |
+| `pnpm test:e2e` | Playwright end-to-end (xem mục dưới) |
 | `pnpm format` | Prettier (kèm sắp xếp class Tailwind) |
 | `pnpm build` | Build production |
 | `pnpm prototype:pdf` | Chụp 15 màn hình từ app đang chạy, xuất `docs/prototype.pdf` (cần `pnpm start` hoặc `pnpm dev` trước; đổi địa chỉ bằng `BASE_URL`) |
+
+## Kiểm thử end-to-end (Playwright)
+
+Kịch bản nằm trong `web_ui/tests/e2e/`, mỗi use case một thư mục (`uc01-sign-in` đến `uc19-mcp-read`); fixture dùng chung ở `fixtures/`. Mỗi lần chạy, Playwright tự bật một backend riêng (SQLite tạm ở `backend/data/e2e`, agent giả, mã đăng nhập ghi ra file thay vì gửi email) ở cổng 8010, máy chủ MCP ở cổng 8090 và web ở cổng 3100, nên không cần chạy app trước.
+
+Chuẩn bị một lần:
+
+```bash
+# Python cho backend và máy chủ MCP (Playwright dùng .venv trong từng thư mục)
+cd backend && python -m venv .venv && .venv/Scripts/pip install -e ".[dev]"     # macOS/Linux: .venv/bin/pip
+cd ../mcp_server && python -m venv .venv && .venv/Scripts/pip install -e .
+
+# Trình duyệt Chromium cho Playwright (khoảng 150 MB)
+cd ../web_ui && pnpm install
+pnpm exec playwright install chromium    # Linux/CI: thêm --with-deps để cài thư viện hệ thống
+```
+
+Chạy (trong `web_ui`; PowerShell dùng `npx.cmd` thay cho `npx`):
+
+| Lệnh | Việc |
+|---|---|
+| `pnpm test:e2e` | Chạy toàn bộ kịch bản (tương đương `npx playwright test`) |
+| `npx playwright test tests/e2e/uc01-sign-in` | Chỉ chạy một use case |
+| `npx playwright test --ui` | Mở cửa sổ xem từng bước, tua lại từng thao tác |
+| `npx playwright test --headed` | Mở Chrome thật để xem test chạy |
+| `npx playwright show-report` | Xem báo cáo HTML; test lỗi có ảnh chụp và trace |
+
+Báo `Executable doesn't exist at ...ms-playwright\chromium_headless_shell-...`: chưa tải Chromium cho đúng phiên bản Playwright, chạy lại `pnpm exec playwright install chromium`. Cài rồi vẫn báo thì xem Windows Security → Protection history có chặn `chrome-headless-shell.exe` không.
 
 ## Cấu trúc `web_ui/src`
 
