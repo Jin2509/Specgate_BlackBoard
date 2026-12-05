@@ -7,6 +7,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import and_, or_, select
 from sqlalchemy.orm import Session
 
+from app.config import settings
 from app.db import SessionLocal
 from app.errors import ApiError
 from app.ws import api_tokens
@@ -24,22 +25,40 @@ async def db() -> AsyncIterator[Session]:
         yield session
 
 
+SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
+SESSION_ONLY_PATHS = ("/me/tokens", "/me/key")
+
+
+def _check_token_scope(request: Request, row: m.ApiToken) -> None:
+    """A personal access token may read, and may write only when it was minted with the write scope. Token and key
+    management stay with the signed-in person: otherwise a leaked read token could mint itself a write token."""
+    path = request.url.path.removeprefix(settings.api_prefix)
+    if any(path.startswith(p) for p in SESSION_ONLY_PATHS):
+        raise ApiError(403, "Token cá nhân không quản lý được token hay API key. Đăng nhập trên web để làm việc đó.",
+                       "TOKEN_SCOPE")
+    if request.method not in SAFE_METHODS and not api_tokens.has_scope(row, "write"):
+        raise ApiError(403, "Token này chỉ đọc. Tạo token có quyền ghi nếu muốn thay đổi dữ liệu.",
+                       "TOKEN_SCOPE")
+
+
 def current_user(
     request: Request,
     creds: HTTPAuthorizationCredentials | None = Depends(bearer),
     s: Session = Depends(db),
 ) -> m.User:
-    token = creds.credentials if creds else request.cookies.get(SESSION_COOKIE)
     # Two kinds of credential arrive as a Bearer token: a session token (the web app) and a personal access token
-    # (flow §15, the MCP server). The sgt_ prefix tells them apart without trying one against the other.
-    if api_tokens.is_token(token):
-        row = api_tokens.find(s, token)
+    # (flow §15, the MCP server). The sgt_ prefix tells them apart without trying one against the other. Only the
+    # Authorization header is probed: a session cookie holding an sgt_ value is not a session (NFR-20).
+    if creds and api_tokens.is_token(creds.credentials):
+        row = api_tokens.find(s, creds.credentials)
         user = s.get(m.User, row.user_id) if row else None
         if not row or not user:
             raise ApiError(401, "Token không hợp lệ hoặc đã bị thu hồi.", "UNAUTHENTICATED")
+        _check_token_scope(request, row)
         api_tokens.touch(s, row)
         request.state.api_token = row
         return user
+    token = creds.credentials if creds else request.cookies.get(SESSION_COOKIE)
     user_id = read_session(token)
     # The read stays open into the endpoint: ending it here would cost a COMMIT and a new BEGIN, two round trips to a
     # remote database per request. ConcurrencyLimitMiddleware keeps in-flight requests below the pool size, so a

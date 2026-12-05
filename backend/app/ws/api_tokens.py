@@ -68,6 +68,7 @@ def revoke(session: Session, row: m.ApiToken) -> None:
 
 
 def has_scope(row: m.ApiToken, scope: str) -> bool:
+    """True when the token carries that scope. Checked on every request that is not a plain read."""
     return scope in (row.scopes or "").split(",")
 
 
