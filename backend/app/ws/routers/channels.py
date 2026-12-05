@@ -34,14 +34,20 @@ router = APIRouter(prefix="/workspaces/{ws_id}/channels/{channel_id}", tags=["ch
 
 @router.get("/messages")
 def list_messages(ws_id: str, channel_id: str, after: int | None = Query(None, description="seq: chỉ lấy tin mới hơn"),
+                  before: int | None = Query(None, description="seq: chỉ lấy tin cũ hơn, để đọc lùi"),
                   limit: int = Query(200, ge=1, le=500), user: m.User = Depends(current_user),
                   s: Session = Depends(db)) -> dict:
     """FR-40: senderKind human | agent (agentModel + owner) | system. `ownMessageIds`: messages that are already
-    in the user's agent context (FR-23); `myHighlights`: the user's own chalk marks in this channel (FR-24)."""
+    in the user's agent context (FR-23); `myHighlights`: the user's own chalk marks in this channel (FR-24).
+    `after` reads forward and `before` reads backward, so a long channel can be paged in both directions."""
     ws, _ = require_member(s, ws_id, user)
     ch = channel_of(s, ws, channel_id, reader_id=user.id)
     q = select(m.Message).where(m.Message.channel_id == ch.id)
-    if after is not None:
+    if before is not None:
+        # Newest of the older block first, then flipped, so the page stays oldest-first like every other read.
+        q = q.where(m.Message.seq < before).order_by(m.Message.seq.desc()).limit(limit)
+        rows = list(reversed(list(s.scalars(q))))
+    elif after is not None:
         q = q.where(m.Message.seq > after).order_by(m.Message.seq).limit(limit)
         rows = list(s.scalars(q))
     else:
@@ -50,7 +56,7 @@ def list_messages(ws_id: str, channel_id: str, after: int | None = Query(None, d
     # Read in full now: the commit below hands the connection back, and an open cursor would outlive it.
     hls = list(s.scalars(select(m.Highlight).where(m.Highlight.owner_id == user.id, m.Highlight.channel_id == ch.id)
                          .order_by(m.Highlight.at)))
-    if after is None and rows:
+    if after is None and before is None and rows:
         # Opening the channel reads it (flow §2: the dot on the rail and on the channel name goes away).
         sv.mark_read(s, user.id, ch, rows[-1].seq)
         s.commit()
@@ -60,6 +66,7 @@ def list_messages(ws_id: str, channel_id: str, after: int | None = Query(None, d
         "ownMessageIds": [x.id for x in rows if sv.is_own(x, user.id)],
         "myHighlights": [sv.highlight_out(s, h) for h in hls],
         "lastSeq": rows[-1].seq if rows else after,
+        "firstSeq": rows[0].seq if rows else before,
     }
 
 

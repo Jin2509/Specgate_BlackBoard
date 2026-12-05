@@ -115,8 +115,8 @@ def register(mcp: MCPServer) -> None:
     @mcp.tool(
         name="read_channel",
         annotations=READ_ONLY,
-        description="Đọc tin trong một kênh của workspace, cũ nhất trước. Mặc định 50 tin, tối đa 200. Dùng "
-        "nextCursor làm after cho lần đọc tiếp theo thay vì tải cả kênh.",
+        description="Đọc tin trong một kênh của workspace, cũ nhất trước. Mặc định 50 tin, tối đa 200. "
+        "nextCursor để đọc tiếp tin mới hơn (after), prevCursor để đọc lùi tin cũ hơn (before).",
     )
     async def read_channel(
         ctx: Context,
@@ -125,14 +125,26 @@ def register(mcp: MCPServer) -> None:
         after: Annotated[
             int | None, Field(description="chỉ lấy tin có seq lớn hơn số này")
         ] = None,
+        before: Annotated[
+            int | None,
+            Field(description="chỉ lấy tin có seq nhỏ hơn số này, để đọc lùi"),
+        ] = None,
         limit: Annotated[
             int | None, Field(description="số tin mỗi lần, tối đa 200")
         ] = None,
     ) -> str:
+        if after is not None and before is not None:
+            raise BackendError(
+                400,
+                "INVALID_ARGUMENT",
+                "Chỉ truyền một trong after hoặc before mỗi lần đọc.",
+            )
         take = min(limit or settings.channel_page_default, settings.channel_page_max)
         params: dict[str, int] = {"limit": take}
         if after is not None:
             params["after"] = after
+        if before is not None:
+            params["before"] = before
         data = await backend.call(
             ctx,
             "GET",

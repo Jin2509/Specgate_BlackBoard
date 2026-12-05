@@ -343,3 +343,47 @@ async def test_never_leaks_a_key_or_a_token_into_any_result(
     body = _text(await _call(mcp, workspace["owner"]["token"], name, arguments))
     assert "sgt_" not in body
     assert "keyLast4" not in body or len(json.loads(body)["keyLast4"]) == 4
+
+
+async def test_read_channel_pages_backward_with_prev_cursor(mcp, workspace):
+    """TF-17: the newest page is not the whole channel, so prevCursor must reach the older messages."""
+    newest = await _json(
+        mcp,
+        workspace["owner"]["token"],
+        "read_channel",
+        {"workspaceId": workspace["id"], "channel": "chung", "limit": 2},
+    )
+    assert newest["prevCursor"]
+
+    older = await _json(
+        mcp,
+        workspace["owner"]["token"],
+        "read_channel",
+        {
+            "workspaceId": workspace["id"],
+            "channel": "chung",
+            "before": newest["prevCursor"],
+            "limit": 10,
+        },
+    )
+    assert older["messages"]
+    assert all(m["seq"] < newest["prevCursor"] for m in older["messages"])
+    assert max(m["seq"] for m in older["messages"]) < min(
+        m["seq"] for m in newest["messages"]
+    )
+
+
+async def test_read_channel_refuses_after_and_before_together(mcp, workspace):
+    result = await _call(
+        mcp,
+        workspace["owner"]["token"],
+        "read_channel",
+        {
+            "workspaceId": workspace["id"],
+            "channel": "chung",
+            "after": 1,
+            "before": 5,
+        },
+    )
+    assert result.is_error
+    assert "INVALID_ARGUMENT" in result.content[0].text
