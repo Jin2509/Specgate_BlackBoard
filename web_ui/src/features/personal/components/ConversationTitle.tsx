@@ -1,7 +1,6 @@
 "use client";
 // Shows the conversation title with an inline rename form.
 import { Pencil } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
 import { Button } from "@/components/ui/Button";
@@ -13,7 +12,6 @@ import { ICON_BUTTON_CLASS_NAME } from "../utils/icon-button-class";
 const TITLE_MAX_LENGTH = 80;
 
 export function ConversationTitle({ id, title }: { id: string; title: string }) {
-  const router = useRouter();
   const [isEditing, setIsEditing] = useState(false);
   const [value, setValue] = useState(title);
   const [isPending, startTransition] = useTransition();
@@ -40,7 +38,6 @@ export function ConversationTitle({ id, title }: { id: string; title: string }) 
           const nextTitle = value.trim();
           if (nextTitle && nextTitle !== title) await updateConversationTitle(id, nextTitle);
           setIsEditing(false);
-          router.refresh();
         });
       }}
     >

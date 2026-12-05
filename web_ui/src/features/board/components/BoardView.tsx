@@ -2,7 +2,6 @@
 // Renders the idea board page: four status columns, notes, the add dialog and the decision dialog.
 import { FileText, KanbanSquare, Plus } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
 import { PageBody } from "@/components/PageBody";
@@ -23,7 +22,6 @@ import { updateIdeaDecision, updateIdeaToDiscussing } from "../api/board-actions
 
 /** Only the owner moves ideas from Proposed to Discussing. */
 export function BoardView({ workspaceId, cards, isOwner }: { workspaceId: string; cards: BoardCard[]; isOwner: boolean }) {
-  const router = useRouter();
   const decideFlag = useQueryParam("decide");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [isFlagDismissed, setIsFlagDismissed] = useState(false);
@@ -37,8 +35,7 @@ export function BoardView({ workspaceId, cards, isOwner }: { workspaceId: string
   function runUpdate(update: () => Promise<{ ok: boolean; error?: string }>) {
     startTransition(async () => {
       const outcome = await update();
-      if (outcome.ok) router.refresh();
-      else showErrorToast(outcome.error ?? "");
+      if (!outcome.ok) showErrorToast(outcome.error ?? "");
     });
   }
 
@@ -76,15 +73,7 @@ export function BoardView({ workspaceId, cards, isOwner }: { workspaceId: string
         <BoardFooter notes={notes} />
       </PageBody>
 
-      <AddItemDialog
-        workspaceId={workspaceId}
-        isOpen={isAdding}
-        onOpenChange={setIsAdding}
-        onAdd={() => {
-          setIsAdding(false);
-          router.refresh();
-        }}
-      />
+      <AddItemDialog workspaceId={workspaceId} isOpen={isAdding} onOpenChange={setIsAdding} onAdd={() => setIsAdding(false)} />
 
       <DecideDialog
         key={openCard?.id}

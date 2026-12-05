@@ -1,7 +1,6 @@
 "use client";
 // Copies and downloads the Markdown of the summary, and lets the owner build it again from the idea board.
 import { Check, Copy, Download, LoaderCircle, RefreshCw } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
 import { Button } from "@/components/ui/Button";
@@ -38,14 +37,12 @@ export function BriefActions({ markdown }: { markdown: string | null }) {
 
 /** Owner only: build the summary again from the idea board as it is now. */
 export function BriefRebuildButton({ workspaceId, hasBrief }: { workspaceId: string; hasBrief: boolean }) {
-  const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
   function handleRebuild() {
     startTransition(async () => {
       const outcome = await createBrief(workspaceId);
-      if (outcome.ok) router.refresh();
-      else showErrorToast(outcome.error);
+      if (!outcome.ok) showErrorToast(outcome.error);
     });
   }
 

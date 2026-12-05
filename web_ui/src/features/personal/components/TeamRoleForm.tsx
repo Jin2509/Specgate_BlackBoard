@@ -1,6 +1,5 @@
 "use client";
 // Edits the user's role in the team, which every member's agent reads.
-import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
 import { updateTeamRole } from "@/features/settings";
@@ -10,7 +9,6 @@ import { showErrorToast } from "@/stores/toast-store";
 const TEAM_ROLE_MAX_LENGTH = 40;
 
 export function TeamRoleForm({ workspaceId, teamRole }: { workspaceId: string; teamRole: string | null }) {
-  const router = useRouter();
   const [value, setValue] = useState(teamRole ?? "");
   const [isPending, startTransition] = useTransition();
   return (
@@ -21,7 +19,6 @@ export function TeamRoleForm({ workspaceId, teamRole }: { workspaceId: string; t
         startTransition(async () => {
           const outcome = await updateTeamRole(workspaceId, value);
           if (!outcome.ok) return showErrorToast(outcome.error);
-          router.refresh();
         });
       }}
     >

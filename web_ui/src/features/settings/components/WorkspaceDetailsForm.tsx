@@ -1,7 +1,6 @@
 "use client";
 // Lets the owner rename the workspace and choose whether anyone can find it on the Explore page.
 import { Compass, EyeOff, LoaderCircle } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
 import { SegmentedControl, type SegmentOption } from "@/components/SegmentedControl";
@@ -44,7 +43,6 @@ export function WorkspaceDetailsForm({
   name: string;
   visibility: Visibility;
 }) {
-  const router = useRouter();
   const [draftName, setDraftName] = useState(name);
   const [draftVisibility, setDraftVisibility] = useState(visibility);
   const [isPending, startTransition] = useTransition();
@@ -55,7 +53,6 @@ export function WorkspaceDetailsForm({
       const outcome = await updateWorkspaceDetails(workspaceId, { name: draftName, visibility: draftVisibility });
       if (!outcome.ok) return showErrorToast(outcome.error);
       showSuccessToast(t.settings.saved);
-      router.refresh();
     });
   }
 

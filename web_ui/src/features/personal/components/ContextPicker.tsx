@@ -1,7 +1,6 @@
 "use client";
 // Picks the shared workspace whose team context the agent reads in this conversation; a change is saved at once.
 import { Users } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
 import { Select } from "@/components/ui/Select";
@@ -22,7 +21,6 @@ export function ContextPicker({
   options: WorkspaceOption[];
   className?: string;
 }) {
-  const router = useRouter();
   const [workspaceId, setWorkspaceId] = useState(value ?? "");
   const [isPending, startTransition] = useTransition();
 
@@ -33,7 +31,6 @@ export function ContextPicker({
     formData.set("workspaceId", nextWorkspaceId);
     startTransition(async () => {
       await updateConversationWorkspace(formData);
-      router.refresh();
     });
   }
 

@@ -1,6 +1,5 @@
 "use client";
 // Edits the label and "My note" of a highlight for the agent; the speaker's words themselves cannot be edited.
-import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
 import { Select } from "@/components/ui/Select";
@@ -15,7 +14,6 @@ const NOTE_MAX_LENGTH = 1000;
 const LABELS = Object.keys(HIGHLIGHT_LABEL_META) as HighlightLabel[];
 
 export function AgentHighlightNote({ id, note, label }: { id: string; note: string | null; label: HighlightLabel }) {
-  const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const [noteText, setNoteText] = useState(note ?? "");
   const [chosenLabel, setChosenLabel] = useState<HighlightLabel>(label);
@@ -35,7 +33,6 @@ export function AgentHighlightNote({ id, note, label }: { id: string; note: stri
           const outcome = await updateHighlight(id, { note: noteText, label: chosenLabel });
           if (!outcome.ok) return showErrorToast(outcome.error);
           setIsOpen(false);
-          router.refresh();
         });
       }}
     >

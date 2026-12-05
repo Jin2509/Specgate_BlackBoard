@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 
+import { LinkPendingIndicator } from "@/components/LinkPendingIndicator";
 import { LogoMark } from "@/components/LogoMark";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/Tooltip";
 import { UnreadBadge } from "@/components/UnreadBadge";
@@ -168,6 +169,7 @@ function RailTile({
           >
             {label}
           </span>
+          <LinkPendingIndicator className="inset-x-5 -bottom-1" />
         </Link>
       </TooltipTrigger>
       <TooltipContent side="right" className="text-sm font-medium">
@@ -217,7 +219,7 @@ function RailAction({
   children: ReactNode;
 }) {
   const className = cn(
-    "flex w-full flex-col items-center gap-0.5 rounded-lg py-1.5 text-[0.6875rem] leading-tight transition-colors outline-none focus-visible:ring-2 focus-visible:ring-rail-foreground",
+    "relative flex w-full flex-col items-center gap-0.5 rounded-lg py-1.5 text-[0.6875rem] leading-tight transition-colors outline-none focus-visible:ring-2 focus-visible:ring-rail-foreground",
     isActive
       ? "bg-rail-tile font-semibold text-rail-foreground"
       : "text-rail-foreground/85 hover:bg-rail-tile hover:text-rail-foreground",
@@ -234,6 +236,7 @@ function RailAction({
         {href ? (
           <Link href={href} title={title} aria-current={isActive ? "page" : undefined} className={className}>
             {content}
+            <LinkPendingIndicator />
           </Link>
         ) : (
           <button type="button" title={title} onClick={onClick} className={className}>

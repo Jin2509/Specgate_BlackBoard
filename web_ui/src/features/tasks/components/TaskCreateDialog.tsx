@@ -1,7 +1,6 @@
 "use client";
 // Lets the owner add a task, or a subtask of a larger one, with a deadline and optional smaller tasks in one dialog.
 import { LoaderCircle, Plus, X } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
 import { FormAlert } from "@/components/FormAlert";
@@ -46,7 +45,6 @@ export function TaskCreateDialog(props: TaskCreateDialogProps) {
 }
 
 function TaskCreateForm({ workspaceId, members, viewerId, parentNumber, onOpenChange }: TaskCreateDialogProps) {
-  const router = useRouter();
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [body, setBody] = useState("");
   const [assigneeId, setAssigneeId] = useState(NOBODY);
@@ -69,7 +67,6 @@ function TaskCreateForm({ workspaceId, members, viewerId, parentNumber, onOpenCh
           .filter((subtask) => subtask.body.trim())
           .map((subtask) => ({ body: subtask.body.trim(), dueAt: fromLocalInputValue(subtask.dueInput) })),
       });
-      router.refresh();
       if (!outcome.ok) return setErrorMessage(outcome.error);
       onOpenChange(false);
     });

@@ -1,6 +1,5 @@
 "use client";
 // Picks the original turns attached to a conversation summary; in the channel they sit collapsed inside its card.
-import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 
 import { FormAlert } from "@/components/FormAlert";
@@ -24,7 +23,6 @@ export function AttachTurnsDialog({
   conversationId: string;
   onClose: () => void;
 }) {
-  const router = useRouter();
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [turns, setTurns] = useState<Turn[] | null>(null);
   const [chosenIds, setChosenIds] = useState<string[]>(item.attachedTurns.map((turn) => turn.id));
@@ -52,7 +50,6 @@ export function AttachTurnsDialog({
       const outcome = await updatePrivateHighlight(item.id, { attachedTurnIds: chosenIds });
       if (!outcome.ok) return setErrorMessage(outcome.error);
       onClose();
-      router.refresh();
     });
   }
 

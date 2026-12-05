@@ -40,6 +40,8 @@ services:
     environment:
       # app-config.ts reads SPECGATE_BACKEND_URL for server components and actions.
       SPECGATE_BACKEND_URL: http://backend:8000
+      # Shown on the access token page so a harness knows where the MCP server is.
+      SPECGATE_MCP_URL: ${MCP_PUBLIC_URL:-http://localhost:8080/mcp}
     ports:
       - "3000:3000"
     depends_on:

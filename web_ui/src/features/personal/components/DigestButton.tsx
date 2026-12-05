@@ -1,7 +1,6 @@
 "use client";
 // Summarizes the user's old messages on click only, after saying how many messages, blocks and agent calls it takes.
 import { LoaderCircle } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 
 import { format, t } from "@/lib/i18n";
@@ -27,7 +26,6 @@ export function DigestButton({
   conversationId: string;
   plan: NonNullable<AgentContext["digestPlan"]>;
 }) {
-  const router = useRouter();
   const [isPending, startTransition] = useTransition();
   return (
     <div className="mt-1.5">
@@ -41,7 +39,6 @@ export function DigestButton({
           startTransition(async () => {
             const outcome = await createOldMessagesDigest(conversationId);
             if (!outcome.ok) return showErrorToast(outcome.error);
-            router.refresh();
           })
         }
         className="mt-1.5 inline-flex h-7 items-center gap-1.5 rounded-md border border-border px-2.5 text-xs font-medium text-foreground hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50"

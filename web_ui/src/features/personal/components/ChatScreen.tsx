@@ -279,7 +279,6 @@ export function ChatScreen({
     setTip(null);
     setSavedNotice(t.personal.savedPrivate);
     window.getSelection()?.removeAllRanges();
-    router.refresh();
     return null;
   }
 

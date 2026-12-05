@@ -1,6 +1,6 @@
 "use client";
-// Lists the personal workspace: the agent, conversations (a team icon means team context), highlights, key and model.
-import { Bot, ChevronRight, Highlighter, KeyRound, MessageSquare, SquarePen, Users } from "lucide-react";
+// Lists the personal workspace: the agent, conversations (a team icon means team context), highlights, key and model, access tokens.
+import { Bot, ChevronRight, Highlighter, KeyRound, MessageSquare, PlugZap, SquarePen, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
@@ -112,6 +112,9 @@ export function PersonalSidebar({
           </NavItem>
           <NavItem href={`${home}/key`} isActive={pathname === `${home}/key`} icon={<KeyRound />}>
             {t.personal.keyAndModel}
+          </NavItem>
+          <NavItem href={`${home}/tokens`} isActive={pathname === `${home}/tokens`} icon={<PlugZap />}>
+            {t.accessTokens.title}
           </NavItem>
         </NavGroup>
       </div>

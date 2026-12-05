@@ -1,6 +1,5 @@
 "use client";
 // Picks the model among those the provider returned; a change is saved at once.
-import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
 import { Select } from "@/components/ui/Select";
@@ -10,7 +9,6 @@ import { showErrorToast } from "@/stores/toast-store";
 import { updateModel } from "../api/key-actions";
 
 export function ModelPicker({ models, value }: { models: string[]; value: string }) {
-  const router = useRouter();
   const [model, setModel] = useState(value);
   const [isPending, startTransition] = useTransition();
 
@@ -22,7 +20,6 @@ export function ModelPicker({ models, value }: { models: string[]; value: string
         setModel(value);
         return showErrorToast(outcome.error);
       }
-      router.refresh();
     });
   }
 

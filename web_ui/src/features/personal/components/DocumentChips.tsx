@@ -1,7 +1,6 @@
 "use client";
 // Lists the files attached to a conversation above the composer; each opens the text read from it or can be removed.
 import { FileText, X } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
 import { DocumentViewerDialog } from "@/components/DocumentViewerDialog";
@@ -20,7 +19,6 @@ export function DocumentChips({
   documents: ConversationDocument[];
   onError: (message: string) => void;
 }) {
-  const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [openDocument, setOpenDocument] = useState<ConversationDocument | null>(null);
   const [openMarkdown, setOpenMarkdown] = useState<string | null>(null);
@@ -40,7 +38,6 @@ export function DocumentChips({
     startTransition(async () => {
       const outcome = await deleteDocument(conversationId, attachment.id);
       if (!outcome.ok) return onError(outcome.error);
-      router.refresh();
     });
   }
 

@@ -1,7 +1,6 @@
 "use client";
 // Opens a member's actions: rename yourself, leave the workspace, or (owner) remove someone, each with a confirmation.
 import { Ellipsis, LogOut, Pencil, UserMinus } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
 import { ConfirmDialog } from "@/components/ConfirmDialog";
@@ -29,7 +28,6 @@ export function MemberActionsMenu({
   /** The owner may remove members; nobody may remove the owner. */
   canRemove: boolean;
 }) {
-  const router = useRouter();
   const [isRenameOpen, setIsRenameOpen] = useState(false);
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
@@ -39,7 +37,6 @@ export function MemberActionsMenu({
       const outcome = isSelf ? await deleteMyMembership(workspaceId) : await deleteMember(workspaceId, userId);
       if (!outcome.ok) return showErrorToast(outcome.error);
       setIsConfirmOpen(false);
-      router.refresh();
     });
   }
 

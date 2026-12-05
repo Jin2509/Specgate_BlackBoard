@@ -1,7 +1,6 @@
 "use client";
 // Scrolls the channel to new messages and offers "Highlight for my agent" when the viewer selects other people's words.
 import { Highlighter, Info } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { format, t } from "@/lib/i18n";
@@ -34,7 +33,6 @@ export function HighlightableList({
   className?: string;
   children: ReactNode;
 }) {
-  const router = useRouter();
   const scrollRef = useRef<HTMLDivElement>(null);
   const [tip, setTip] = useState<SelectionTip | null>(null);
   const [draft, setDraft] = useState<HighlightDraft | null>(null);
@@ -72,7 +70,6 @@ export function HighlightableList({
     const skipped = skippedCount ? ` ${format(t.channel.highlightSkipped, { count: skippedCount })}` : "";
     setSavedNotice(`${t.channel.highlightSaved}${skipped}`);
     window.getSelection()?.removeAllRanges();
-    router.refresh();
   }
 
   return (

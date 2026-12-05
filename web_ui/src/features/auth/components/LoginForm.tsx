@@ -1,7 +1,8 @@
 "use client";
 // Signs in or creates an account with Google, GitHub or an emailed code; ?mode=signup switches between the two modes.
+import { LoaderCircle } from "lucide-react";
 import Link from "next/link";
-import { useEffect } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
 
 import { Button } from "@/components/ui/Button";
 import { useQueryParam } from "@/hooks/use-query-param";
@@ -13,6 +14,9 @@ import { cn } from "@/utils/cn";
 
 import { EmailSignInForm } from "./EmailSignInForm";
 import { AUTH_PROVIDERS, PROVIDER_DETAILS } from "../utils/auth-providers";
+
+/** Gap between the sign-in options as they rise in one after another. */
+const STAGGER_MS = 70;
 
 const ERROR_MESSAGES: Record<string, string> = {
   oauth: t.auth.errorOauth,
@@ -37,6 +41,23 @@ export function LoginForm({ oauthProviders = {}, isDevLogin = false, isEmailEnab
     if (errorMessage) showErrorToast(errorMessage);
   }, [errorMessage]);
   const visibleProviders = AUTH_PROVIDERS.filter((provider) => oauthProviders[provider] || isDevLogin);
+  const [pendingProvider, setPendingProvider] = useState<AuthProvider | null>(null);
+
+  // Going back from the provider restores this page from the back-forward cache with the spinner still on.
+  useEffect(() => {
+    function handlePageShow(event: PageTransitionEvent) {
+      if (event.persisted) setPendingProvider(null);
+    }
+    window.addEventListener("pageshow", handlePageShow);
+    return () => window.removeEventListener("pageshow", handlePageShow);
+  }, []);
+
+  function handleProviderClick(event: MouseEvent<HTMLAnchorElement>, provider: AuthProvider) {
+    if (pendingProvider) return event.preventDefault();
+    // A modified click opens a new tab, so this page is not leaving and must stay usable.
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    setPendingProvider(provider);
+  }
 
   function toQuery(extra: Record<string, string>): string {
     const params = new URLSearchParams(extra);
@@ -47,7 +68,18 @@ export function LoginForm({ oauthProviders = {}, isDevLogin = false, isEmailEnab
 
   return (
     <div>
-      <div role="tablist" aria-label={t.auth.modeTabs} className="grid grid-cols-2 gap-1 rounded-xl bg-background/50 p-1">
+      <div
+        role="tablist"
+        aria-label={t.auth.modeTabs}
+        className="relative grid grid-cols-2 gap-1 rounded-xl bg-background/50 p-1"
+      >
+        <span
+          aria-hidden
+          className={cn(
+            "absolute inset-y-1 left-1 w-[calc(50%-0.375rem)] rounded-lg bg-foreground shadow-sm transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+            isSignUp && "translate-x-[calc(100%+0.25rem)]",
+          )}
+        />
         <ModeTab href={`/login${toQuery({})}`} isSelected={!isSignUp}>
           {t.auth.signIn}
         </ModeTab>
@@ -59,11 +91,12 @@ export function LoginForm({ oauthProviders = {}, isDevLogin = false, isEmailEnab
       <h1 className="sr-only">{isSignUp ? t.auth.signUp : t.auth.signIn}</h1>
 
       <div className="mt-8 grid gap-3">
-        {visibleProviders.map((provider) => {
+        {visibleProviders.map((provider, index) => {
           const details = PROVIDER_DETAILS[provider];
+          const isPending = pendingProvider === provider;
           const label = (
             <>
-              {details.renderIcon("size-5")}{" "}
+              {isPending ? <LoaderCircle className="size-5 animate-spin" /> : details.renderIcon("size-5")}{" "}
               {format(isSignUp ? t.auth.signUpWith : t.auth.continueWith, { provider: details.label })}
             </>
           );
@@ -72,12 +105,27 @@ export function LoginForm({ oauthProviders = {}, isDevLogin = false, isEmailEnab
               key={provider}
               asChild
               variant="outline"
-              className="h-11 w-full justify-center gap-3 rounded-xl border-transparent bg-foreground px-4 text-sm font-medium text-background shadow-lg transition-all hover:-translate-y-px hover:bg-foreground/90 hover:text-background"
+              style={{ animationDelay: `${index * STAGGER_MS}ms` }}
+              className={cn(
+                "auth-rise auth-shine h-11 w-full justify-center gap-3 rounded-xl border-transparent bg-foreground px-4 text-sm font-medium text-background shadow-lg transition-[translate,scale,background-color,opacity] hover:-translate-y-px hover:bg-foreground/90 hover:text-background active:translate-y-0 active:scale-[0.99]",
+                pendingProvider && !isPending && "pointer-events-none opacity-60",
+              )}
             >
               {oauthProviders[provider] ? (
-                <a href={`${toApiPath(`/auth/${provider}/start`)}${toQuery({ mode: isSignUp ? "signup" : "login" })}`}>{label}</a>
+                <a
+                  href={`${toApiPath(`/auth/${provider}/start`)}${toQuery({ mode: isSignUp ? "signup" : "login" })}`}
+                  aria-busy={isPending || undefined}
+                  onClick={(event) => handleProviderClick(event, provider)}
+                >
+                  {label}
+                </a>
               ) : (
-                <Link href={`/login/${provider}${toQuery(isSignUp ? { intent: "signup" } : {})}`} prefetch={false}>
+                <Link
+                  href={`/login/${provider}${toQuery(isSignUp ? { intent: "signup" } : {})}`}
+                  prefetch={false}
+                  aria-busy={isPending || undefined}
+                  onClick={(event) => handleProviderClick(event, provider)}
+                >
                   {label}
                 </Link>
               )}
@@ -89,13 +137,19 @@ export function LoginForm({ oauthProviders = {}, isDevLogin = false, isEmailEnab
       {isEmailEnabled ? (
         <>
           {visibleProviders.length > 0 ? (
-            <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground" aria-hidden="true">
+            <div
+              className="auth-rise my-5 flex items-center gap-3 text-xs text-muted-foreground"
+              style={{ animationDelay: `${visibleProviders.length * STAGGER_MS}ms` }}
+              aria-hidden="true"
+            >
               <span className="h-px flex-1 bg-foreground/15" />
               {t.auth.orDivider}
               <span className="h-px flex-1 bg-foreground/15" />
             </div>
           ) : null}
-          <EmailSignInForm next={next} />
+          <div className="auth-rise" style={{ animationDelay: `${(visibleProviders.length + 1) * STAGGER_MS}ms` }}>
+            <EmailSignInForm next={next} />
+          </div>
         </>
       ) : null}
     </div>
@@ -109,10 +163,8 @@ function ModeTab({ href, isSelected, children }: { href: string; isSelected: boo
       role="tab"
       aria-selected={isSelected}
       className={cn(
-        "rounded-lg px-3 py-2 text-center text-sm transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-        isSelected
-          ? "bg-foreground font-medium text-background shadow-sm"
-          : "font-medium text-muted-foreground hover:text-foreground",
+        "relative rounded-lg px-3 py-2 text-center text-sm font-medium transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+        isSelected ? "text-background" : "text-muted-foreground hover:text-foreground",
       )}
     >
       {children}
