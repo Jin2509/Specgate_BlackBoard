@@ -1,11 +1,16 @@
 # Calls the SpecGate backend with the caller's own token and turns its error body into a readable tool error.
 import json
+import re
 from typing import Any
+from urllib.parse import quote
 
 import httpx
 from mcp.server.mcpserver.exceptions import ToolError
 
 from app.config import settings
+
+# Ids are opaque: letters, digits, underscore and hyphen. Nothing else reaches a URL path.
+ID_PATTERN = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 
 
 class BackendError(ToolError):
@@ -29,6 +34,18 @@ def bearer(ctx) -> str:
         "UNAUTHENTICATED",
         "Thiếu token. Tạo token trong SpecGate rồi khai vào phần cấu hình MCP của harness.",
     )
+
+
+def segment(value: str, label: str) -> str:
+    """One path segment, checked and percent-encoded. Ids from a harness are not trusted to stay inside the path:
+    an unescaped `../me` would address another endpoint and answer 200 with the wrong body."""
+    if not ID_PATTERN.fullmatch(value or ""):
+        raise BackendError(
+            400,
+            "INVALID_ARGUMENT",
+            f"{label} không hợp lệ. Dùng đúng id lấy từ công cụ trước đó.",
+        )
+    return quote(value, safe="")
 
 
 class Backend:

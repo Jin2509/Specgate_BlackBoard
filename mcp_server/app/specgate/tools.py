@@ -8,7 +8,7 @@ from pydantic import Field
 
 from app.config import settings
 from app.specgate import shapes
-from app.specgate.client import BackendError, backend
+from app.specgate.client import BackendError, backend, segment
 
 READ_ONLY = ToolAnnotations(readOnlyHint=True, idempotentHint=True, openWorldHint=False)
 
@@ -49,7 +49,9 @@ def register(mcp: MCPServer) -> None:
             str, Field(description="id workspace, lấy từ list_workspaces")
         ],
     ) -> str:
-        ws = await backend.call(ctx, "GET", f"/workspaces/{workspaceId}")
+        ws = await backend.call(
+            ctx, "GET", f"/workspaces/{segment(workspaceId, 'workspaceId')}"
+        )
         return shapes.fit(shapes.workspace(ws))
 
     @mcp.tool(
@@ -67,7 +69,9 @@ def register(mcp: MCPServer) -> None:
             Field(description="chỉ một cột: proposed, discussing, decided, rejected"),
         ] = None,
     ) -> str:
-        data = await backend.call(ctx, "GET", f"/workspaces/{workspaceId}/board")
+        data = await backend.call(
+            ctx, "GET", f"/workspaces/{segment(workspaceId, 'workspaceId')}/board"
+        )
         return shapes.fit(shapes.board(data, column))
 
     @mcp.tool(
@@ -79,7 +83,9 @@ def register(mcp: MCPServer) -> None:
     async def get_brief(
         ctx: Context, workspaceId: Annotated[str, Field(description="id workspace")]
     ) -> str:
-        data = await backend.call(ctx, "GET", f"/workspaces/{workspaceId}/brief")
+        data = await backend.call(
+            ctx, "GET", f"/workspaces/{segment(workspaceId, 'workspaceId')}/brief"
+        )
         return shapes.fit(shapes.brief(data))
 
     @mcp.tool(
@@ -101,7 +107,9 @@ def register(mcp: MCPServer) -> None:
             bool, Field(description="chỉ lấy việc chưa có ai nhận")
         ] = False,
     ) -> str:
-        data = await backend.call(ctx, "GET", f"/workspaces/{workspaceId}/tasks")
+        data = await backend.call(
+            ctx, "GET", f"/workspaces/{segment(workspaceId, 'workspaceId')}/tasks"
+        )
         return shapes.fit(shapes.tasks(data, status, assigneeId, unassigned))
 
     @mcp.tool(
@@ -128,7 +136,7 @@ def register(mcp: MCPServer) -> None:
         data = await backend.call(
             ctx,
             "GET",
-            f"/workspaces/{workspaceId}/channels/{channel}/messages",
+            f"/workspaces/{segment(workspaceId, 'workspaceId')}/channels/{segment(channel, 'channel')}/messages",
             params=params,
         )
         return shapes.fit(shapes.messages(data, take))
@@ -147,7 +155,9 @@ def register(mcp: MCPServer) -> None:
         ] = False,
     ) -> str:
         data = await backend.call(
-            ctx, "GET", f"/conversations/{conversationId}/context"
+            ctx,
+            "GET",
+            f"/conversations/{segment(conversationId, 'conversationId')}/context",
         )
         return shapes.fit(shapes.context(data, includeSystem))
 
@@ -184,7 +194,9 @@ def register(mcp: MCPServer) -> None:
         if workspaceId:
             try:
                 waiting = await backend.call(
-                    ctx, "GET", f"/workspaces/{workspaceId}/join-requests"
+                    ctx,
+                    "GET",
+                    f"/workspaces/{segment(workspaceId, 'workspaceId')}/join-requests",
                 )
             except BackendError as err:
                 # A member who is not the owner gets 403 here; the requests they sent are still worth returning.
