@@ -22,20 +22,25 @@ test.describe("UC01 sign-in errors", () => {
     expect(outbox.some((name) => name.startsWith(malformed))).toBe(false);
   });
 
-  test("should flag a wrong code and keep the visitor on the code step", async ({ page, createUser }) => {
-    const user = await createUser("Wrongcode");
-    await page.goto("/login");
-    await page.getByLabel(t.auth.emailLabel).fill(user.email);
-    await page.getByRole("button", { name: t.auth.sendCode }).click();
+  test(
+    "should flag a wrong code and keep the visitor on the code step",
+    { tag: "@TC-UC01-07" },
+    async ({ page, createUser, backendApi }) => {
+      const user = await createUser("Wrongcode");
+      await page.goto("/login");
+      await page.getByLabel(t.auth.emailLabel).fill(user.email);
+      await page.getByRole("button", { name: t.auth.sendCode }).click();
 
-    await page.getByLabel(t.auth.codeLabel).fill("000000");
-    await page.getByRole("button", { name: t.auth.verifyCode }).click();
+      const actual = await backendApi.getEmailCode(user.email);
+      await page.getByLabel(t.auth.codeLabel).fill(actual === "000000" ? "111111" : "000000");
+      await page.getByRole("button", { name: t.auth.verifyCode }).click();
 
-    await expect(page.getByLabel(t.auth.codeLabel)).toHaveAttribute("aria-invalid", "true");
-    await expect(page).toHaveURL(/\/login/);
-  });
+      await expect(page.getByLabel(t.auth.codeLabel)).toHaveAttribute("aria-invalid", "true");
+      await expect(page).toHaveURL(/\/login/);
+    },
+  );
 
-  test("should void the code after too many wrong guesses", async ({ backendApi, createUser }) => {
+  test("should void the code after too many wrong guesses", { tag: "@TC-UC01-07" }, async ({ backendApi, createUser }) => {
     const user = await createUser("Guesser");
     await backendApi.createEmailCode(user.email);
     const code = await backendApi.getEmailCode(user.email);

@@ -35,7 +35,10 @@ test.describe("UC11 approve join requests", () => {
 
       await page.getByRole("button", { name: t.requests.reject }).click();
 
-      await expect(page.getByRole("cell", { name: t.requests.rejected }).first()).toBeVisible();
+      const historyRow = page.getByRole("row").filter({ hasText: applicant.displayName });
+      await expect(historyRow.getByRole("cell", { name: t.requests.rejected })).toBeVisible();
+      await page.reload();
+      await expect(historyRow.getByRole("cell", { name: t.requests.rejected })).toBeVisible();
     },
   );
 

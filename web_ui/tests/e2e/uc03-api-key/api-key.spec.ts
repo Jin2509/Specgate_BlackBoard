@@ -24,19 +24,21 @@ test.describe("UC03 API key and model", () => {
   );
 
   test(
-    "should refuse a key the provider rejects and store nothing",
+    "should preserve the previously saved key when its replacement is rejected",
     { tag: "@TC-UC03-02" },
     async ({ page, backendApi, createUser, signIn }) => {
       const user = await createUser("Badkey");
+      await backendApi.saveKey(user);
       await signIn(page, user);
       await page.goto(`/w/${user.personalWorkspaceId}/chat/key`);
 
+      await page.getByRole("button", { name: t.personal.changeKey }).click();
       await page.locator("#api-key").fill(INVALID_API_KEY);
-      await page.getByRole("button", { name: t.personal.checkAndSave }).click();
+      await page.getByRole("button", { name: t.personal.checkAndReplace }).click();
 
       await expect(page.getByText(t.errors.invalidKey).first()).toBeVisible();
-      const key = await backendApi.callJson<{ key: unknown }>("GET", "/me/key", { token: user.token });
-      expect(key.key).toBeNull();
+      await page.reload();
+      await expect(page.getByText(VALID_API_KEY.slice(-4), { exact: false }).first()).toBeVisible();
     },
   );
 

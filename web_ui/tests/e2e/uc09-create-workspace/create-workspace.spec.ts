@@ -36,7 +36,10 @@ test.describe("UC09 create a shared workspace", () => {
 
       await page.locator("#workspace-name").fill("Only a name");
 
-      await expect(page.getByRole("button", { name: t.workspace.createButton })).toBeDisabled();
+      const create = page.getByRole("button", { name: t.workspace.createButton });
+      await expect(create).toBeDisabled();
+      await page.locator("#workspace-brief").fill("Choose a project topic");
+      await expect(create).toBeEnabled();
     },
   );
 

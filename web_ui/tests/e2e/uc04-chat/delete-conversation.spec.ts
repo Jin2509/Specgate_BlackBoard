@@ -44,6 +44,34 @@ test.describe("UC04 delete a conversation", () => {
   );
 
   test(
+    "should offer keeping the highlight and preserve it when cancelling deletion",
+    { tag: "@TC-UC04-13" },
+    async ({ page, team, backendApi, signIn }) => {
+      const id = await createConversationWithHighlight(backendApi, team.member);
+      await signIn(page, team.member);
+      await page.goto(`/w/${team.member.personalWorkspaceId}/chat/${id}`);
+      await page.getByRole("button", { name: t.personal.deleteConversation }).click();
+      const dialog = page.getByRole("dialog");
+      await expect(dialog).toContainText(format(t.personal.confirmDeleteBody, { count: 1 }));
+      await expect(dialog.getByRole("button", { name: t.personal.keepHighlights })).toHaveAttribute("data-variant", "default");
+      await expect(dialog.getByRole("button", { name: t.personal.deleteWithHighlights })).toHaveAttribute(
+        "data-variant",
+        "destructive",
+      );
+      const warning = await dialog.getAttribute("aria-describedby");
+      expect(warning).toBeTruthy();
+      const description = await page.locator(`[id="${warning}"]`).innerText();
+      await page.keyboard.press("Escape");
+      await expect(dialog).toBeHidden();
+      expect((await listHighlights(backendApi, team.member)).items).toHaveLength(1);
+      await page.reload();
+      await expect(page.locator('[data-role="user"]').getByText(QUESTION, { exact: true })).toBeVisible();
+      test.fail(true, "The current warning says highlights will always be deleted.");
+      expect(description).not.toContain("sẽ xóa luôn các highlight");
+    },
+  );
+
+  test(
     "should delete the highlights too when the user chooses so",
     { tag: "@TC-UC04-09" },
     async ({ page, team, backendApi, signIn }) => {

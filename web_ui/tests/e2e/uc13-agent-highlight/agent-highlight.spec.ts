@@ -81,19 +81,29 @@ test.describe("UC13 highlights for my agent", () => {
     expect(response.status()).toBe(400);
   });
 
-  test("should stop at the per-workspace limit", async ({ team, backendApi }) => {
-    const [ownerMessage] = await backendApi.createMessage(team.owner, team.workspace, OWNER_TEXT);
-    const save = () =>
-      backendApi.call("POST", `/workspaces/${team.workspace.id}/channels/chung/highlights`, {
-        token: team.member.token,
-        body: { segments: [{ messageId: ownerMessage.id, text: "HumanEval plus" }], label: "review" },
-      });
-    for (let saved = 0; saved < AGENT_HIGHLIGHTS_MAX; saved += 1) expect((await save()).status()).toBe(201);
+  test(
+    "should allow another highlight after deleting one at the workspace limit",
+    { tag: "@TC-UC13-03" },
+    async ({ team, backendApi }) => {
+      const [ownerMessage] = await backendApi.createMessage(team.owner, team.workspace, OWNER_TEXT);
+      const save = () =>
+        backendApi.call("POST", `/workspaces/${team.workspace.id}/channels/chung/highlights`, {
+          token: team.member.token,
+          body: { segments: [{ messageId: ownerMessage.id, text: "HumanEval plus" }], label: "review" },
+        });
+      const first = await save();
+      expect(first.status()).toBe(201);
+      const { id } = await first.json();
+      for (let saved = 1; saved < AGENT_HIGHLIGHTS_MAX; saved += 1) expect((await save()).status()).toBe(201);
 
-    const overLimit = await save();
+      const overLimit = await save();
 
-    expect(overLimit.status()).toBe(409);
-  });
+      expect(overLimit.status()).toBe(409);
+      const removed = await backendApi.call("DELETE", `/highlights/${id}`, { token: team.member.token });
+      expect(removed.status()).toBe(204);
+      expect((await save()).status()).toBe(201);
+    },
+  );
 
   test("should change the label and then remove the highlight", async ({ team, backendApi }) => {
     const [ownerMessage] = await backendApi.createMessage(team.owner, team.workspace, OWNER_TEXT);

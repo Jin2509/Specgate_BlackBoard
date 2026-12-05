@@ -19,6 +19,8 @@ test.describe("UC17 unstable connection", () => {
       await page.getByLabel(t.channel.messageLabel).press("Enter");
       await expect(page.getByLabel(t.channel.messageLabel)).toHaveValue("Draft typed before the outage");
       await page.context().setOffline(false);
+      await expect(page.getByText(t.common.offline)).toBeHidden();
+      await expect(page.getByLabel(t.channel.messageLabel)).toHaveValue("Draft typed before the outage");
     },
   );
 });

@@ -10,8 +10,14 @@ test.describe("UC16 members and workspace settings", () => {
     async ({ page, team, backendApi, signIn }) => {
       await signIn(page, team.owner);
       await page.goto(`/w/${team.workspace.id}/settings`);
+      await page.waitForLoadState("networkidle");
 
-      await page.getByRole("textbox", { name: t.settings.brief }).fill("Pick a verification tool");
+      const brief = page.getByRole("textbox", { name: t.settings.brief });
+      await brief.focus();
+      await brief.press("ControlOrMeta+a");
+      await brief.press("Backspace");
+      await brief.pressSequentially("Pick a verification tool");
+      await expect(brief).toHaveValue("Pick a verification tool");
       await page.getByRole("button", { name: t.settings.saveBrief }).click();
       const empty = await backendApi.call("PATCH", `/workspaces/${team.workspace.id}`, {
         token: team.owner.token,
@@ -20,6 +26,8 @@ test.describe("UC16 members and workspace settings", () => {
 
       await expect(page.getByText(t.settings.saved).first()).toBeVisible();
       expect([empty.status(), (await empty.json()).error.code]).toEqual([400, "MISSING_FIELDS"]);
+      await page.reload();
+      await expect(page.getByRole("textbox", { name: t.settings.brief })).toHaveValue("Pick a verification tool");
     },
   );
 });

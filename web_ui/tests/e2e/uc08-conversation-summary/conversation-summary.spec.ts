@@ -25,6 +25,9 @@ test.describe("UC08 conversation summary for the team", () => {
       );
       expect(listing.items.map((item) => item.kind)).toEqual(["summary"]);
       expect(listing.items[0].sends ?? []).toEqual([]);
+      await page.getByRole("dialog").getByRole("link", { name: t.personal.openList }).click();
+      await expect(page).toHaveURL(/\/highlights\?kind=summary$/);
+      await expect(page.getByRole("checkbox", { name: t.privateHighlights.pick })).toHaveCount(1);
     },
   );
 
