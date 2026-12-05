@@ -1,11 +1,17 @@
 # Calls the SpecGate backend with the caller's own token and turns its error body into a readable tool error.
 import json
+import re
 from typing import Any
+from urllib.parse import quote
 
 import httpx
 from mcp.server.mcpserver.exceptions import ToolError
 
 from app.config import settings
+
+# Ids are opaque: letters, digits, underscore and hyphen. Nothing else reaches a URL path.
+ID_PATTERN = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
+TOKEN_PREFIX = "sgt_"
 
 
 class BackendError(ToolError):
@@ -31,6 +37,31 @@ def bearer(ctx) -> str:
     )
 
 
+def personal_token(ctx) -> str:
+    """The caller's personal access token. A web session token is a different credential and is refused here, so a
+    harness cannot borrow a browser session (NFR-20, TF-16)."""
+    token = bearer(ctx)
+    if not token.startswith(TOKEN_PREFIX):
+        raise BackendError(
+            401,
+            "UNAUTHENTICATED",
+            "Cần token cá nhân bắt đầu bằng sgt_. Mở SpecGate, vào mục Token truy cập để tạo.",
+        )
+    return token
+
+
+def segment(value: str, label: str) -> str:
+    """One path segment, checked and percent-encoded. Ids from a harness are not trusted to stay inside the path:
+    an unescaped `../me` would address another endpoint and answer 200 with the wrong body."""
+    if not ID_PATTERN.fullmatch(value or ""):
+        raise BackendError(
+            400,
+            "INVALID_ARGUMENT",
+            f"{label} không hợp lệ. Dùng đúng id lấy từ công cụ trước đó.",
+        )
+    return quote(value, safe="")
+
+
 class Backend:
     """A thin HTTP client: no cache, no state, no service account. The token decides what comes back."""
 
@@ -52,7 +83,7 @@ class Backend:
         """One backend request. Raises BackendError with the backend's own code on a refusal."""
         if self._client is None:
             raise BackendError(503, "BACKEND_DOWN", "Máy chủ SpecGate chưa sẵn sàng.")
-        headers = {"Authorization": f"Bearer {bearer(ctx)}"}
+        headers = {"Authorization": f"Bearer {personal_token(ctx)}"}
         try:
             response = await self._client.request(
                 method, settings.api_prefix + path, headers=headers, **kwargs

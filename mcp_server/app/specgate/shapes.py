@@ -214,6 +214,7 @@ def messages(data: dict, limit: int) -> dict:
             for m in page
         ],
         "nextCursor": data.get("lastSeq"),
+        "prevCursor": data.get("firstSeq"),
         "returned": len(page),
         "truncated": len(rows) > len(page),
     }
