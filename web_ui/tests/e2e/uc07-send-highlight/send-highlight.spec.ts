@@ -1,4 +1,4 @@
-// Covers the UC07 main flow: sending a private highlight into a channel as a quote card.
+// Covers UC07: sending private highlights into a channel as quote cards, resend warnings and refused sends.
 import { format, t } from "@/lib/i18n";
 
 import type { BackendApi, TestUser } from "../fixtures/backend-api";
@@ -32,6 +32,81 @@ test.describe("UC07 send private highlights to a channel", () => {
       await page.goto(`/w/${team.workspace.id}/c/chung`);
       await expect(page.getByText(PASSAGE).first()).toBeVisible();
       await expect(page.getByText("Please review this").first()).toBeVisible();
+    },
+  );
+
+  test(
+    "should ask before sending the same highlight to the same channel again",
+    { tag: "@TC-UC07-02" },
+    async ({ team, backendApi }) => {
+      const highlightId = await createHighlight(backendApi, team.member);
+      const body = { ids: [highlightId], workspaceId: team.workspace.id, channelId: "chung" };
+      await backendApi.callJson("POST", "/private-highlights/send", { token: team.member.token, body });
+
+      const again = await backendApi.call("POST", "/private-highlights/send", { token: team.member.token, body });
+      const confirmed = await backendApi.call("POST", "/private-highlights/send", {
+        token: team.member.token,
+        body: { ...body, confirm: true },
+      });
+
+      expect([again.status(), (await again.json()).error.code]).toEqual([409, "ALREADY_SENT"]);
+      expect(confirmed.status()).toBe(201);
+    },
+  );
+
+  test("should warn when the passage was written while reading another group's context", async ({ team, backendApi }) => {
+    const other = await backendApi.createWorkspace(team.member, { name: `Other team ${Date.now()}` });
+    const conversation = await backendApi.createConversation(team.member);
+    await backendApi.callJson("PATCH", `/conversations/${conversation.id}`, {
+      token: team.member.token,
+      body: { workspaceId: other.id },
+    });
+    await backendApi.createTurn(team.member, conversation.id, PASSAGE);
+    const turnId = (await backendApi.listTurns(team.member, conversation.id)).at(-1)!.id;
+    const highlight = await backendApi.createPrivateHighlight(team.member, conversation.id, turnId, PASSAGE);
+
+    const response = await backendApi.call("POST", "/private-highlights/send", {
+      token: team.member.token,
+      body: { ids: [highlight.id], workspaceId: team.workspace.id, channelId: "chung" },
+    });
+
+    expect([response.status(), (await response.json()).error.code]).toEqual([409, "OTHER_CONTEXT"]);
+  });
+
+  test("should refuse to send into a workspace the user has left", async ({ team, backendApi }) => {
+    const highlightId = await createHighlight(backendApi, team.member);
+    await backendApi.call("DELETE", `/workspaces/${team.workspace.id}/members/me`, { token: team.member.token });
+
+    const response = await backendApi.call("POST", "/private-highlights/send", {
+      token: team.member.token,
+      body: { ids: [highlightId], workspaceId: team.workspace.id, channelId: "chung" },
+    });
+
+    expect([response.status(), (await response.json()).error.code]).toEqual([403, "NOT_MEMBER"]);
+  });
+
+  test("should refuse a card whose content was emptied", async ({ team, backendApi }) => {
+    const highlightId = await createHighlight(backendApi, team.member);
+
+    const response = await backendApi.call("POST", "/private-highlights/send", {
+      token: team.member.token,
+      body: { ids: [highlightId], workspaceId: team.workspace.id, channelId: "chung", overrides: { [highlightId]: "   " } },
+    });
+
+    expect([response.status(), (await response.json()).error.code]).toEqual([400, "EMPTY"]);
+  });
+
+  test(
+    "should list my highlights first when typing @ in the composer",
+    { tag: "@TC-UC07-03" },
+    async ({ page, team, backendApi, signIn }) => {
+      await createHighlight(backendApi, team.member);
+      await signIn(page, team.member);
+      await page.goto(`/w/${team.workspace.id}/c/chung`);
+
+      await page.getByLabel(t.channel.messageLabel).fill("@");
+
+      await expect(page.getByRole("option").first()).toContainText(t.channel.myHighlights);
     },
   );
 });

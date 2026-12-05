@@ -7,3 +7,6 @@ __pycache__/
 .pytest_cache/
 .llm_cache/
 data/
+coverage-html/
+coverage.xml
+.coverage

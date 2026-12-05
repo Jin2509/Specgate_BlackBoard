@@ -1,7 +1,7 @@
-// Covers the UC03 main flow: saving a working API key that is shown only by its last four characters.
-import { t } from "@/lib/i18n";
+// Covers UC03: saving, rejecting, replacing and deleting the API key, and choosing a model.
+import { format, t } from "@/lib/i18n";
 
-import { VALID_API_KEY } from "../fixtures/backend-api";
+import { INVALID_API_KEY, QUOTA_API_KEY, VALID_API_KEY } from "../fixtures/backend-api";
 import { expect, test } from "../fixtures/test";
 
 test.describe("UC03 API key and model", () => {
@@ -22,4 +22,91 @@ test.describe("UC03 API key and model", () => {
       await expect(page.getByText(VALID_API_KEY)).toHaveCount(0);
     },
   );
+
+  test(
+    "should refuse a key the provider rejects and store nothing",
+    { tag: "@TC-UC03-02" },
+    async ({ page, backendApi, createUser, signIn }) => {
+      const user = await createUser("Badkey");
+      await signIn(page, user);
+      await page.goto(`/w/${user.personalWorkspaceId}/chat/key`);
+
+      await page.locator("#api-key").fill(INVALID_API_KEY);
+      await page.getByRole("button", { name: t.personal.checkAndSave }).click();
+
+      await expect(page.getByText(t.errors.invalidKey).first()).toBeVisible();
+      const key = await backendApi.callJson<{ key: unknown }>("GET", "/me/key", { token: user.token });
+      expect(key.key).toBeNull();
+    },
+  );
+
+  test("should explain an out-of-quota key in plain words", async ({ page, createUser, signIn }) => {
+    const user = await createUser("Quota");
+    await signIn(page, user);
+    await page.goto(`/w/${user.personalWorkspaceId}/chat/key`);
+
+    await page.locator("#api-key").fill(QUOTA_API_KEY);
+    await page.getByRole("button", { name: t.personal.checkAndSave }).click();
+
+    await expect(page.getByText(t.errors.quota).first()).toBeVisible();
+  });
+
+  test("should reject a malformed API address", async ({ backendApi, createUser }) => {
+    const user = await createUser("Badurl");
+
+    const response = await backendApi.call("PUT", "/me/key", {
+      token: user.token,
+      body: { provider: "openai-compatible", apiKey: VALID_API_KEY, baseUrl: "not a url" },
+    });
+
+    expect(response.status()).toBe(400);
+    expect((await response.json()).error.code).toBe("KEY_BAD_URL");
+  });
+
+  test("should refuse a model the key does not offer", async ({ backendApi, createUser }) => {
+    const user = await createUser("Model");
+    await backendApi.saveKey(user);
+
+    const response = await backendApi.call("PATCH", "/me/key", { token: user.token, body: { model: "no-such-model" } });
+
+    expect(response.status()).toBe(400);
+    expect((await response.json()).error.code).toBe("MODEL_NOT_AVAILABLE");
+  });
+
+  test(
+    "should delete the key after confirmation and block chatting",
+    { tag: "@TC-UC03-03" },
+    async ({ page, backendApi, createUser, signIn }) => {
+      const user = await createUser("Deleter");
+      await backendApi.saveKey(user);
+      await signIn(page, user);
+      await page.goto(`/w/${user.personalWorkspaceId}/chat/key`);
+
+      await page.getByRole("button", { name: t.personal.deleteKey }).click();
+      await page
+        .getByRole("alertdialog")
+        .or(page.getByRole("dialog"))
+        .getByRole("button", { name: t.personal.deleteKey })
+        .click();
+
+      await expect(page.getByRole("button", { name: t.personal.checkAndSave })).toBeVisible();
+      const conversation = await backendApi.createConversation(user);
+      const turn = await backendApi.call("POST", `/conversations/${conversation.id}/turns`, {
+        token: user.token,
+        body: { text: "Hello" },
+      });
+      expect(turn.status()).toBe(409);
+    },
+  );
+});
+
+test("should recognise the provider from the key prefix", { tag: "@TC-UC03-04" }, async ({ page, createUser, signIn }) => {
+  const user = await createUser("Detector");
+  await signIn(page, user);
+  await page.goto(`/w/${user.personalWorkspaceId}/chat/key`);
+  await page.waitForLoadState("networkidle");
+
+  await page.locator("#api-key").fill("sk-ant-e2e-detected-key-aaaaaaaa1234");
+
+  await expect(page.getByText(format(t.personal.keyDetected, { provider: "Anthropic" }))).toBeVisible();
 });
