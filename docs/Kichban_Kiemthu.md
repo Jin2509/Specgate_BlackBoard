@@ -332,6 +332,42 @@ Mã lỗi tương ứng: `DOCUMENT_TOO_LARGE` (413), giới hạn số tệp (40
 2. Bấm tên tệp Word vừa chọn trên thẻ phía trên ô soạn (lần thử dùng `de-tai.docx`).
 3. Đối chiếu phần chữ đọc được với câu trong tài liệu.
 
+### TC-UC04-11. Tệp có mật khẩu hoặc tệp hỏng bị từ chối
+
+- Kết quả kiểm thử thủ công: **Đạt về việc từ chối tệp**. Ở bước 4 và 5, khi chọn `hong.pdf` và `hong.docx` (tệp văn bản đổi đuôi), giao diện báo chỉ hỗ trợ PDF hoặc DOCX. Với hai tệp mẫu này, chưa xác nhận được thông báo dành cho tệp hỏng.
+- Nguồn: flow §4 "Đính kèm tệp PDF hoặc Word" · UC04 4.A
+- Chuẩn bị: `co-mat-khau.pdf` (PDF đặt mật khẩu mở tệp), `hong.pdf` (đổi đuôi một tệp văn bản thành `.pdf` hoặc cắt ngắn một PDF thật), `hong.docx` (đổi đuôi một tệp `.txt` thành `.docx`).
+1. Đăng nhập là Lan. Bấm **Riêng**, chọn một hội thoại đang có ít hơn 5 tệp đính kèm.
+2. Dưới ô soạn tin, bấm **PDF / Word** và chọn `co-mat-khau.pdf`.
+3. Kiểm tra thông báo “File PDF có mật khẩu. Bỏ mật khẩu rồi tải lại.” Phía trên ô soạn không xuất hiện thẻ tệp mới.
+4. Bấm **PDF / Word** lần nữa và chọn `hong.pdf`. Kiểm tra thông báo “Không đọc được file này. File có thể bị hỏng.” Tệp không xuất hiện phía trên ô soạn.
+5. Lặp lại bước 4 với `hong.docx`. Kiểm tra thông báo và ô soạn như với `hong.pdf`.
+
+Mã lỗi tương ứng: `DOCUMENT_ENCRYPTED` (422), `DOCUMENT_UNREADABLE` (422).
+
+### TC-UC04-12. Tệp dài chỉ giữ khoảng 60.000 ký tự đầu
+
+- Kết quả kiểm thử thủ công: **Đạt**. Khi mở `dai.docx`, hộp xem chữ ghi “File dài, chỉ giữ 60000 trên 82234 ký tự đầu.” Phần chữ hiển thị dừng giữa đoạn 145.
+- Nguồn: flow §4 "Một vài giới hạn" · UC04 4.A
+- Chuẩn bị: `dai.docx` dưới 10 MB, chứa khoảng 80.000 ký tự chữ (ví dụ chép một đoạn văn nhiều lần). Ghi lại câu cuối cùng của tệp.
+1. Đăng nhập là Lan. Bấm **Riêng** và chọn một hội thoại có ít hơn 5 tệp đính kèm.
+2. Dưới ô soạn tin, bấm **PDF / Word** và chọn `dai.docx`.
+3. Trên thẻ `dai.docx` phía trên ô soạn, kiểm tra dòng “gửi 60000/{tổng} ký tự”. Số đầu là số ký tự được giữ. Số sau là tổng số ký tự đọc được từ tệp và phải lớn hơn 60.000.
+4. Bấm tên `dai.docx` để mở phần xem chữ. Kiểm tra thông báo cho biết chỉ giữ 60.000 ký tự đầu trên tổng số ký tự của tệp.
+5. Kéo xuống cuối phần xem chữ. Câu cuối bạn đã ghi lại khi chuẩn bị tệp không xuất hiện.
+
+### TC-UC04-13. Giữ lại highlight là lựa chọn mặc định khi xóa hội thoại
+
+- Kết quả kiểm thử thủ công: **Không đạt ở bước 4**. Hộp thoại ghi “Xóa hội thoại sẽ xóa luôn các highlight trước đó, bạn có đồng ý không?” nhưng ngay bên dưới lại hỏi “Hội thoại có 1 highlight riêng. Giữ lại hay xóa?”. Nút **Giữ lại highlight** nổi bật. Các bước còn lại đạt theo người kiểm thử.
+- Nguồn: flow §4 "Khi nào highlight riêng bị xóa" · UC04 4.C.A2
+1. Đăng nhập là Lan. Bấm **Riêng** và mở một hội thoại đã lưu ít nhất một highlight riêng.
+2. Bấm biểu tượng thùng rác ở góc trên bên phải. Khi hộp **Xóa hội thoại** xuất hiện, chưa bấm nút nào.
+3. Kiểm tra hộp thoại cho biết số highlight trong hội thoại và hỏi muốn giữ hay xóa. Ngay khi hộp thoại mở, **Giữ lại highlight** phải là nút chính, nổi bật nhất.
+4. Đọc lời cảnh báo cạnh lựa chọn **Xóa cả highlight**. Nút này có màu đỏ và lời cảnh báo phải nói rõ highlight sẽ mất nếu chọn xóa. Ghi lại nguyên văn lời nhắc nếu hộp thoại nói rằng xóa hội thoại sẽ luôn xóa highlight.
+5. Nhấn **Esc**. Kiểm tra hội thoại còn ở thanh bên trái. Mở **Riêng → Highlight riêng** và kiểm tra đoạn đã lưu vẫn còn.
+
+Bước 4: bản hiện tại có câu "Xóa hội thoại sẽ xóa luôn các highlight trước đó, bạn có đồng ý không?". Nếu vẫn thấy câu này, ghi Không đạt vì câu đó mâu thuẫn với lựa chọn giữ lại.
+
 ## UC05. Highlight riêng
 
 ### TC-UC05-01. Lưu highlight riêng
@@ -375,6 +411,19 @@ Mã lỗi tương ứng: `DOCUMENT_TOO_LARGE` (413), giới hạn số tệp (40
 3. Trong hộp thoại, chọn **Đồ án Kiểm chứng** ở **Workspace chung** và **chung** ở **Kênh**. Đối chiếu nội dung trích dẫn và nhãn người nói (ví dụ “Claude của Lan”) rồi bấm **Gửi**.
 4. Kiểm tra thông báo “Đã gửi vào #chung”. Mở **Đồ án Kiểm chứng → Kênh → #chung** và kiểm tra có thẻ trích đúng đoạn vừa chọn.
 5. Mở **Riêng → Lọc ý → Highlight riêng**, chọn **Mọi màu** rồi tìm cụm đã gửi. Không có mục mới cho đoạn đó trong danh sách riêng.
+
+### TC-UC05-05. Đủ 200 highlight riêng thì phải dọn bớt
+
+- Kết quả kiểm thử thủ công: **Đạt** theo người kiểm thử.
+- Nguồn: flow §4 "Để danh sách không phình quá to" · FR highlight riêng
+- Chuẩn bị: một tài khoản thử có sẵn 199 highlight riêng. Tạo nhanh bằng API `POST /api/v1/private-highlights` hoặc dùng bộ test tự động, không cần bấm tay.
+1. Đăng nhập bằng tài khoản thử. Bấm **Riêng → Highlight riêng**, kiểm tra đầu trang ghi **199/200 highlight**.
+2. Mở một hội thoại riêng, bôi đen một cụm trong câu trả lời của agent rồi bấm **Lưu**. Mở lại **Highlight riêng** và kiểm tra bộ đếm thành **200/200**.
+3. Quay lại hội thoại và thử lưu một cụm khác. Thấy thông báo đã đủ 200 highlight và cần dùng **Dọn dẹp**. Mở danh sách, kiểm tra cụm vừa chọn chưa được thêm.
+4. Trong **Highlight riêng**, bấm **Dọn dẹp** phía trên danh sách. Hộp thoại có các lựa chọn **Màu**, **Hội thoại** và **Chỉ những mục đã gửi vào nhóm**.
+5. Chọn một màu đang có trong danh sách rồi bấm **Xóa các mục khớp**. Kiểm tra thông báo ghi số mục đã xóa và số còn lại. Hai số cộng lại bằng 200.
+6. Quay lại hội thoại và lưu cụm bị từ chối ở bước 3. Kiểm tra cụm này xuất hiện trong **Highlight riêng**.
+7. Nếu một mục vừa xóa từng được gửi vào kênh, mở lại tin nhắn trong kênh đó. Thẻ trích dẫn vẫn còn.
 
 ## UC06. Ngữ cảnh nhóm cho hội thoại
 
@@ -721,6 +770,20 @@ Tệp `de-bai.pdf` là tệp mẫu có chữ, dưới 10 MB.
 4. Thấy chữ "Tin của bạn đã tự vào ngữ cảnh agent của bạn"
 5. Không thấy nút "Highlight cho agent của tôi"
 
+### TC-UC13-03. Đủ 30 highlight cho agent trong một workspace
+
+- Kết quả kiểm thử thủ công: **Đạt** theo người kiểm thử.
+- Nguồn: flow §10 "Một vài quy tắc của highlight" · UC13
+- Chuẩn bị: dùng tài khoản Lan. Workspace **Đồ án Kiểm chứng** đã có 29 highlight cho agent. Trong **#chung**, chọn hai tin khác nhau do Long viết. Có thể dùng hai tin mới nếu khó tìm tin cũ.
+1. Bấm **Riêng → Highlight cho agent**. Trong danh sách, tìm nhóm **Đồ án Kiểm chứng** và kiểm tra nhóm có 29 mục. Ghi lại nội dung mục cũ nhất để đối chiếu sau.
+2. Ở thanh ngoài cùng bên trái, bấm workspace **Đồ án Kiểm chứng**, rồi chọn kênh **#chung**. Tìm tin thứ nhất của Long và kéo chuột bôi đen vài chữ trong nội dung tin.
+3. Bấm **Highlight cho agent của tôi**. Trong hộp thoại, chọn nhãn **Quan trọng** rồi bấm **Lưu highlight**. Quay về **Riêng → Highlight cho agent → Đồ án Kiểm chứng** và kiểm tra có 30 mục, gồm đoạn vừa lưu.
+4. Quay lại **Đồ án Kiểm chứng → #chung**. Ở tin thứ hai của Long, bôi đen một cụm dễ nhớ rồi lặp lại thao tác lưu ở bước 3. Đây là lần thử lưu mục thứ 31. Kiểm tra thông báo đã đủ 30 highlight và cần bỏ bớt một mục.
+5. Vào **Riêng → Highlight cho agent**, tìm nhóm **Đồ án Kiểm chứng**. Kiểm tra vẫn còn 30 mục, mục cũ nhất ở bước 1 vẫn còn và cụm vừa thử ở bước 4 chưa xuất hiện.
+6. Giữ nguyên 30 mục ở nhóm này. Mở một workspace khác mà Lan đã tham gia và còn chỗ, ví dụ **MCP test**. Trong một kênh có tin của thành viên khác, bôi đen vài chữ rồi lưu như bước 3. Trong **Riêng → Highlight cho agent**, kiểm tra đoạn mới nằm dưới tên workspace thứ hai và **Đồ án Kiểm chứng** vẫn có 30 mục.
+7. Ngay trong danh sách **Đồ án Kiểm chứng**, chọn một mục mẫu có ghi chú **TC13-03** và bấm **Bỏ highlight**. Kiểm tra nhóm còn 29 mục.
+8. Mở lại **Đồ án Kiểm chứng → #chung**. Lưu lại đúng cụm ở bước 4. Quay về **Riêng → Highlight cho agent** và kiểm tra nhóm **Đồ án Kiểm chứng** có 30 mục, lần này có cả cụm vừa lưu.
+
 ## UC14. Quản lý bảng ý tưởng
 
 ### TC-UC14-01. Thêm ý bằng /idea
@@ -780,6 +843,19 @@ Bước 3 dùng một ý thử đang ở cột **Đang bàn**. Ghi lại số v�
 6. Thấy nút "Chốt"
 
 Bước 6: kiểm tra đúng thẻ có số đã dùng trong lệnh vẫn ở cột **Đang bàn** và còn nút “Chốt”.
+
+### TC-UC14-05. /pin tin có cả lời người và thẻ trích dẫn
+
+- Kết quả kiểm thử thủ công: **Không đạt ở bước 3**. Long dùng `/pin` khi trả lời tin “Long ơi, nhờ bạn xem giúp” của Lan có kèm thẻ “3 câu hỏi”. Góc dưới bên phải hiện “Tin này có cả lời của người gửi lẫn thẻ trích dẫn. Chọn phần cần ghim.” nhưng không hiện nút chọn phần cần ghim. Bước 4 và 5 bị chặn.
+- Nguồn: flow §11 "/pin ghim phần nào của tin" · UC14
+- Chuẩn bị: trong #chung có một tin của Lan gồm lời của Lan và một thẻ trích dẫn, ví dụ tin "Long ơi, nhờ bạn xem giúp" tạo ở TC-UC07-03.
+1. Đăng nhập là Long. Mở **#chung** và tìm tin của Lan có cả lời “Long ơi, nhờ bạn xem giúp” và thẻ trích dẫn bên dưới.
+2. Rê chuột lên tin này, bấm **Trả lời**. Gõ `/pin` trong ô **Nhắn #chung** rồi nhấn **Enter**.
+3. Trong kênh, kiểm tra sau lệnh vừa gửi có ba lựa chọn để bấm: **Ghim lời của Lan**, **Ghim đoạn của Claude của Lan** và **Ghim cả hai**.
+4. Bấm **Ghim cả hai**. Mở **Bảng ý tưởng** ở thanh bên trái và tìm ý mới trong cột **Đề xuất**. Trên cùng một ý, lời của Lan và đoạn trích của Claude phải nằm ở hai phần riêng, mỗi phần ghi đúng người nói.
+5. Quay lại **#chung**. Trả lời cùng tin bằng `/pin` lần nữa và chọn **Ghim lời của Lan**. Kiểm tra ý vừa thêm trong cột **Đề xuất** chỉ chứa lời của Lan.
+
+Nếu ở bước 3 chỉ thấy dòng “Tin này có cả lời của người gửi lẫn thẻ trích dẫn. Chọn phần cần ghim.” mà không thấy nút nào để chọn, ghi **Không đạt** ở bước 3.
 
 ## UC15. Tóm tắt kênh và bản tổng hợp
 
@@ -984,6 +1060,77 @@ Chạy tự động với `TASK_DEADLINE_CHECK_S=1` để không phải chờ m�
 1. Lan tạo việc cha, thêm việc con và thêm một việc cấp ba. Kiểm tra cây hiển thị đúng quan hệ và không thể tạo cấp thứ tư.
 2. Khóa việc con rồi thử xóa việc cha. Mở lại bảng và kiểm tra cả ba việc vẫn còn.
 3. Mở khóa việc con rồi xóa việc cha. Kiểm tra cả ba việc đã biến mất khỏi bảng.
+
+### TC-UC16-14. Chủ giao việc cho Long ngay khi tạo bằng /task
+
+- Kết quả kiểm thử thủ công: **Bước 4 đạt**. Trong lần chạy này, việc 8 “dựng runner cho ý 4” nằm ở cấp cao nhất và đã giao cho Long. Ở bước 5, hệ thống tạo việc 9 với tên “@NguoiKhongCo việc thử”, trạng thái “Cần làm”, chưa có người phụ trách. Chưa xác nhận nội dung thông báo trong kênh #chung ở bước 3 và 5.
+- Nguồn: flow §9 "Các lệnh dùng được trong kênh", §13 "Bảng phân công" · UC16 16.C
+1. **Lan:** Mở **#chung** của workspace có Long là thành viên. Bảng phân công đang mở khóa.
+2. **Lan:** Trong ô **Nhắn #chung**, gõ `/task @Long dựng runner cho ý 4` rồi nhấn **Enter**.
+3. **Lan:** Tìm tin hệ thống trong kênh báo Lan đã giao việc “dựng runner cho ý 4” cho Long. Ghi lại số việc trong tin.
+4. **Long:** Bấm **Bảng phân công** ở thanh bên trái. Tìm việc mang số vừa ghi. Kiểm tra việc nằm ngoài cùng của danh sách, không nằm dưới việc cha nào, và người phụ trách đã là Long.
+5. **Lan:** Quay lại **#chung** và gửi `/task @NguoiKhongCo việc thử` với tên chưa có trong nhóm. Ghi lại thông báo rồi mở **Bảng phân công** để xem việc có được tạo hay không.
+
+### TC-UC16-15. Chủ giao lại việc, kênh báo người phụ trách mới
+
+- Kết quả kiểm thử thủ công: **Đạt**. Trong lần chạy này, kênh #chung báo Lan đã giao việc 10 “Viết lab1” cho Long, sau đó giao lại cho Trang. Khi Lan chọn chính mình làm người phụ trách, kênh hiện “Lan đã nhận việc 10: Viết lab1.” Người kiểm thử xác nhận sau khi khóa việc, Lan không thể giao lại cho Long.
+- Nguồn: flow §13 "Ai làm được gì" · UC16 16.C
+- Chuẩn bị: workspace có Lan (chủ), Long và một thành viên thứ ba (ví dụ Trang). Có việc "Viết lab1" do Long phụ trách, chưa xong, chưa khóa.
+1. **Lan:** Bấm **Bảng phân công** ở thanh bên trái. Tìm “Viết lab1”, ghi lại số việc rồi mở việc để sửa.
+2. **Lan:** Trong ô **Giao cho**, chọn Trang và lưu. Kiểm tra thẻ việc đã đổi người phụ trách từ Long sang Trang.
+3. **Long:** Mở **#chung**. Tìm tin hệ thống báo Lan đã giao việc “Viết lab1” cho Trang. Số việc phải trùng với bước 1.
+4. **Lan:** Mở lại việc đó, chọn chính mình trong ô **Giao cho** rồi lưu. Mở **#chung**, kiểm tra có tin hệ thống báo Lan đã nhận việc “Viết lab1”.
+5. **Lan:** Trở lại **Bảng phân công**, khóa việc “Viết lab1” rồi thử giao cho Long. Kiểm tra việc vẫn do Lan phụ trách.
+
+### TC-UC16-16. Khóa cả bảng, người phụ trách vẫn báo tiến độ
+
+- Kết quả kiểm thử thủ công: **Không đạt ở bước 3**. Khi bảng đang khóa, cả hai phiên đều hiện cảnh báo và các việc chưa có người phụ trách hiện “Chờ người nhận” (bước 2 và 4 đạt). Người kiểm thử xác nhận Long không cập nhật được tiến độ việc mình phụ trách trong lúc bảng khóa. Các thao tác cập nhật tiến độ chỉ thực hiện được sau khi Lan mở khóa bảng. Chưa xác nhận tin hệ thống báo mở khóa trong kênh #chung ở bước 6.
+- Nguồn: flow §13 "Khóa" · UC16 16.C.A8
+- Chuẩn bị: Long đang phụ trách việc "Dựng runner" ở cột "Cần làm"; có thêm một việc chưa có người phụ trách.
+1. **Lan:** Mở **Bảng phân công**, bấm **Khóa bảng**. Mở **#chung**, kiểm tra có tin hệ thống báo bảng đã khóa.
+2. **Long:** Mở **Bảng phân công**. Tìm dòng “Bảng đang khóa. Người phụ trách vẫn đánh dấu xong được việc của mình.”
+3. **Long:** Chuyển “Dựng runner” từ **Cần làm** sang **Đang làm**. Kiểm tra việc xuất hiện ở cột **Đang làm**. Chuyển tiếp sang **Xong** rồi kiểm tra ở cột **Xong**.
+4. **Long:** Tìm một việc chưa có người phụ trách và thử **Nhận việc**. Kiểm tra việc vẫn chưa có người nhận.
+5. **Lan:** Thử sửa mô tả hoặc đổi người phụ trách của một việc. Kiểm tra thay đổi không được lưu khi bảng đang khóa.
+6. **Lan:** Bấm **Mở khóa** trên bảng rồi mở **#chung**. Kiểm tra có tin hệ thống báo bảng đã mở khóa.
+
+### TC-UC16-17. Trùng tên trong workspace thì đặt biệt danh
+
+- Người thực hiện: agent. Người kiểm thử giao ca này cho agent vì chưa đủ điều kiện kỹ thuật để tự chuẩn bị hai tài khoản trùng tên và kiểm tra bằng các phiên đăng nhập riêng.
+- Kết quả kiểm thử tự động: **Đạt trên Chromium cục bộ** với hai tài khoản thử cùng tên Long. Sau khi Lan duyệt, tài khoản mới thấy tên tạm “Long 2”. Lưu “Long” bị báo trùng, lưu “Long B” thành công. Lan thấy tin trong #chung ghi “Long B” và danh sách thành viên có cả hai tên. API trả về hai màu đại diện khác nhau. Chưa chạy trên bản deploy.
+- Nguồn: flow §13 "Tên trong workspace" · UC10, UC16
+- Chuẩn bị: một tài khoản thử thứ hai có tên hiển thị trùng với một thành viên đang ở workspace, ví dụ cũng tên "Long".
+1. **Long mới:** Dùng tài khoản thứ hai cũng tên Long. Bấm **Nhập mã** và xin vào workspace của Lan.
+2. **Lan:** Mở **Yêu cầu tham gia** và duyệt tài khoản vừa xin vào.
+3. **Long mới:** Mở workspace. Trong hộp **Chọn tên của bạn trong {tên workspace}**, kiểm tra có lời nhắc đặt biệt danh vì tên Long đã có người dùng. Ô **Tên trong workspace** có sẵn tên tạm “Long 2”.
+4. **Long mới:** Thay tên tạm bằng “Long” rồi lưu. Kiểm tra hệ thống báo tên đã có người dùng và yêu cầu chọn tên khác.
+5. **Long mới:** Nhập “Long B”, lưu rồi gửi một tin trong **#chung**.
+6. **Lan:** Mở **#chung** và kiểm tra tin mới ghi người gửi là “Long B”. Mở **Thành viên và agent**, kiểm tra có cả “Long” và “Long B”, mỗi người có màu ảnh đại diện khác nhau.
+
+### TC-UC16-18. Thành viên mới không được dùng tên của người đã rời nhóm
+
+- Người thực hiện: agent. Người kiểm thử giao ca này cho agent vì chưa đủ điều kiện kỹ thuật để tự chuẩn bị hai tài khoản trùng tên và tái hiện việc rời nhóm, tham gia lại bằng các phiên đăng nhập riêng.
+- Kết quả kiểm thử tự động: **Đạt trên Chromium và API cục bộ**. Sau khi Long rời nhóm, Lan thấy “Long (đã rời)” trên tin cũ. Tài khoản Long mới được duyệt nhưng bị từ chối khi lưu tên “Long”; sau khi chọn “Long B”, tin cũ vẫn ghi “Long (đã rời)”. Khi tài khoản Long ban đầu được duyệt vào lại, hệ thống không yêu cầu đặt biệt danh và tin cũ hiện lại tên “Long”. Chưa chạy trên bản deploy.
+- Nguồn: flow §13 "Tên không bao giờ được dùng lại trong cùng workspace"
+- Chuẩn bị: Long đã gửi ít nhất một tin trong #chung, sau đó rời workspace (TC-UC16-05). Một tài khoản khác cũng tên "Long" chưa ở trong workspace.
+1. **Lan:** Mở **#chung** và tìm tin mà Long gửi trước khi rời nhóm. Tên người gửi phải là “Long (đã rời)”. Mở **Thành viên và agent**, kiểm tra Long đã biến mất khỏi danh sách.
+2. **Long mới:** Dùng tài khoản khác cũng tên Long, bấm **Nhập mã** và xin vào nhóm. **Lan** mở **Yêu cầu tham gia** và duyệt.
+3. **Long mới:** Mở workspace. Trong hộp chọn tên, thử lưu tên “Long”. Hệ thống yêu cầu chọn tên khác. Điền một biệt danh còn trống rồi lưu.
+4. **Lan:** Quay lại tin ở bước 1. Kiểm tra người gửi vẫn là “Long (đã rời)”.
+5. **Long cũ:** Dùng chính tài khoản ban đầu xin vào lại. Sau khi Lan duyệt, kiểm tra tài khoản dùng lại được tên “Long” mà không phải đặt biệt danh.
+6. **Lan:** Mở lại tin ở bước 1. Tên người gửi trở về “Long”, không còn chữ “(đã rời)”.
+
+### TC-UC16-19. Vai trong nhóm tối đa 40 ký tự
+
+- Kết quả kiểm thử thủ công: **Đạt**. Khi ô “Vai của bạn trong nhóm” đã có đủ 40 ký tự, người kiểm thử gõ thêm nhưng ký tự thứ 41 không xuất hiện trong ô.
+- Nguồn: flow §13 "Vai trong nhóm" · UC06
+1. **Long:** Bấm **Riêng** và mở hội thoại đang dùng workspace thử làm ngữ cảnh. Như ở TC-UC06-01, bấm mũi tên ở mép phải hội thoại để mở khung ngữ cảnh, rồi mở **Vai của bạn trong nhóm**.
+2. **Long:** Dán `Runner và đánh giá kết quả HumanEval+ ok` (40 ký tự) rồi lưu. Kiểm tra ô vai hiển thị đủ câu vừa nhập.
+3. **Lan:** Mở **Thành viên và agent** trong workspace chung, tìm Long và kiểm tra vai hiển thị đúng câu ở bước 2. Lan không có nút sửa vai của Long.
+4. **Long:** Quay lại ô vai, đặt con trỏ ở cuối câu rồi gõ thêm một chữ. Kiểm tra ký tự thứ 41 không xuất hiện.
+5. **Long:** Xóa hết nội dung ô vai rồi lưu. Mở lại khung ngữ cảnh và kiểm tra ô vai đã trống.
+
+Kiểm tra thêm ở tầng API: gửi `PUT /api/v1/workspaces/{ws}/members/me/team-role` với 41 ký tự thì nhận 400 "Vai trong nhóm tối đa 40 ký tự."
 
 ## UC17. Tiếp tục làm việc khi mạng chập chờn
 
