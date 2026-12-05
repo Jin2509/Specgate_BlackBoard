@@ -1,6 +1,7 @@
 // Covers UC12: sending channel messages in real time, commands, refusals for empty, too long and outsider messages.
-import { t } from "@/lib/i18n";
+import { format, t } from "@/lib/i18n";
 
+import backendMessages from "../fixtures/backend-messages.json";
 import { expect, test } from "../fixtures/test";
 
 const MESSAGE_MAX_LENGTH = 20_000;
@@ -117,7 +118,7 @@ test.describe("UC12 channel messages", () => {
 
       expect(posted.at(-1)?.senderKind).toBe("system");
       expect(posted.at(-1)?.attachment).toBeUndefined();
-      expect(posted.at(-1)?.text).toContain("Chỉ chủ workspace dùng được /summarize");
+      expect(posted.at(-1)?.text).toContain(format(backendMessages.commands.ownerOnly, { command: "/summarize" }));
       await signIn(page, team.member);
       await page.goto(`/w/${team.workspace.id}/board`);
       await expect(page.getByText(t.board.channelSummaryHint)).toBeVisible();

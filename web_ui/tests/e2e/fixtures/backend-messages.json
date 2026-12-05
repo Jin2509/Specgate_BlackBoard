@@ -1,0 +1,26 @@
+{
+  "agent": {
+    "remembersPreviousQuestion": "Mình vẫn giữ 1 câu hỏi trước của bạn trong hội thoại này.",
+    "readGroupContext": "đã đọc ngữ cảnh nhóm"
+  },
+  "commands": {
+    "ownerOnly": "Chỉ chủ workspace dùng được {command}",
+    "ownerOnlyTask": "Chỉ chủ workspace thêm việc",
+    "decideReasonWord": "chốt",
+    "decideNeedsReason": "phải có lý do",
+    "boardLockedWord": "khóa"
+  },
+  "pin": {
+    "choiceNotice": "Chọn phần cần ghim",
+    "pinBoth": "Ghim cả hai"
+  },
+  "members": {
+    "departed": "{name} (đã rời)"
+  },
+  "tasks": {
+    "claimed": "{name} đã nhận việc {number}: {title}.",
+    "released": "{name} đã bỏ nhận việc {number}:",
+    "assigned": "{owner} đã giao việc {number} cho {name}: {title}.",
+    "overdue": "Việc {number} đã quá hạn chót mà chưa xong: {title}"
+  }
+}

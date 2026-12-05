@@ -2,6 +2,7 @@
 import { t } from "@/lib/i18n";
 
 import type { BackendApi, TestUser, TestWorkspace } from "../fixtures/backend-api";
+import backendMessages from "../fixtures/backend-messages.json";
 import { expect, test } from "../fixtures/test";
 
 const QUOTED = "Check all three questions";
@@ -33,9 +34,9 @@ test(
     await composer.fill("/pin");
     await composer.press("Escape");
     await composer.press("Enter");
-    await expect(page.getByText(/Chọn phần cần ghim/).first()).toBeVisible();
+    await expect(page.getByText(backendMessages.pin.choiceNotice).first()).toBeVisible();
     test.fail(true, "The web client shows a notice without the pin-choice buttons.");
-    await expect(page.getByRole("button", { name: "Ghim cả hai" })).toBeVisible({ timeout: 3000 });
+    await expect(page.getByRole("button", { name: backendMessages.pin.pinBoth })).toBeVisible({ timeout: 3000 });
   },
 );
 
