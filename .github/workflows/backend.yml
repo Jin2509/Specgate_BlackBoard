@@ -21,4 +21,13 @@ jobs:
           cache: pip
           cache-dependency-path: backend/pyproject.toml
       - run: pip install -e ".[dev]"
-      - run: pytest -q
+      - run: pytest -q --cov --cov-report=term --cov-report=html:coverage-html --cov-report=xml:coverage.xml
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-coverage
+          path: |
+            backend/coverage-html
+            backend/coverage.xml
+          retention-days: 14

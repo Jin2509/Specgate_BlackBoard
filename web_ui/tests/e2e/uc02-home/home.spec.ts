@@ -1,9 +1,24 @@
-// Covers the UC02 main flow: a user with a key opens the personal chat from the home page.
-import { t } from "@/lib/i18n";
+// Covers UC02: the home page entries for users with and without a key or a team, and the sidebar badges.
+import { format, t } from "@/lib/i18n";
 
 import { expect, test } from "../fixtures/test";
 
 test.describe("UC02 home page and badges", () => {
+  test(
+    "should offer to enter a key and find a team for a brand-new user",
+    { tag: "@TC-UC02-02" },
+    async ({ page, createUser, signIn }) => {
+      const user = await createUser("Newcomer");
+      await signIn(page, user);
+
+      await page.goto("/");
+
+      await expect(page.getByRole("link", { name: t.home.enterKey })).toBeVisible();
+      await expect(page.getByRole("link", { name: t.home.findTeam })).toBeVisible();
+      await expect(page.getByText(t.home.noTeamHint)).toBeVisible();
+    },
+  );
+
   test("should open the personal chat for a user with a key", { tag: "@TC-UC02-01" }, async ({ page, team, signIn }) => {
     await signIn(page, team.member);
     await page.goto("/");
@@ -11,5 +26,33 @@ test.describe("UC02 home page and badges", () => {
     await page.getByRole("link", { name: t.home.chatWithAgent }).click();
 
     await expect(page).toHaveURL(new RegExp(`/w/${team.member.personalWorkspaceId}/chat`));
+  });
+
+  test("should open the shared workspace from the team entry", async ({ page, team, signIn }) => {
+    await signIn(page, team.member);
+    await page.goto("/");
+
+    await page.getByRole("link", { name: format(t.home.workWithNamedTeam, { name: team.workspace.name }) }).click();
+
+    await expect(page).toHaveURL(new RegExp(`/w/${team.workspace.id}/c/chung`));
+  });
+
+  test("should show the owner how many join requests are waiting", async ({ page, team, backendApi, createUser, signIn }) => {
+    const applicant = await createUser("Applicant");
+    await backendApi.createJoinRequest(applicant, team.workspace.joinCode);
+    await signIn(page, team.owner);
+
+    await page.goto("/");
+
+    await expect(page.getByLabel(format(t.workspace.pendingCount, { count: 1 })).first()).toBeVisible();
+  });
+
+  test("should mark a workspace with unread messages", { tag: "@TC-UC02-03" }, async ({ page, team, backendApi, signIn }) => {
+    await backendApi.createMessage(team.owner, team.workspace, "Fresh message for the badge");
+    await signIn(page, team.member);
+
+    await page.goto("/");
+
+    await expect(page.getByRole("img", { name: format(t.workspace.unreadCount, { count: 1 }) }).first()).toBeVisible();
   });
 });
