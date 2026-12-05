@@ -50,6 +50,70 @@ Khi harness khởi động, nó chào server, xin danh sách thao tác, và serv
 
 Token này là loại thông tin đăng nhập riêng cho MCP, tách khỏi phiên đăng nhập web. Harness không bao giờ dùng cookie phiên của website. Đây là lựa chọn có chủ ý: chuẩn MCP yêu cầu server chỉ nhận token cấp cho chính nó.
 
+### Nối Claude Code
+
+Theo tài liệu Claude Code: [code.claude.com/docs/en/mcp-quickstart](https://code.claude.com/docs/en/mcp-quickstart).
+
+**Bằng CLI.** Chạy ở terminal, không chạy trong phiên `claude`:
+
+```bash
+claude mcp add --transport http --header "Authorization: Bearer <token>" specgate https://<tên-miền>/mcp
+claude mcp list
+```
+
+`claude mcp list` phải hiện `✔ Connected`. Nếu hiện `! Needs authentication` hoặc `✘ Failed to connect` thì token hoặc địa chỉ sai.
+
+Lệnh mặc định ghi vào scope `local`: chỉ bạn, chỉ project đang đứng, lưu trong `~/.claude.json`. Thêm `--scope user` để dùng ở mọi project, hoặc `--scope project` để ghi ra `.mcp.json` ở gốc repo và chia sẻ cho cả nhóm.
+
+**Không dùng CLI.** Tạo `.mcp.json` ở gốc project, hoặc sửa mục `mcpServers` trong `~/.claude.json`:
+
+```json
+{
+  "mcpServers": {
+    "specgate": {
+      "type": "http",
+      "url": "https://<tên-miền>/mcp",
+      "headers": { "Authorization": "Bearer <token>" }
+    }
+  }
+}
+```
+
+Trong phiên, gõ `/mcp` để xem trạng thái, kết nối lại hoặc xác thực. Nếu server khởi động chậm, nâng thời gian chờ bằng biến `MCP_TIMEOUT`, tính bằng mili giây: `MCP_TIMEOUT=60000 claude`.
+
+### Nối Antigravity
+
+Theo tài liệu Antigravity: [antigravity.google/docs/mcp](https://antigravity.google/docs/mcp).
+
+**Bằng CLI:**
+
+```bash
+agy mcp add --type http -H "Authorization: Bearer <token>" specgate https://<tên-miền>/mcp
+agy mcp list
+```
+
+**Sửa tệp.** Cấu hình chung `~/.gemini/config/mcp_config.json`, hoặc riêng workspace `<workspace>/.agents/mcp_config.json`:
+
+```json
+{
+  "mcpServers": {
+    "specgate": {
+      "serverUrl": "https://<tên-miền>/mcp",
+      "headers": { "Authorization": "Bearer <token>" },
+      "timeoutSeconds": 180
+    }
+  }
+}
+```
+
+Trong Antigravity IDE: menu `…` ở panel agent → MCP Servers → Manage MCP Servers → View raw config. Trong CLI: gõ `/mcp` để mở MCP Manager (Restart, Disable, Authenticate).
+
+`timeoutSeconds` mặc định 180 giây cho mỗi lần gọi và 300 giây để kết nối; đặt số âm để tắt cả hai giới hạn. Muốn giới hạn công cụ thì dùng `enabledTools` hoặc `disabledTools` trong mục của server.
+
+**Lưu ý chung cho cả hai harness.** Token phải bắt đầu bằng `sgt_`; token phiên web bị từ chối. Hai harness này chạy trên máy bạn nên không gửi header `Origin`, vì vậy `MCP_ALLOWED_ORIGINS` không ảnh hưởng — biến đó chỉ dành cho harness chạy trong trình duyệt.
+
+Cả hai tài liệu trên đều đặt token thẳng trong header, không có cú pháp thay biến môi trường. Vì vậy nếu ghi ra `.mcp.json` hay `mcp_config.json` thì nhớ để hai tệp đó ngoài Git, hoặc dùng cách CLI để token không nằm trong tệp được commit.
+
 ## 3. Một câu hỏi đi qua hệ thống
 
 Khi bạn hỏi trong harness, mô hình của harness tự quyết định cần gọi thao tác nào. Thường nó gọi "liệt kê workspace" trước để biết mã của workspace bạn nhắc tới, rồi gọi "đọc bảng ý tưởng" với mã đó.

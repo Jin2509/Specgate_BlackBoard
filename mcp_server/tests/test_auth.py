@@ -79,3 +79,12 @@ async def test_refuses_a_request_whose_host_is_not_allowed(server):
             json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"},
         )
     assert response.status_code == 421
+
+
+async def test_rejects_a_web_session_token(mcp, owner):
+    """NFR-20, TF-16: the MCP endpoint takes personal access tokens only, not a browser session token."""
+    session = owner["client"].get("/me").request.headers["Authorization"]
+    async with mcp(session.removeprefix("Bearer ")) as client:
+        result = await client.call_tool("whoami", {})
+    assert result.is_error
+    assert "UNAUTHENTICATED" in _text(result)
