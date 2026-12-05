@@ -4,6 +4,7 @@ export type Locale = "vi" | "en";
 const SUPPORTED_LOCALES: readonly Locale[] = ["vi", "en"];
 const DEFAULT_BACKEND_URL = "http://localhost:8000";
 const DEFAULT_LOCALE: Locale = "vi";
+const DEFAULT_MCP_SERVER_URL = "http://127.0.0.1:8080/mcp";
 
 function toLocale(value: string | undefined): Locale {
   return SUPPORTED_LOCALES.find((locale) => locale === value) ?? DEFAULT_LOCALE;
@@ -12,4 +13,5 @@ function toLocale(value: string | undefined): Locale {
 export const appConfig = {
   backendUrl: process.env.SPECGATE_BACKEND_URL ?? DEFAULT_BACKEND_URL,
   locale: toLocale(process.env.NEXT_PUBLIC_SPECGATE_LOCALE),
+  mcpServerUrl: process.env.SPECGATE_MCP_URL ?? DEFAULT_MCP_SERVER_URL,
 } as const;

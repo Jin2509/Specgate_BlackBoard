@@ -1,9 +1,10 @@
-// Reads the personal workspace data: key settings, conversations, agent context, private highlights and send targets.
+// Reads the personal workspace data: key settings, access tokens, conversations, agent context, private highlights and send targets.
 import { cache } from "react";
 
 import { getMe } from "@/features/auth/server";
 import { getWorkspace } from "@/features/workspace/server";
 import { callApi } from "@/lib/api/server-api";
+import type { AccessToken } from "@/types/access-token";
 import type { KeySettings } from "@/types/agent";
 import type { Conversation, ConversationSummary, PrivateHighlightList } from "@/types/conversation";
 import type { ContextResponse } from "@/types/highlight";
@@ -15,6 +16,8 @@ function toConversationPath(conversationId: string): string {
 }
 
 export const getKeySettings = cache(() => callApi<KeySettings>("/me/key"));
+
+export const listAccessTokens = cache(() => callApi<AccessToken[]>("/me/tokens"));
 
 export const listConversations = cache(() => callApi<ConversationSummary[]>("/conversations"));
 
