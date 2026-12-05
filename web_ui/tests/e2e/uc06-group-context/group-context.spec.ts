@@ -1,6 +1,7 @@
 // Covers UC06: linking a conversation to a shared workspace, what the agent reads, digests and losing membership.
 import { format, t } from "@/lib/i18n";
 
+import backendMessages from "../fixtures/backend-messages.json";
 import { expect, test } from "../fixtures/test";
 
 const OWN_MESSAGES_MAX = 50;
@@ -110,9 +111,9 @@ test.describe("UC06 group context", () => {
       await page.getByRole("button", { name: t.personal.sendQuestion }).click();
       await expect.poll(async () => (await backendApi.listTurns(team.member, conversation.id)).length).toBe(4);
       const turns = await backendApi.listTurns(team.member, conversation.id);
-      expect(turns[1].text).toContain("đã đọc ngữ cảnh nhóm");
+      expect(turns[1].text).toContain(backendMessages.agent.readGroupContext);
       expect(turns[3].text).toContain("Second question without context");
-      expect(turns[3].text).not.toContain("đã đọc ngữ cảnh nhóm");
+      expect(turns[3].text).not.toContain(backendMessages.agent.readGroupContext);
     },
   );
 });

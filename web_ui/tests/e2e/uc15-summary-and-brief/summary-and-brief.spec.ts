@@ -1,8 +1,9 @@
 // Verifies building, reading and downloading the workspace brief for each member role.
 import { readFile } from "node:fs/promises";
 
-import { t } from "@/lib/i18n";
+import { format, t } from "@/lib/i18n";
 
+import backendMessages from "../fixtures/backend-messages.json";
 import { expect, test } from "../fixtures/test";
 
 test.describe("UC15 channel summary and brief", () => {
@@ -38,7 +39,7 @@ test.describe("UC15 channel summary and brief", () => {
     await expect(page.getByText(t.brief.emptyMember)).toBeVisible();
     await expect(page.getByRole("button", { name: t.brief.build, exact: true })).toHaveCount(0);
     const refused = await backendApi.createMessage(team.member, team.workspace, "/brief");
-    expect(refused.at(-1)?.text).toContain("Chỉ chủ workspace dùng được /brief");
+    expect(refused.at(-1)?.text).toContain(format(backendMessages.commands.ownerOnly, { command: "/brief" }));
     await backendApi.createMessage(team.owner, team.workspace, "/brief");
     await page.reload();
     await expect(page.getByText(t.brief.ownerBuilds)).toBeVisible();

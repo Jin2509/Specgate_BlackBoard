@@ -1,6 +1,7 @@
 // Verifies assignment, claim, lock and progress actions against the shared workspace board.
 import { format, t } from "@/lib/i18n";
 
+import backendMessages from "../fixtures/backend-messages.json";
 import { expect, test } from "../fixtures/test";
 
 const TASK = "Build the runner";
@@ -19,8 +20,14 @@ test(
     await expect(row.getByRole("button", { name: t.tasks.claim })).toBeVisible();
     await expect(row).toContainText(t.tasks.statusTodo);
     await page.goto(`/w/${team.workspace.id}/c/chung`);
-    await expect(page.getByText(`Long đã nhận việc ${task.number}: ${TASK}.`, { exact: true })).toBeVisible();
-    await expect(page.getByText(new RegExp(`Long đã bỏ nhận việc ${task.number}:`))).toBeVisible();
+    await expect(
+      page.getByText(format(backendMessages.tasks.claimed, { name: team.member.displayName, number: task.number, title: TASK }), {
+        exact: true,
+      }),
+    ).toBeVisible();
+    await expect(
+      page.getByText(format(backendMessages.tasks.released, { name: team.member.displayName, number: task.number })),
+    ).toBeVisible();
   },
 );
 
@@ -33,7 +40,7 @@ test(
     await page.getByRole("button", { name: t.tasks.lock, exact: true }).click();
     await expect(page.getByText(t.tasks.lockedNotice)).toBeVisible();
     const messages = await backendApi.createMessage(team.owner, team.workspace, `/task ${TASK}`);
-    expect(messages.at(-1)?.text).toContain("khóa");
+    expect(messages.at(-1)?.text).toContain(backendMessages.commands.boardLockedWord);
     await page.reload();
     await expect(page.getByText(t.tasks.lockedNotice)).toBeVisible();
     await expect(page.getByText(TASK)).toHaveCount(0);
@@ -44,7 +51,7 @@ test(
 
 test("should reject the task command from a member", { tag: "@TC-UC16-06" }, async ({ page, team, backendApi, signIn }) => {
   const posted = await backendApi.createMessage(team.member, team.workspace, `/task ${TASK}`);
-  expect(posted.at(-1)?.text).toContain("Chỉ chủ workspace thêm việc");
+  expect(posted.at(-1)?.text).toContain(backendMessages.commands.ownerOnlyTask);
   await signIn(page, team.member);
   await page.goto(`/w/${team.workspace.id}/tasks`);
   await expect(page.getByText(TASK)).toHaveCount(0);

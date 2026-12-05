@@ -1,6 +1,7 @@
 // Verifies role-specific board actions and the reason required to decide an idea.
 import { t } from "@/lib/i18n";
 
+import backendMessages from "../fixtures/backend-messages.json";
 import { expect, test } from "../fixtures/test";
 
 const IDEA = "Split verification into two stages";
@@ -68,8 +69,12 @@ test(
       token: team.owner.token,
       body: { status: "discussing" },
     });
-    const posted = await backendApi.createMessage(team.member, team.workspace, `/decide #${idea.number} chốt`);
-    expect(posted.at(-1)?.text).toContain("phải có lý do");
+    const posted = await backendApi.createMessage(
+      team.member,
+      team.workspace,
+      `/decide #${idea.number} ${backendMessages.commands.decideReasonWord}`,
+    );
+    expect(posted.at(-1)?.text).toContain(backendMessages.commands.decideNeedsReason);
     await signIn(page, team.member);
     await page.goto(`/w/${team.workspace.id}/board`);
     await expect(

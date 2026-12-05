@@ -1,6 +1,7 @@
 // Checks workspace-scoped names, returning members and the length limit for a member's role.
 import { format, t } from "@/lib/i18n";
 
+import backendMessages from "../fixtures/backend-messages.json";
 import { expect, test } from "../fixtures/test";
 
 interface MemberEntry {
@@ -19,12 +20,13 @@ for (const leaves of [false, true]) {
       const [original] = await backendApi.createMessage(team.member, team.workspace, "Original member message");
       await signIn(page, team.owner);
       const message = page.locator(`article[data-message-id="${original.id}"]`);
+      const departedName = format(backendMessages.members.departed, { name: team.member.displayName });
       if (leaves) {
         expect((await backendApi.call("DELETE", `${path}/members/me`, { token: team.member.token })).status()).toBe(204);
         expect((await list()).map((entry) => entry.user.id)).not.toContain(team.member.id);
       }
       await page.goto(`/w/${team.workspace.id}/c/chung`);
-      await expect(message).toHaveAttribute("data-speaker", leaves ? "Long (đã rời)" : "Long");
+      await expect(message).toHaveAttribute("data-speaker", leaves ? departedName : team.member.displayName);
       const newcomer = await backendApi.createUser(`another-long-${uniqueId}@example.test`, team.member.displayName);
       await backendApi.addMember(team.owner, team.workspace, newcomer);
       expect((await list()).find((entry) => entry.user.id === newcomer.id)).toMatchObject({
@@ -39,7 +41,7 @@ for (const leaves of [false, true]) {
       const [posted] = await backendApi.createMessage(newcomer, team.workspace, "New member message");
       if (leaves) {
         await page.reload();
-        await expect(message).toHaveAttribute("data-speaker", "Long (đã rời)");
+        await expect(message).toHaveAttribute("data-speaker", departedName);
         await backendApi.addMember(team.owner, team.workspace, team.member);
       }
       await page.reload();

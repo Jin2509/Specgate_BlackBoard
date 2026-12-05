@@ -1,4 +1,7 @@
 // Checks deadlines, assignment history and task-tree rules across the board and channel.
+import { format } from "@/lib/i18n";
+
+import backendMessages from "../fixtures/backend-messages.json";
 import { expect, test } from "../fixtures/test";
 
 test(
@@ -25,7 +28,7 @@ test(
         { token: team.member.token },
       );
       return channel.messages.filter((message) =>
-        message.text.includes(`Việc ${task.number} đã quá hạn chót mà chưa xong: ${title}`),
+        message.text.includes(format(backendMessages.tasks.overdue, { number: task.number, title })),
       ).length;
     };
     await expect.poll(countNotices).toBe(1);
@@ -97,8 +100,16 @@ test(
     });
     const path = `${ws}/tasks/${task.number}`;
     for (const [user, notice] of [
-      [next, `Lan đã giao việc ${task.number} cho Trang: ${title}.`],
-      [team.owner, `Lan đã nhận việc ${task.number}: ${title}.`],
+      [
+        next,
+        format(backendMessages.tasks.assigned, {
+          owner: team.owner.displayName,
+          number: task.number,
+          name: next.displayName,
+          title,
+        }),
+      ],
+      [team.owner, format(backendMessages.tasks.claimed, { name: team.owner.displayName, number: task.number, title })],
     ] as const) {
       const updated = await backendApi.callJson<{ assignee: { id: string } }>("PATCH", path, {
         token,

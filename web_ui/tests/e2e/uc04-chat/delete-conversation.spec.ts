@@ -67,7 +67,7 @@ test.describe("UC04 delete a conversation", () => {
       await page.reload();
       await expect(page.locator('[data-role="user"]').getByText(QUESTION, { exact: true })).toBeVisible();
       test.fail(true, "The current warning says highlights will always be deleted.");
-      expect(description).not.toContain("sẽ xóa luôn các highlight");
+      expect(description).not.toContain(t.personal.confirmDeleteWarning);
     },
   );
 

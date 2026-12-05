@@ -1,6 +1,7 @@
 // Covers UC04: asking the private agent, regenerating, renaming and the failure paths of a chat turn.
 import { t } from "@/lib/i18n";
 
+import backendMessages from "../fixtures/backend-messages.json";
 import { expect, test } from "../fixtures/test";
 
 const FAKE_PROVIDER_ERROR = "[fake-error]";
@@ -15,7 +16,7 @@ test(
     await page.goto(`/w/${team.member.personalWorkspaceId}/chat/${conversation.id}`);
     await page.getByLabel(t.personal.questionLabel).fill("What about the second dataset?");
     await page.getByRole("button", { name: t.personal.sendQuestion }).click();
-    await expect(page.getByText("Mình vẫn giữ 1 câu hỏi trước của bạn trong hội thoại này.")).toBeVisible();
+    await expect(page.getByText(backendMessages.agent.remembersPreviousQuestion)).toBeVisible();
     await page.reload();
     await expect(page.locator('[data-role="user"]').getByText("Which dataset?", { exact: true })).toBeVisible();
     await expect(page.getByText("What about the second dataset?", { exact: true })).toBeVisible();
