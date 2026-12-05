@@ -138,6 +138,7 @@ test.describe("UC10 join a shared workspace", () => {
           token: owner.token,
         },
       );
+      expect(pending.pending).toHaveLength(1);
       expect(pending.pending[0].message).toBe("I can run the benchmarks");
     },
   );

@@ -109,14 +109,20 @@ test.describe("UC12 channel messages", () => {
     expect(unknown.at(-1)?.text).toContain("/help");
   });
 
-  test("should refuse owner-only commands from a member", { tag: "@TC-UC12-03" }, async ({ team, backendApi }) => {
-    const posted = (await backendApi.createMessage(team.member, team.workspace, "/brief")) as unknown as PostedMessage[];
+  test(
+    "should refuse the channel summary command from a member",
+    { tag: "@TC-UC12-03" },
+    async ({ page, team, backendApi, signIn }) => {
+      const posted = (await backendApi.createMessage(team.member, team.workspace, "/summarize")) as unknown as PostedMessage[];
 
-    expect(posted.at(-1)?.senderKind).toBe("system");
-    expect(posted.at(-1)?.attachment).toBeUndefined();
-    const brief = await backendApi.call("GET", `/workspaces/${team.workspace.id}/brief`, { token: team.member.token });
-    expect(brief.status()).toBe(404);
-  });
+      expect(posted.at(-1)?.senderKind).toBe("system");
+      expect(posted.at(-1)?.attachment).toBeUndefined();
+      expect(posted.at(-1)?.text).toContain("Chỉ chủ workspace dùng được /summarize");
+      await signIn(page, team.member);
+      await page.goto(`/w/${team.workspace.id}/board`);
+      await expect(page.getByText(t.board.channelSummaryHint)).toBeVisible();
+    },
+  );
 
   test("should not make any agent reply when a person or agent is mentioned", async ({ team, backendApi }) => {
     const posted = await backendApi.createMessage(

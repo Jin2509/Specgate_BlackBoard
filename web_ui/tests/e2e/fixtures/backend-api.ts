@@ -204,10 +204,14 @@ export class BackendApi {
   }
 
   /** Create a GitHub identity on the simulated provider screen; a new identity proves its email with a code. */
-  async createGithubUser(login: string, displayName: string): Promise<void> {
+  async createGithubUser(login: string, displayName: string): Promise<TestUser> {
     const email = `${login}@example.test`;
     await this.callJson("POST", "/auth/email-codes", { body: { email } });
     const code = await this.getEmailCode(email);
-    await this.callJson("POST", "/auth/dev-sessions", { body: { provider: "github", login, displayName, email, code } });
+    const session = await this.callJson<{ token: string; user: { id: string } }>("POST", "/auth/dev-sessions", {
+      body: { provider: "github", login, displayName, email, code },
+    });
+    const me = await this.callJson<{ personalWorkspaceId: string }>("GET", "/me", { token: session.token });
+    return { email, displayName, token: session.token, id: session.user.id, personalWorkspaceId: me.personalWorkspaceId };
   }
 }

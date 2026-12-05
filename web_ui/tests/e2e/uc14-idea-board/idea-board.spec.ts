@@ -13,9 +13,14 @@ test.describe("UC14 idea board", () => {
 
       await page.getByLabel(t.channel.messageLabel).fill("/idea Use HumanEval plus as the main dataset");
       await page.getByLabel(t.channel.messageLabel).press("Enter");
+      const notice = page.getByText(/#\d+.*Use HumanEval plus as the main dataset/).first();
+      await expect(notice).toBeVisible();
+      const number = (await notice.innerText()).match(/#\d+/)![0];
       await page.goto(`/w/${team.workspace.id}/board`);
 
-      await expect(page.getByText("Use HumanEval plus as the main dataset").first()).toBeVisible();
+      const proposed = page.locator("section").filter({ hasText: t.status.proposed });
+      const card = proposed.getByRole("button", { name: /Use HumanEval plus as the main dataset/ });
+      await expect(card).toContainText(number);
     },
   );
 });

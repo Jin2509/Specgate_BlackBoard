@@ -3,7 +3,7 @@ import { format, t } from "@/lib/i18n";
 
 import { expect, test } from "../fixtures/test";
 
-test.describe("UC01 email sign-in", () => {
+test.describe("UC01 email sign-in", { tag: "@TC-UC01-06" }, () => {
   test("should create the account and open the key screen when a new email verifies its code", async ({
     page,
     backendApi,

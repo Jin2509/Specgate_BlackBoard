@@ -106,7 +106,23 @@ test.describe("UC07 send private highlights to a channel", () => {
 
       await page.getByLabel(t.channel.messageLabel).fill("@");
 
-      await expect(page.getByRole("option").first()).toContainText(t.channel.myHighlights);
+      await page.getByRole("option", { name: new RegExp(t.channel.myHighlights) }).click();
+      await page.getByRole("option").filter({ hasText: PASSAGE }).click();
+      const composer = page.getByLabel(t.channel.messageLabel);
+      await composer.fill("Please review this passage");
+      await composer.press("Enter");
+      await expect
+        .poll(async () => {
+          const channel = await backendApi.callJson<{ messages: Array<{ text: string; cards?: Array<{ text: string }> }> }>(
+            "GET",
+            `/workspaces/${team.workspace.id}/channels/chung/messages`,
+            { token: team.owner.token },
+          );
+          return channel.messages
+            .filter((message) => message.text === "Please review this passage")
+            .map((message) => message.cards?.map((card) => card.text));
+        })
+        .toEqual([[PASSAGE]]);
     },
   );
 });

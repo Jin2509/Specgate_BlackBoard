@@ -91,22 +91,28 @@ test.describe("UC05 private highlights", () => {
     expect(response.status()).toBe(404);
   });
 
-  test("should stop saving at the limit and remind the user to clean up", async ({ page, team, backendApi, signIn }) => {
-    const turnId = (await backendApi.listTurns(team.member, conversationId())).at(-1)!.id;
-    for (let saved = 0; saved < PRIVATE_HIGHLIGHTS_MAX; saved += 1) {
-      await backendApi.createPrivateHighlight(team.member, conversationId(), turnId, QUESTION);
-    }
+  test(
+    "should stop saving at the limit and offer cleanup",
+    { tag: "@TC-UC05-05" },
+    async ({ page, team, backendApi, signIn }) => {
+      const turnId = (await backendApi.listTurns(team.member, conversationId())).at(-1)!.id;
+      for (let saved = 0; saved < PRIVATE_HIGHLIGHTS_MAX; saved += 1) {
+        await backendApi.createPrivateHighlight(team.member, conversationId(), turnId, QUESTION);
+      }
 
-    const overLimit = await backendApi.call("POST", "/private-highlights", {
-      token: team.member.token,
-      body: { conversationId: conversationId(), turnId, text: QUESTION, color: "yellow" },
-    });
-    await signIn(page, team.member);
-    await page.goto(`/w/${team.member.personalWorkspaceId}/chat/highlights`);
+      const overLimit = await backendApi.call("POST", "/private-highlights", {
+        token: team.member.token,
+        body: { conversationId: conversationId(), turnId, text: QUESTION, color: "yellow" },
+      });
+      await signIn(page, team.member);
+      await page.goto(`/w/${team.member.personalWorkspaceId}/chat/highlights`);
 
-    expect([overLimit.status(), (await overLimit.json()).error.code]).toEqual([409, "HIGHLIGHT_LIMIT"]);
-    await expect(page.getByRole("status").first()).toContainText(`${PRIVATE_HIGHLIGHTS_MAX}/${PRIVATE_HIGHLIGHTS_MAX}`);
-  });
+      expect([overLimit.status(), (await overLimit.json()).error.code]).toEqual([409, "HIGHLIGHT_LIMIT"]);
+      await expect(page.getByRole("status").first()).toContainText(`${PRIVATE_HIGHLIGHTS_MAX}/${PRIVATE_HIGHLIGHTS_MAX}`);
+      await page.getByRole("button", { name: t.privateHighlights.cleanup }).click();
+      await expect(page.getByRole("dialog", { name: t.privateHighlights.cleanupTitle })).toBeVisible();
+    },
+  );
 
   test("should list a saved highlight and find it by search", async ({ page, team, backendApi, signIn }) => {
     const turnId = (await backendApi.listTurns(team.member, conversationId())).at(-1)!.id;

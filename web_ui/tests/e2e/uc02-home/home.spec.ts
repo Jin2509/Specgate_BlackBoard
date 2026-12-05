@@ -48,10 +48,10 @@ test.describe("UC02 home page and badges", () => {
   });
 
   test("should mark a workspace with unread messages", { tag: "@TC-UC02-03" }, async ({ page, team, backendApi, signIn }) => {
-    await backendApi.createMessage(team.owner, team.workspace, "Fresh message for the badge");
     await signIn(page, team.member);
-
     await page.goto("/");
+    await expect(page.getByRole("link", { name: t.home.chatWithAgent })).toBeVisible();
+    await backendApi.createMessage(team.owner, team.workspace, "Fresh message for the badge");
 
     await expect(page.getByRole("img", { name: format(t.workspace.unreadCount, { count: 1 }) }).first()).toBeVisible();
   });

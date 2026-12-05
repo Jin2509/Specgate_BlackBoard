@@ -5,6 +5,23 @@ import { expect, test } from "../fixtures/test";
 
 const FAKE_PROVIDER_ERROR = "[fake-error]";
 
+test(
+  "should remember the previous question after reopening a conversation",
+  { tag: "@TC-UC04-02" },
+  async ({ page, backendApi, team, signIn }) => {
+    const conversation = await backendApi.createConversation(team.member);
+    await backendApi.createTurn(team.member, conversation.id, "Which dataset?");
+    await signIn(page, team.member);
+    await page.goto(`/w/${team.member.personalWorkspaceId}/chat/${conversation.id}`);
+    await page.getByLabel(t.personal.questionLabel).fill("What about the second dataset?");
+    await page.getByRole("button", { name: t.personal.sendQuestion }).click();
+    await expect(page.getByText("Mình vẫn giữ 1 câu hỏi trước của bạn trong hội thoại này.")).toBeVisible();
+    await page.reload();
+    await expect(page.locator('[data-role="user"]').getByText("Which dataset?", { exact: true })).toBeVisible();
+    await expect(page.getByText("What about the second dataset?", { exact: true })).toBeVisible();
+  },
+);
+
 test.describe("UC04 chat with the private agent", () => {
   test("should show the question at once and stream the answer", { tag: "@TC-UC04-01" }, async ({ page, team, signIn }) => {
     await signIn(page, team.member);

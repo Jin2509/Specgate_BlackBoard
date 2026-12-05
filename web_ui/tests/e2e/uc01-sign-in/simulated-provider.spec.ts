@@ -25,14 +25,17 @@ test.describe("UC01 simulated Google and GitHub sign-in", () => {
     { tag: "@TC-UC01-02" },
     async ({ page, backendApi, uniqueId }) => {
       const login = `returning-${uniqueId}`;
-      await backendApi.createGithubUser(login, "Returning");
+      const owner = await backendApi.createGithubUser(login, "Returning");
+      const workspace = await backendApi.createWorkspace(owner, { name: `Board ${uniqueId}` });
+      const boardPath = `/w/${workspace.id}/board`;
 
-      await page.goto("/w/somewhere/board");
+      await page.goto(boardPath);
       await expect(page).toHaveURL(/\/login/);
       await page.getByRole("link", { name: format(t.auth.continueWith, { provider: "GitHub" }) }).click();
       await page.getByText(login, { exact: true }).click();
 
-      await expect(page).toHaveURL(/\/w\/somewhere\/board|\/explore/);
+      await expect(page).toHaveURL(new RegExp(`${boardPath}$`));
+      await expect(page.getByRole("link", { name: new RegExp(workspace.name) }).first()).toBeVisible();
     },
   );
 
