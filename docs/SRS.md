@@ -2,11 +2,11 @@
 
 | Mục | Nội dung |
 | --- | --- |
-| Phiên bản | 0.7 |
-| Ngày | 01/12/2026 |
-| Nguồn | `flow.md` (bản đã chốt), `mcp-flow.md` (kế hoạch MCP, đã áp dụng phần đối chiếu), mã nguồn `web_ui/` và `backend/` |
-| Trạng thái | Bản đặc tả theo flow đã chốt và website đang chạy (nhánh `dev`, 01/12/2026), có thêm truy cập qua MCP; các điểm còn mở ghi ở mục 9 |
-| Thay thế | Bản 0.6 (01/12/2026); khác biệt ghi ở mục 11 |
+| Phiên bản | 0.8 |
+| Ngày | 07/12/2026 |
+| Nguồn | `flow.md` (bản đã chốt), `mcp-flow.md` (kế hoạch MCP, đã áp dụng phần đối chiếu), mã nguồn `web_ui/`, `backend/` và `mcp_server/` |
+| Trạng thái | Bản đặc tả theo flow đã chốt và website đang chạy (nhánh `dev`, 07/12/2026), có máy chủ MCP chỉ đọc đã chạy; các điểm còn mở ghi ở mục 9 |
+| Thay thế | Bản 0.7 (01/12/2026); khác biệt ghi ở mục 11 |
 
 ## Mục lục
 
@@ -161,7 +161,9 @@ Một người có thể là chủ ở workspace này và là thành viên ở w
 | Mô tả một việc trên bảng phân công | 200 ký tự |
 | Token MCP | Không tự hết hạn; thu hồi có hiệu lực ngay; mỗi kết quả MCP tối đa khoảng 20 000 ký tự |
 | Bản tổng hợp đọc qua MCP | Cắt ở khoảng 8 000 ký tự; cho biết độ dài đầy đủ |
-| Tin kênh đọc qua MCP | Mặc định 50 tin, tối đa 200 tin mỗi lần; đọc tiếp từ chỗ dừng |
+| Tin kênh đọc qua MCP | Mặc định 50 tin, tối đa 200 tin mỗi lần; đọc tiếp tin mới hơn hoặc đọc lùi tin cũ hơn |
+| Tên token MCP | Tối đa 60 ký tự, không được để trống |
+| Mã truyền qua MCP | Mã workspace, kênh, hội thoại: 1 – 64 ký tự, chỉ gồm chữ, số, `_` và `-` |
 
 Các con số "khoảng" là đề xuất, nhóm có thể điều chỉnh (mục 9).
 
@@ -1565,7 +1567,7 @@ Trang hiện cây việc: mỗi việc là một khung có "việc N", mô tả,
 
 ### 4.11. Truy cập qua MCP
 
-Ca này mở cửa thứ hai cho agent trong harness (Claude Code, Antigravity, Cursor, Codex, Copilot). Mô tả chi tiết và lý do nằm ở [flow.md](flow.md) mục 15. Mọi lời gọi chạy bằng token của người dùng và đi qua backend như khi dùng website. Đợt đầu chỉ đọc; thao tác ghi là tùy chọn, tắt mặc định (FR-156).
+Ca này mở cửa thứ hai cho agent trong harness (Claude Code, Antigravity, Cursor, Codex, Copilot). Mô tả chi tiết và lý do nằm ở [flow.md](flow.md) mục 15. Mọi lời gọi chạy bằng token của người dùng và đi qua backend như khi dùng website. Đợt đầu chỉ đọc; thao tác ghi là tùy chọn, tắt mặc định (FR-156). Ở nhánh `dev` (07/12/2026), máy chủ MCP đã chạy với mười thao tác đọc, ba tài liệu đọc sẵn và ba câu hỏi mẫu; chưa có thao tác ghi nào, và website chỉ tạo token quyền đọc.
 
 #### UC18. Quản lý token MCP
 
@@ -1574,21 +1576,22 @@ Ca này mở cửa thứ hai cho agent trong harness (Claude Code, Antigravity, 
 | Tác nhân chính | Người dùng |
 | Mục tiêu | Cho harness đăng nhập vào MCP mà không dùng phiên đăng nhập website và không dán mật khẩu |
 | Tiền điều kiện | Đã đăng nhập. Không cần API key |
-| Kích hoạt | Mở "Token truy cập" cạnh "Key và mô hình"; bấm "Thu hồi" trên một token |
+| Kích hoạt | Mở "Token truy cập" ngay dưới "Key và mô hình" ở thanh bên của workspace riêng; bấm "Thu hồi" trên một token |
 | Hậu điều kiện thành công | Token mới dùng được ngay từ harness; token đã thu hồi bị từ chối ở lần gọi sau |
-| Yêu cầu | FR-133 – FR-138 |
+| Yêu cầu | FR-133 – FR-138, FR-168, FR-169 |
 
 ##### Phần A. Tạo token
 
 **Luồng chính**
 
-1. Người dùng bấm "Tạo token", đặt tên gợi nhớ (ví dụ "Claude Code trên laptop") và bấm "Tạo". (xem A.E1, A.E2)
-2. Hệ thống sinh token bắt đầu bằng "sgt_", lưu dạng băm, hiện đúng một lần kèm nút "Sao chép" và lời nhắc không xem lại được.
-3. Người dùng đặt token vào biến môi trường của harness. Danh sách hiện token mới với tên, vài ký tự đầu, ngày tạo và lần dùng gần nhất.
+1. Người dùng nhập tên gợi nhớ (tối đa 60 ký tự, ví dụ "Claude Code trên laptop") vào ô "Tên token" và bấm "Tạo token". Dưới ô tên có dòng nhắc token chỉ có quyền đọc và không tự hết hạn. (xem A.E1, A.E2)
+2. Hệ thống sinh token quyền đọc bắt đầu bằng "sgt_", lưu dạng băm, hiện đúng một lần kèm nút sao chép và lời nhắc không xem lại được. Người dùng bấm "Tôi đã cất token" để đóng khung này.
+3. Người dùng đặt token vào biến môi trường của harness. Danh sách hiện token mới với tên, vài ký tự đầu, thời điểm tạo và "chưa dùng"; sau lần gọi đầu tiên dòng này đổi thành lần dùng gần nhất.
 
 **Luồng thay thế**
 
 - **A.A1. Làm mất token**: tạo token mới; token cũ vẫn dùng được cho đến khi thu hồi.
+- **A.A2. Xem cách nối harness**: phần "Nối harness" trên cùng màn hiện địa chỉ máy chủ MCP và mẫu cấu hình `.mcp.json` cho Claude Code, mỗi thứ có nút sao chép, kèm lời nhắc để token trong biến môi trường thay vì dán thẳng vào tệp cấu hình (FR-168).
 
 **Ngoại lệ**
 
@@ -1612,7 +1615,7 @@ Ca này mở cửa thứ hai cho agent trong harness (Claude Code, Antigravity, 
 **Luồng chính**
 
 1. Người dùng bấm "Thu hồi" trên một token và xác nhận trong hộp thoại. (xem B.E1)
-2. Token mất hiệu lực ngay và biến mất khỏi danh sách.
+2. Token mất hiệu lực ngay. Dòng của nó vẫn ở lại danh sách với nhãn "Đã thu hồi" và thời điểm thu hồi, để người dùng nhớ mình đã cấp những gì. Thu hồi không đăng xuất người dùng khỏi website.
 
 **Ngoại lệ**
 
@@ -1642,7 +1645,7 @@ Ca này mở cửa thứ hai cho agent trong harness (Claude Code, Antigravity, 
 | Tiền điều kiện | Có token MCP còn hiệu lực (UC18); là thành viên của workspace đang hỏi, hoặc là chủ hội thoại riêng đang hỏi |
 | Kích hoạt | Người dùng hỏi trong harness; harness xin danh sách thao tác khi khởi động |
 | Hậu điều kiện thành công | Kết quả trả cho harness đã được gọt và cắt, không chứa token, key hay mật khẩu; khi cờ ghi tắt thì không dữ liệu nào bị ghi |
-| Yêu cầu | FR-139 – FR-158 |
+| Yêu cầu | FR-139 – FR-158, FR-170 – FR-174 |
 
 **Luồng chính**
 
@@ -1656,18 +1659,20 @@ Ca này mở cửa thứ hai cho agent trong harness (Claude Code, Antigravity, 
 
 - **A1. Biết mình là ai và ở đâu**: "Tôi là ai" (tên, agent riêng đang dùng, 4 ký tự cuối của key), "Danh sách workspace", "Xem một workspace" (đề bài, thành viên kèm vai và agent, danh sách kênh).
 - **A2. Đọc bảng và công việc**: "Bảng ý tưởng" (bốn cột hoặc một cột), "Bản tổng hợp" (cắt ở khoảng 8 000 ký tự), "Bảng phân công" (ba cột, hạn chót, việc đã quá hạn, bảng có đang khóa không; lọc theo trạng thái hoặc người phụ trách).
-- **A3. Đọc tin trong kênh**: mặc định 50 tin, tối đa 200 tin mỗi lần, đọc tiếp từ chỗ dừng; mỗi tin ghi người nói (BR-45).
+- **A3. Đọc tin trong kênh**: mặc định 50 tin, tối đa 200 tin mỗi lần; con trỏ `nextCursor` đọc tiếp tin mới hơn, `prevCursor` đọc lùi tin cũ hơn; mỗi tin ghi người nói (BR-45, FR-173).
 - **A4. Đọc phần riêng**: "Ngữ cảnh một hội thoại" (khung "Agent đang đọc" của hội thoại của mình); "Liệt kê highlight" (highlight cho agent của mình, kèm người nói); "Yêu cầu tham gia" (của mình; chủ thấy thêm yêu cầu đang chờ duyệt, điểm mở 15).
-- **A5. Câu hỏi mẫu và tài liệu đọc sẵn**: "Xem lại việc của tôi", "Tóm tắt kênh", "Phác thảo ý tưởng". Nếu harness hỗ trợ, bản tổng hợp, bảng ý tưởng và bảng phân công gắn được vào ngữ cảnh khi người dùng cho phép.
+- **A5. Câu hỏi mẫu và tài liệu đọc sẵn**: "Xem lại việc của tôi", "Tóm tắt kênh", "Phác thảo ý tưởng". Nếu harness hỗ trợ, bản tổng hợp (bản đầy đủ, không cắt, FR-174), bảng ý tưởng và bảng phân công gắn được vào ngữ cảnh khi người dùng cho phép.
 - **A6. Ghi (tùy chọn, tắt mặc định)**: khi người vận hành bật cờ và token có quyền ghi, harness có thêm: gửi tin vào kênh dưới tên người dùng, thêm ý hoặc ghi chú, tạo việc, đổi trạng thái việc (Cần làm, Đang làm, Xong), hỏi agent riêng (trả một lần khi xong), và gửi câu trả lời đó vào kênh dưới dạng thẻ trích dẫn. Backend kiểm quyền từng thao tác (FR-156, FR-158).
 
 **Ngoại lệ**
 
-- **E1. Token thiếu, sai, hết hiệu lực hoặc đã thu hồi**: harness nhận lỗi chưa đăng nhập, kèm hướng dẫn tạo token mới (UC18).
+- **E1. Token thiếu, sai, hết hiệu lực hoặc đã thu hồi**: harness nhận lỗi chưa đăng nhập, kèm hướng dẫn tạo token mới (UC18). Chuỗi không bắt đầu bằng "sgt_" (ví dụ token phiên website) bị máy chủ MCP từ chối trước khi gọi backend (FR-171).
 - **E2. Không phải thành viên workspace đang hỏi**: lỗi "chưa là thành viên", không trả kết quả rỗng.
 - **E3. Hỏi hội thoại riêng của người khác**: lỗi "không tìm thấy".
 - **E4. Thao tác ghi khi cờ tắt hoặc token không có quyền ghi**: không có công cụ tương ứng; harness chỉ thấy thao tác đọc (BR-46).
 - **E5. Backend không phản hồi**: harness nhận lỗi rõ ràng, không nhận dữ liệu cũ mà không báo.
+- **E6. Mã truyền vào sai dạng** (ví dụ `../me`): harness nhận lỗi `INVALID_ARGUMENT`, máy chủ MCP không gọi backend (FR-172).
+- **E7. Dùng token để ghi hoặc để quản lý token, key**: gọi thẳng API bằng token chỉ đọc để ghi, hoặc bằng bất kỳ token nào tới phần quản lý token và API key, đều bị backend từ chối `TOKEN_SCOPE` (FR-170).
 
 **Quy tắc:** BR-44 – BR-48. Harness đọc tin kênh không cần highlight; đây là ngoại lệ có chủ đích của BR-11 (BR-45).
 
@@ -1874,9 +1879,9 @@ Mỗi yêu cầu kiểm được bằng ít nhất một ca kiểm thử. Mức:
 
 | Mã | Yêu cầu | Mức |
 | --- | --- | --- |
-| FR-133 | Màn "Token truy cập" nằm cạnh "Key và mô hình"; người dùng tạo token bằng một tên gợi nhớ tối đa 40 ký tự | M |
+| FR-133 | Màn "Token truy cập" nằm cạnh "Key và mô hình"; người dùng tạo token bằng một tên gợi nhớ tối đa 60 ký tự | M |
 | FR-134 | Token bắt đầu bằng "sgt_" và chỉ hiện đúng một lần sau khi tạo, kèm nút "Sao chép" và lời nhắc không xem lại được | M |
-| FR-135 | Danh sách token chỉ hiện tên, vài ký tự đầu, ngày tạo và lần dùng gần nhất; không bao giờ hiện token đầy đủ | M |
+| FR-135 | Danh sách token chỉ hiện tên, vài ký tự đầu, ngày tạo và lần dùng gần nhất ("chưa dùng" nếu chưa gọi lần nào); token đã thu hồi vẫn hiện với nhãn "Đã thu hồi" và thời điểm thu hồi; không bao giờ hiện token đầy đủ | M |
 | FR-136 | Thu hồi có hộp xác nhận; token mất hiệu lực ngay và lần gọi sau bị từ chối; token không tự hết hạn | M |
 | FR-137 | Thu hồi token không phải của mình hoặc không tồn tại đều báo như nhau: "không tìm thấy" | M |
 | FR-138 | Harness nối bằng địa chỉ server và token đặt trong biến môi trường; README có cấu hình mẫu cho Claude Code, Antigravity, Cursor, Copilot và Codex | M |
@@ -1900,6 +1905,13 @@ Mỗi yêu cầu kiểm được bằng ít nhất một ca kiểm thử. Mức:
 | FR-156 | Thao tác ghi là tùy chọn, tắt mặc định: gửi tin vào kênh dưới tên người dùng, thêm ý hoặc ghi chú, tạo việc, đổi trạng thái việc sang Cần làm, Đang làm hoặc Xong, hỏi agent riêng (trả một lần khi xong), gửi câu trả lời đó vào kênh dưới dạng thẻ trích dẫn; chỉ có khi bật cờ cấu hình và token có quyền ghi | S |
 | FR-157 | Không có qua MCP, kể cả khi bật ghi, các việc liệt kê ở BR-47 | M |
 | FR-158 | Khi bật ghi, mỗi thao tác ghi được backend kiểm quyền như trên website; việc ghi được ghi nhận là do người dùng làm | S |
+| FR-168 | Màn "Token truy cập" có phần "Nối harness": địa chỉ máy chủ MCP và mẫu cấu hình `.mcp.json` cho Claude Code, mỗi thứ có nút sao chép, kèm lời nhắc để token trong biến môi trường | M |
+| FR-169 | Token tạo trên website chỉ có quyền đọc; ô tạo token ghi rõ điều đó và việc token không tự hết hạn | M |
+| FR-170 | Backend từ chối `TOKEN_SCOPE` (403) khi token "sgt_" không có quyền ghi được dùng cho thao tác không phải đọc, và luôn từ chối khi bất kỳ token "sgt_" nào gọi tới phần quản lý token hoặc API key | M |
+| FR-171 | Máy chủ MCP chỉ nhận token bắt đầu bằng "sgt_"; thiếu token hoặc token khác dạng (kể cả token phiên website) bị từ chối "chưa đăng nhập" trước khi gọi backend | M |
+| FR-172 | Mã workspace, kênh, hội thoại do harness truyền vào phải dài 1 – 64 ký tự và chỉ gồm chữ, số, `_`, `-`; sai dạng thì trả `INVALID_ARGUMENT` và không gọi backend | M |
+| FR-173 | Thao tác "Tin trong kênh" trả cả `nextCursor` (đọc tiếp tin mới hơn) và `prevCursor` (đọc lùi tin cũ hơn); truyền cùng lúc hai hướng thì báo lỗi | M |
+| FR-174 | Tài liệu đọc sẵn "Bản tổng hợp" trả bản đầy đủ, không cắt ở 8 000 ký tự như thao tác "Bản tổng hợp" | T |
 
 ---
 
@@ -1987,6 +1999,7 @@ Chi tiết loại, nguồn và truy vết của từng quy tắc: [business-rule
 | NFR-21 | Hiệu năng | Thao tác MCP chạy trong dịch vụ riêng, không làm chậm website; `last_used_at` của token chỉ cập nhật tối đa một lần mỗi 60 giây |
 | NFR-22 | Tương thích | Nối được từ ít nhất hai harness khác nhau; danh sách thao tác trong README khớp đúng với mã và có kiểm thử đếm tự động |
 | NFR-23 | Triển khai | Trên máy chủ thật, proxy chuyển `/mcp` không qua basic auth và truyền dữ liệu ngay; server nhận đúng tên miền công khai, không chuyển hướng sai giao thức |
+| NFR-24 | Triển khai | MCP server có đường `/health` không cần token để kiểm còn sống; chỉ nhận yêu cầu gửi tới tên máy trong danh sách cho phép (sai thì 421); harness chạy trong trình duyệt chỉ gọi được từ các origin đã khai, không kèm cookie |
 
 ---
 
@@ -2009,7 +2022,7 @@ Chi tiết loại, nguồn và truy vết của từng quy tắc: [business-rule
 
 - Lệnh `/check` do chủ chủ động gọi: agent của chủ đối chiếu ý mới với bảng ý tưởng và chỉ ra chỗ trùng hoặc mâu thuẫn; không tự chốt, không tự loại, không tự chạy.
 - Mời thành viên qua email hoặc GitHub.
-- Ghi qua MCP (FR-156, FR-158): tùy chọn, bật bằng cờ cấu hình khi token có quyền ghi; hiện chưa bật.
+- Ghi qua MCP (FR-156, FR-158): tùy chọn, bật bằng cờ cấu hình `MCP_WRITE_TOOLS` khi token có quyền ghi. Cờ đã có và backend đã nhận token quyền ghi, nhưng chưa có thao tác ghi nào được viết và website chưa tạo được token quyền ghi.
 - Đăng nhập MCP bằng một nút bấm (OAuth, đăng ký động và tài liệu mô tả client); token vẫn là đường dự phòng (flow.md mục 15).
 - Dùng gói thuê bao qua kết nối từ ứng dụng của nhà cung cấp.
 - Sửa và xóa tin trong kênh.
@@ -2032,10 +2045,11 @@ Tài liệu ghi phương án đang áp dụng trong ngoặc; nhóm xác nhận h
 10. **Giữ cả vai trong nhóm và bảng phân công hay gộp làm một** (giữ cả hai: vai là việc lâu dài người đó tự ghi, việc trên bảng phân công là việc cụ thể trong một giai đoạn).
 11. **Giới hạn số việc chưa xong trên bảng phân công** (chưa giới hạn; chỉ giới hạn 3 cấp và 200 ký tự mỗi việc).
 12. **Có bật thao tác ghi qua MCP trong đợt này không** (không; cờ tắt mặc định, FR-156, BR-46).
-13. **Đường `/mcp` có đi qua basic auth của Caddy không** (không, đề xuất; cần review riêng vì đụng cấu hình máy chủ thật, NFR-23).
+13. **Đường `/mcp` có đi qua basic auth của Caddy không** (không; đã áp dụng trong `deploy/Caddyfile`, `/mcp` và `/.well-known/*` chỉ xác thực bằng token, NFR-23). Nhóm xác nhận để đóng điểm này.
 14. **Token MCP có hết hạn không** (không, theo flow.md mục 15; người dùng tự thu hồi, BR-43).
 15. **Có mở "Yêu cầu tham gia" qua MCP không** (có, mức T; cắt được nếu thừa, FR-151).
 16. **Bảng ý tưởng qua MCP có trả cả cột Đề xuất và Đang bàn không** (có, theo flow.md mục 15; là ngoại lệ có chủ đích so với BR-11).
+17. **Đóng khung nội dung người viết (FR-153) bằng cách nào** (hiện nội dung nằm trong trường `text` của kết quả JSON, kèm người nói, nhưng chưa có khung đánh dấu là dữ liệu; lỗi TF-18 trong [DEFECT_LIST.md](DEFECT_LIST.md) còn mở).
 
 ---
 
@@ -2060,14 +2074,32 @@ Tài liệu ghi phương án đang áp dụng trong ngoặc; nhóm xác nhận h
 | UC15 | FR-93 – FR-97 | BR-14, BR-24 |
 | UC16 | FR-98 – FR-106, FR-117 – FR-126, FR-159, FR-164 | BR-17, BR-18, BR-25, BR-32, BR-35 – BR-39 |
 | UC17 | FR-107 – FR-110 | |
-| UC18 | FR-133 – FR-138 | BR-42, BR-43 |
-| UC19 | FR-139 – FR-158 | BR-44 – BR-48 |
+| UC18 | FR-133 – FR-138, FR-168, FR-169 | BR-42, BR-43 |
+| UC19 | FR-139 – FR-158, FR-170 – FR-174 | BR-44 – BR-48 |
 
 ---
 
 ## 11. Thay đổi so với các bản trước
 
-### 11.1. Bản 0.7 so với bản 0.6
+### 11.1. Bản 0.8 so với bản 0.7
+
+Bản 0.8 cập nhật UC18, UC19 theo máy chủ MCP và màn "Token truy cập" đã chạy ở nhánh `dev` (07/12/2026). Mã mới tiếp tục ở cuối dãy (FR-168 – FR-174, NFR-24), mã cũ giữ nguyên.
+
+| Phần | Bản 0.7 | Bản 0.8 |
+| --- | --- | --- |
+| MCP | Mô tả theo flow, chưa có mã | Máy chủ MCP đã chạy: mười thao tác đọc, ba tài liệu đọc sẵn, ba câu hỏi mẫu; chưa có thao tác ghi (mục 4.11, 8.2) |
+| Tên token | Tối đa 40 ký tự | Tối đa 60 ký tự, như ô nhập và API (FR-133, mục 2.6) |
+| Thu hồi token | Token biến mất khỏi danh sách | Token ở lại danh sách với nhãn "Đã thu hồi" và thời điểm thu hồi (UC18 B, FR-135) |
+| Màn token | Chỉ tạo và thu hồi | Thêm phần "Nối harness" với địa chỉ máy chủ và mẫu `.mcp.json`; ghi rõ token chỉ đọc (UC18 A.A2, FR-168, FR-169) |
+| Quyền của token | Kiểm ở từng thao tác ghi khi bật ghi | Backend từ chối ghi bằng token chỉ đọc và chặn mọi token khỏi phần quản lý token, key (UC19 E7, FR-170) |
+| Token phiên website | Không nói | Máy chủ MCP chỉ nhận token "sgt_" (UC19 E1, FR-171) |
+| Mã do harness truyền vào | Không kiểm | Kiểm dạng mã trước khi gọi backend (UC19 E6, FR-172, mục 2.6) |
+| Tin trong kênh qua MCP | Chỉ đọc tiếp từ chỗ dừng | Đọc tiếp và đọc lùi (UC19 A3, FR-173) |
+| Bản tổng hợp qua tài liệu đọc sẵn | Như thao tác, cắt ở 8 000 ký tự | Bản đầy đủ (FR-174) |
+| Triển khai MCP | Basic auth trên `/mcp` là điểm mở | `/mcp` bỏ qua basic auth trong Caddyfile; thêm `/health`, danh sách tên máy và origin (NFR-24, mục 9 điểm 13) |
+| Điểm còn mở | 16 điểm | Thêm điểm 17 về cách đóng khung nội dung người viết (FR-153, TF-18) |
+
+### 11.2. Bản 0.7 so với bản 0.6
 
 Bản 0.7 cập nhật theo website đang chạy (nhánh `dev`, 01/12/2026). Mã mới tiếp tục ở cuối dãy, mã cũ giữ nguyên; FR-159 (hạn chót) được thêm vào ma trận truy vết của UC16.
 
@@ -2082,7 +2114,7 @@ Bản 0.7 cập nhật theo website đang chạy (nhánh `dev`, 01/12/2026). Mã
 | Trang đăng nhập | Đoạn giới thiệu và danh sách tính năng | Mascot với mẹo đổi mỗi 6 giây, ít chữ (UC01, FR-166) |
 | Lệnh trong kênh | Bảng lệnh của UC12 thiếu `/task` | Thêm `/task`; cú pháp `/decide ‹số›` theo flow |
 
-### 11.2. Bản 0.6 so với bản 0.5
+### 11.3. Bản 0.6 so với bản 0.5
 
 Bản 0.6 thêm truy cập từ harness qua MCP theo [flow.md](flow.md) mục 15 (01/12/2026). Một bản nháp trước đó đã dựa vào kế hoạch [mcp-flow.md](mcp-flow.md), bỏ đọc tin kênh và bỏ tóm tắt kênh; bản này đã sửa lại theo flow.md. Mã mới tiếp tục ở cuối dãy.
 
@@ -2094,7 +2126,7 @@ Bản 0.6 thêm truy cập từ harness qua MCP theo [flow.md](flow.md) mục 15
 | Bảng phân công | Thành viên tạo việc đứng tên mình; chưa có hạn chót; trạng thái Đang làm và Xong | Theo flow mục 13: chủ thêm việc và đặt hạn chót; thành viên nhận và bỏ nhận; trạng thái Cần làm, Đang làm, Xong; khóa từng việc và khóa cả bảng (FR-117 – FR-126, FR-159; BR-36 – BR-39) |
 | Điểm còn mở | 11 điểm | Thêm điểm 12 – 16 về MCP |
 
-### 11.3. Bản 0.5 so với bản 0.4
+### 11.4. Bản 0.5 so với bản 0.4
 
 Bản 0.5 ghi lại các thay đổi theo [problem_2211.md](problem_2211.md) (23/11/2026). Mã mới tiếp tục ở cuối dãy.
 
@@ -2104,7 +2136,7 @@ Bản 0.5 ghi lại các thay đổi theo [problem_2211.md](problem_2211.md) (23
 | File đính kèm | Không có | Đính kèm PDF và Word vào hội thoại riêng, chỉ lưu chữ dạng Markdown (FR-127 – FR-130, BR-40) |
 | Thông báo | Nhiều thông báo dài, giải thích cách hệ thống hoạt động | Thông báo tối đa hai câu (BR-41) |
 
-### 11.4. Bản 0.4 so với bản 0.3
+### 11.5. Bản 0.4 so với bản 0.3
 
 Bản 0.4 cập nhật theo website đang chạy (nhánh `dev`, 21/11/2026). Mã mới được thêm vào cuối dãy (FR-111 trở đi, BR-34 trở đi) để không đổi mã cũ.
 
@@ -2116,7 +2148,7 @@ Bản 0.4 cập nhật theo website đang chạy (nhánh `dev`, 21/11/2026). Mã
 | Bảng phân công | Không đặc tả | Thêm UC16 phần C: cây việc 3 cấp, nhận việc, giao việc, `/task`, khóa bảng, gỡ người rời, agent đọc việc chưa xong (FR-117 – FR-126, BR-35 – BR-39) |
 | Điểm còn mở | 9 điểm | Thêm điểm 10, 11 về bảng phân công |
 
-### 11.5. Bản 0.3 so với bản 0.2
+### 11.6. Bản 0.3 so với bản 0.2
 
 Bản 0.3 viết lại theo `flow.md` đã chốt. Khi bản 0.2 khác flow, tài liệu theo flow.
 

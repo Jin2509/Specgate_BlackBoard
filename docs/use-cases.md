@@ -2,9 +2,9 @@
 
 ## cho SpecGate Workspace (Sàng Ý), bản phát hành 1
 
-Phiên bản 1.3, bản duyệt
+Phiên bản 1.4, bản duyệt
 Người lập: Nhóm SpecGate
-Ngày 01/12/2026
+Ngày 07/12/2026
 
 ## Lịch sử sửa đổi
 
@@ -15,6 +15,7 @@ Ngày 01/12/2026
 | Nhóm SpecGate | 21/11/2026 | Theo website đang chạy và SRS 0.4: UC01 thêm phần C (đăng nhập bằng mã email) và xác thực email trên màn giả lập; UC03 thêm Google Gemini; UC16 thêm phần C (bảng phân công) | 1.1 bản duyệt |
 | Nhóm SpecGate | 01/12/2026 | Theo [flow.md](flow.md) mục 13 và 15 (bảng phân công: chủ thêm việc, thêm hạn chót; thành viên nhận và bỏ nhận), và mục 15 (MCP) và SRS 0.6: UC18 token truy cập; UC19 đọc dữ liệu nhóm qua MCP, ghi là tùy chọn tắt mặc định; ghi chú MCP ở UC03, UC06, UC12–UC16 | 1.2 bản duyệt |
 | Nhóm SpecGate | 01/12/2026 | Theo website đang chạy và SRS 0.7: UC01 mascot ở trang đăng nhập; UC03 tự nhận ra nhà cung cấp; UC05 "Gửi vào nhóm" ngay trên đoạn bôi đen; UC07 thẻ giữ Markdown; UC12 trả lời một tin, gửi tệp PDF/Word, lệnh `/task`; UC16 kéo đổi thứ tự kênh | 1.3 bản duyệt |
+| Nhóm SpecGate | 07/12/2026 | Theo máy chủ MCP và màn "Token truy cập" đã chạy ở nhánh `dev`, và SRS 0.8: UC18 tên token tối đa 60 ký tự, token chỉ đọc, phần "Nối harness" (18.A.A2), token đã thu hồi vẫn ở danh sách với nhãn "Đã thu hồi"; UC19 đọc lùi tin trong kênh, bản tổng hợp đầy đủ qua tài liệu đọc sẵn, ngoại lệ token không phải "sgt_", mã sai dạng (19.0.E6) và token dùng sai quyền (19.0.E7); bỏ ghi chú "đang ở mức kế hoạch" | 1.4 bản duyệt |
 
 ## Quy ước
 
@@ -404,39 +405,39 @@ Tác nhân phụ: Google/GitHub và Máy chủ gửi thư (UC01), Nhà cung cấ
 | Mục | Nội dung |
 | --- | --- |
 | Mã và tên | UC18 Quản lý token MCP |
-| Người lập / Ngày lập | Nhóm SpecGate / 01/12/2026 |
+| Người lập / Ngày lập | Nhóm SpecGate / 01/12/2026, sửa 07/12/2026 |
 | Tác nhân chính | Người dùng |
 | Tác nhân phụ | Không có |
 | Mô tả | Người dùng tạo, xem và thu hồi token cá nhân để harness (Claude Code, Antigravity…) đăng nhập vào MCP của SpecGate. Token không thay thế API key và không phải phiên đăng nhập website. |
-| Kích hoạt | Mở "Token truy cập" cạnh "Key và mô hình"; bấm "Thu hồi" trên một token |
+| Kích hoạt | Mở "Token truy cập" ngay dưới "Key và mô hình" ở thanh bên của workspace riêng; bấm "Thu hồi" trên một token |
 | Tiền điều kiện | PRE-1. Đã đăng nhập. Không cần API key. |
 | Hậu điều kiện | POST-1. Token mới dùng được ngay từ harness.<br>POST-2. Token đã thu hồi bị từ chối ở lần gọi sau. |
-| Luồng chính | **18.A Tạo token**<br>1. Bấm "Tạo token", đặt tên gợi nhớ (ví dụ "Claude Code trên laptop"), bấm "Tạo". (xem 18.A.E1)<br>2. Hệ thống sinh token bắt đầu bằng "sgt_", hiện đúng một lần, kèm nút "Sao chép" và lời nhắc không xem lại được. (xem 18.A.E2)<br>3. Người dùng đặt token vào biến môi trường của harness. Danh sách hiện token mới với tên, vài ký tự đầu, ngày tạo.<br>**18.B Thu hồi token**<br>1. Bấm "Thu hồi" trên một token, xác nhận trong hộp thoại.<br>2. Token mất hiệu lực ngay và biến mất khỏi danh sách. (xem 18.B.E1) |
-| Luồng thay thế | **18.A.A1 Làm mất token**: tạo token mới; token cũ vẫn dùng được cho đến khi thu hồi. |
+| Luồng chính | **18.A Tạo token**<br>1. Nhập tên gợi nhớ (tối đa 60 ký tự, ví dụ "Claude Code trên laptop") vào ô "Tên token", bấm "Tạo token". Dưới ô có dòng nhắc token chỉ có quyền đọc và không tự hết hạn. (xem 18.A.E1)<br>2. Hệ thống sinh token quyền đọc bắt đầu bằng "sgt_", hiện đúng một lần, kèm nút sao chép và lời nhắc không xem lại được; bấm "Tôi đã cất token" để đóng. (xem 18.A.E2)<br>3. Người dùng đặt token vào biến môi trường của harness. Danh sách hiện token mới với tên, vài ký tự đầu, thời điểm tạo và "chưa dùng"; sau lần gọi đầu tiên dòng này đổi thành lần dùng gần nhất.<br>**18.B Thu hồi token**<br>1. Bấm "Thu hồi" trên một token, xác nhận trong hộp thoại.<br>2. Token mất hiệu lực ngay; dòng của nó vẫn ở danh sách với nhãn "Đã thu hồi" và thời điểm thu hồi. Người dùng vẫn đăng nhập trên website. (xem 18.B.E1) |
+| Luồng thay thế | **18.A.A1 Làm mất token**: tạo token mới; token cũ vẫn dùng được cho đến khi thu hồi.<br>**18.A.A2 Xem cách nối harness**: phần "Nối harness" trên cùng màn hiện địa chỉ máy chủ MCP và mẫu cấu hình `.mcp.json` cho Claude Code, mỗi thứ có nút sao chép, kèm lời nhắc để token trong biến môi trường thay vì dán thẳng vào tệp cấu hình. |
 | Ngoại lệ | **18.A.E1 Tên trống**: không tạo, chỉ rõ ô tên.<br>**18.A.E2 Không tạo được (lỗi mạng hoặc máy chủ)**: không hiện token nào; người dùng thử lại.<br>**18.B.E1 Token không phải của mình hoặc đã không còn**: báo "không tìm thấy", như thể token không tồn tại. |
 | Mức ưu tiên | Cao |
 | Tần suất | Một lần cho mỗi harness; thu hồi hiếm |
 | Quy tắc nghiệp vụ | BR-42, BR-43 |
-| Thông tin khác | Danh sách token không bao giờ hiện token đầy đủ. Trong đợt này token chỉ dùng để đọc (UC19). Màn quản lý token không hiện API key. |
-| Giả định | Harness có hỗ trợ MCP và đọc được biến môi trường (README của MCP server có cấu hình mẫu). |
+| Thông tin khác | Danh sách token không bao giờ hiện token đầy đủ. Website chỉ tạo token quyền đọc (UC19). Màn quản lý token không hiện API key. Token không quản lý được token hay API key, kể cả khi gọi thẳng API (19.0.E7). |
+| Giả định | Harness có hỗ trợ MCP và đọc được biến môi trường (phần "Nối harness" và README của MCP server có cấu hình mẫu). |
 
 ## UC19. Đọc dữ liệu nhóm qua MCP
 
 | Mục | Nội dung |
 | --- | --- |
 | Mã và tên | UC19 Đọc dữ liệu nhóm qua MCP |
-| Người lập / Ngày lập | Nhóm SpecGate / 01/12/2026 |
+| Người lập / Ngày lập | Nhóm SpecGate / 01/12/2026, sửa 07/12/2026 |
 | Tác nhân chính | Người dùng (qua agent trong harness) |
 | Tác nhân phụ | Harness (Claude Code, Antigravity, Cursor, Codex, Copilot); MCP server của SpecGate |
-| Mô tả | Người dùng hỏi agent trong harness về workspace của mình, và agent đọc qua MCP mà không rời harness, với quyền đúng như trên website. Đợt đầu chỉ đọc; thao tác ghi là tùy chọn, tắt mặc định. |
+| Mô tả | Người dùng hỏi agent trong harness về workspace của mình, và agent đọc qua MCP mà không rời harness, với quyền đúng như trên website. Đợt đầu chỉ đọc; thao tác ghi là tùy chọn, tắt mặc định, và hiện chưa có thao tác ghi nào. |
 | Kích hoạt | Người dùng hỏi trong harness; harness xin danh sách thao tác khi khởi động |
 | Tiền điều kiện | PRE-1. Có token MCP còn hiệu lực (UC18).<br>PRE-2. Là thành viên của workspace đang hỏi; với hội thoại riêng, là chủ hội thoại đó. |
 | Hậu điều kiện | POST-1. Kết quả trả cho harness đã được gọt và cắt, không chứa token, key hay mật khẩu.<br>POST-2. Khi cờ ghi tắt, không dữ liệu nào bị ghi. |
 | Luồng chính | **19.0 Một câu hỏi đi qua MCP**<br>1. Người dùng hỏi trong harness. Harness chọn thao tác, thường gọi "Danh sách workspace" trước để biết mã workspace. (xem 19.0.E4)<br>2. MCP server chuyển nguyên token của người dùng xuống backend. (xem 19.0.E1)<br>3. Backend kiểm tra thành viên và quyền trên từng dữ liệu. (xem 19.0.E2, 19.0.E3)<br>4. MCP server gọt kết quả: bỏ trường giao diện, cắt đoạn quá dài và đánh dấu, đóng khung nội dung do người viết, giữ người nói.<br>5. Harness trả lời người dùng. (xem 19.0.E5) |
-| Luồng thay thế | **19.0.A1 Biết mình là ai và ở đâu**: "Tôi là ai", "Danh sách workspace", "Xem một workspace".<br>**19.0.A2 Đọc bảng và công việc**: "Bảng ý tưởng" (bốn cột hoặc một cột), "Bản tổng hợp" (cắt ở khoảng 8 000 ký tự), "Bảng phân công" (ba cột, hạn chót, việc quá hạn, bảng có khóa không; lọc theo trạng thái hoặc người phụ trách).<br>**19.0.A3 Đọc tin trong kênh**: mặc định 50 tin, tối đa 200 mỗi lần, đọc tiếp từ chỗ dừng; mỗi tin ghi người nói.<br>**19.0.A4 Đọc phần riêng**: "Ngữ cảnh một hội thoại" (khung "Agent đang đọc" của hội thoại của mình); "Liệt kê highlight" (highlight cho agent của mình, kèm người nói); "Yêu cầu tham gia" (của mình; chủ thấy thêm yêu cầu đang chờ duyệt, điểm mở 15).<br>**19.0.A5 Câu hỏi mẫu và tài liệu đọc sẵn**: "Xem lại việc của tôi", "Tóm tắt kênh", "Phác thảo ý tưởng"; nếu harness hỗ trợ, bản tổng hợp, bảng ý tưởng và bảng phân công gắn được vào ngữ cảnh khi người dùng cho phép.<br>**19.0.A6 Ghi (tùy chọn, tắt mặc định)**: khi người vận hành bật cờ và token có quyền ghi, harness có thêm: gửi tin vào kênh dưới tên người dùng, thêm ý hoặc ghi chú, tạo việc, đổi trạng thái việc (Cần làm, Đang làm, Xong), hỏi agent riêng (trả một lần khi xong), gửi câu trả lời đó vào kênh dưới dạng thẻ trích dẫn. Backend kiểm quyền từng thao tác. |
-| Ngoại lệ | **19.0.E1 Token thiếu, sai, hết hiệu lực hoặc đã thu hồi**: harness nhận lỗi chưa đăng nhập, kèm hướng dẫn tạo token mới (UC18).<br>**19.0.E2 Không phải thành viên workspace đang hỏi**: harness nhận lỗi "chưa là thành viên", không nhận kết quả rỗng.<br>**19.0.E3 Hỏi hội thoại riêng của người khác**: harness nhận lỗi "không tìm thấy".<br>**19.0.E4 Thao tác ghi khi cờ tắt hoặc token không có quyền ghi**: không có công cụ tương ứng; harness chỉ thấy thao tác đọc (BR-46).<br>**19.0.E5 Backend không phản hồi**: harness nhận lỗi rõ ràng, không nhận dữ liệu cũ mà không báo. |
-| Mức ưu tiên | Trung bình (bản tối thiểu trong bản 1: tôi là ai, danh sách workspace, bản tổng hợp, bảng ý tưởng, tin trong kênh, và chặn token sai) |
+| Luồng thay thế | **19.0.A1 Biết mình là ai và ở đâu**: "Tôi là ai", "Danh sách workspace", "Xem một workspace".<br>**19.0.A2 Đọc bảng và công việc**: "Bảng ý tưởng" (bốn cột hoặc một cột), "Bản tổng hợp" (cắt ở khoảng 8 000 ký tự), "Bảng phân công" (ba cột, hạn chót, việc quá hạn, bảng có khóa không; lọc theo trạng thái hoặc người phụ trách).<br>**19.0.A3 Đọc tin trong kênh**: mặc định 50 tin, tối đa 200 mỗi lần; `nextCursor` đọc tiếp tin mới hơn, `prevCursor` đọc lùi tin cũ hơn; mỗi tin ghi người nói.<br>**19.0.A4 Đọc phần riêng**: "Ngữ cảnh một hội thoại" (khung "Agent đang đọc" của hội thoại của mình); "Liệt kê highlight" (highlight cho agent của mình, kèm người nói); "Yêu cầu tham gia" (của mình; chủ thấy thêm yêu cầu đang chờ duyệt, điểm mở 15).<br>**19.0.A5 Câu hỏi mẫu và tài liệu đọc sẵn**: "Xem lại việc của tôi", "Tóm tắt kênh", "Phác thảo ý tưởng"; nếu harness hỗ trợ, bản tổng hợp (bản đầy đủ, không cắt), bảng ý tưởng và bảng phân công gắn được vào ngữ cảnh khi người dùng cho phép.<br>**19.0.A6 Ghi (tùy chọn, tắt mặc định)**: khi người vận hành bật cờ và token có quyền ghi, harness có thêm: gửi tin vào kênh dưới tên người dùng, thêm ý hoặc ghi chú, tạo việc, đổi trạng thái việc (Cần làm, Đang làm, Xong), hỏi agent riêng (trả một lần khi xong), gửi câu trả lời đó vào kênh dưới dạng thẻ trích dẫn. Backend kiểm quyền từng thao tác. |
+| Ngoại lệ | **19.0.E1 Token thiếu, sai, hết hiệu lực hoặc đã thu hồi**: harness nhận lỗi chưa đăng nhập, kèm hướng dẫn tạo token mới (UC18). Chuỗi không bắt đầu bằng "sgt_" (ví dụ token phiên website) bị từ chối ngay ở MCP server.<br>**19.0.E2 Không phải thành viên workspace đang hỏi**: harness nhận lỗi "chưa là thành viên", không nhận kết quả rỗng.<br>**19.0.E3 Hỏi hội thoại riêng của người khác**: harness nhận lỗi "không tìm thấy".<br>**19.0.E4 Thao tác ghi khi cờ tắt hoặc token không có quyền ghi**: không có công cụ tương ứng; harness chỉ thấy thao tác đọc (BR-46).<br>**19.0.E5 Backend không phản hồi**: harness nhận lỗi rõ ràng, không nhận dữ liệu cũ mà không báo.<br>**19.0.E6 Mã truyền vào sai dạng** (ví dụ `../me`): harness nhận lỗi `INVALID_ARGUMENT`, MCP server không gọi backend.<br>**19.0.E7 Token dùng sai quyền**: gọi thẳng API bằng token chỉ đọc để ghi, hoặc bằng bất kỳ token nào tới phần quản lý token và API key, đều bị từ chối `TOKEN_SCOPE`. |
+| Mức ưu tiên | Trung bình (bản tối thiểu trong bản 1: tôi là ai, danh sách workspace, bản tổng hợp, bảng ý tưởng, tin trong kênh, và chặn token sai; đã chạy ở nhánh `dev`, 07/12/2026) |
 | Tần suất | Vài lần mỗi ngày làm việc của mỗi người dùng harness |
 | Quy tắc nghiệp vụ | BR-44, BR-45, BR-46, BR-47, BR-48 |
 | Thông tin khác | Agent trong harness khác agent riêng: nó không có tên trong nhóm, không nhận lời dặn của SpecGate, và đọc được cả tin trong kênh mà không cần highlight (BR-45). Dữ liệu đã đọc nằm trong harness, ngoài tầm kiểm soát của SpecGate. Không thao tác nào trả key đầy đủ, mật khẩu hay token. |
-| Giả định | Harness và nhà cung cấp của nó quyết định cách agent dùng dữ liệu đọc được. Các điểm còn mở ở [SRS](SRS.md) mục 9 (điểm 12 – 16) chưa được nhóm quyết. |
+| Giả định | Harness và nhà cung cấp của nó quyết định cách agent dùng dữ liệu đọc được. Các điểm còn mở ở [SRS](SRS.md) mục 9 (điểm 12 – 17) chưa được nhóm quyết. |
