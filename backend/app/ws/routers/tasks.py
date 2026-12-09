@@ -32,6 +32,7 @@ class NewTask(BaseModel):
     unassigned: bool = Field(False, description="Giữ cho tương thích: việc chờ thành viên nhận")
     parentNumber: int | None = Field(None, description="Số của việc lớn hơn mà việc này thuộc về; bỏ trống = việc cấp cao nhất")
     dueAt: datetime | None = Field(None, description="Hạn chót, ISO 8601 có múi giờ; bỏ trống = không có hạn")
+    ideaNumber: int | None = Field(None, description="Số của ý đã chốt mà việc này thực hiện; bỏ trống = việc riêng")
 
 
 @router.post("", status_code=201)
@@ -39,7 +40,7 @@ def create_task(ws_id: str, body: NewTask, user: m.User = Depends(current_user),
     """Only the owner adds tasks; without an assignee the task waits in "Cần làm" for a member to claim it."""
     ws, mem = require_member(s, ws_id, user)
     assignee = None if body.unassigned else body.assigneeId
-    task = tk.create_task(s, ws, mem, body.body, assignee, body.parentNumber, body.dueAt)
+    task = tk.create_task(s, ws, mem, body.body, assignee, body.parentNumber, body.dueAt, idea_number=body.ideaNumber)
     _commit_with_notices(s, [tk.post_notice(s, ws, tk.created_text(s, ws, task))])
     return tk.task_out(s, task)
 

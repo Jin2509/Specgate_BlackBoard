@@ -28,7 +28,16 @@
     "notifications": "Thông báo",
     "pageErrorTitle": "Trang này vừa gặp lỗi",
     "pageErrorBody": "Dữ liệu bạn đã gửi vẫn được giữ. Thử tải lại trang; nếu vẫn lỗi, hãy đợi vài phút rồi thử lại.",
-    "pageErrorRetry": "Tải lại"
+    "pageErrorRetry": "Tải lại",
+    "themeToLight": "Chuyển sang nền sáng",
+    "themeToDark": "Chuyển sang nền tối",
+    "guideLabel": "Hướng dẫn",
+    "tipDismiss": "Đã hiểu",
+    "mascotNoticesTitle": "Thông báo bạn đã bỏ lỡ",
+    "mascotNoticesOpen": "Xem {count} thông báo đã bỏ lỡ",
+    "mascotNoticesClose": "Đóng danh sách thông báo",
+    "mascotNoticesClear": "Đã đọc, xóa hết",
+    "mascotNoticeDismiss": "Xóa thông báo này"
   },
   "errors": {
     "backendUnreachable": "Không kết nối được máy chủ BlackBoard. Hãy thử lại sau ít phút.",
@@ -355,7 +364,7 @@
     "discussFailed": "Không chuyển được thẻ.",
     "decideHint": "Chốt / loại",
     "decideTitle": "Chốt hay loại ý này",
-    "decideDescription": "Chỉ thành viên mới quyết định được. Agent không tự chốt.",
+    "decideDescription": "Chỉ chủ workspace chốt hoặc loại ý. Lý do sẽ đến agent của mọi thành viên.",
     "decision": "Quyết định",
     "decide": "Chốt",
     "reject": "Loại",
@@ -371,13 +380,28 @@
     "reasonLabel": "Lý do:",
     "decidedFooter": "{name} {verb}, {time}",
     "panelLabel": "Bảng ý tưởng",
-    "panelHeading": "Bảng ý tưởng, {count} mục"
+    "panelHeading": "Bảng ý tưởng, {count} mục",
+    "waitingOwner": "Chờ chủ workspace chốt",
+    "workProgress": "Đã xong {done}/{total} việc",
+    "workNone": "Chưa có việc nào cho ý này",
+    "createTask": "Tạo việc từ ý này",
+    "openTasks": "Xem bảng phân công",
+    "workLabel": "Việc thực hiện ý #{number}",
+    "writeDecision": "Viết ý chốt",
+    "writeDecisionTitle": "Viết ý đã chốt",
+    "writeDecisionDescription": "Gõ kết luận của nhóm. Ý này vào thẳng cột Đã chốt, cả nhóm và agent của mọi người đều thấy.",
+    "rewriteDecisionTitle": "Viết lại thành ý chốt",
+    "rewriteDecisionDescription": "Sửa lại lời của thành viên thành kết luận của nhóm. Ý chốt ghi rõ được viết lại từ tin của ai.",
+    "sourcesLabel": "Tin gốc",
+    "decisionBody": "Nội dung ý chốt",
+    "decisionBodyPlaceholder": "Nhóm thống nhất làm gì?",
+    "reasonOptional": "· không bắt buộc",
+    "writeDecisionSubmit": "Chốt ý này",
+    "writeDecisionDone": "Đã đưa ý chốt lên bảng ý tưởng."
   },
   "brief": {
     "pageTitle": "Bản tổng hợp",
-    "pageMeta": "dựng từ bảng ý tưởng",
-    "builtMeta": "Dựng lúc {time} bởi {name}, từ {count} thành viên và agent riêng của họ",
-    "ownerFallback": "chủ workspace",
+    "pageMeta": "tự cập nhật theo bảng ý tưởng",
     "decided": "Đã chốt",
     "rejected": "Đã loại",
     "discussing": "Còn đang bàn",
@@ -389,22 +413,23 @@
     "noneDiscussing": "Không còn ý nào đang bàn.",
     "noNotes": "Không có ghi chú.",
     "emptyTitle": "Chưa có bản tổng hợp cho {name}",
-    "emptyOwner": "Bấm Tạo bản tổng hợp, hoặc gõ /brief trong kênh, để tổng hợp từ bảng ý tưởng.",
-    "emptyMember": "Chủ workspace dựng bản tổng hợp từ bảng ý tưởng; mọi thành viên xem và tải được.",
-    "rebuildTitle": "Tổng hợp lại từ bảng ý tưởng hiện tại",
-    "rebuildHint": "Bản này không tự đổi khi bảng ý tưởng đổi. Bấm Tải lại để cập nhật theo bảng hiện tại.",
-    "rebuild": "Tải lại",
-    "build": "Tạo bản tổng hợp",
-    "ownerBuilds": "Chủ workspace dựng bản này",
+    "emptyOwner": "Bản tổng hợp sẽ hiện khi bảng ý tưởng có ý đầu tiên. Bạn chốt hoặc loại ý, bản này tự cập nhật.",
+    "emptyMember": "Bản tổng hợp sẽ hiện khi bảng ý tưởng có ý đầu tiên. Chủ workspace chốt hoặc loại ý, bản này tự cập nhật.",
     "copy": "Sao chép",
     "copied": "Đã chép",
     "download": "Tải Markdown",
     "fileName": "ban-tong-hop.md",
-    "buildFailed": "Không dựng được bản tổng hợp.",
     "rejectedBy": "{name} loại",
-    "reason": "Lý do: {reason}",
     "problem": "Đề bài",
-    "overview": "Tổng quan bản tổng hợp"
+    "overview": "Tổng quan bản tổng hợp",
+    "contents": "Mục lục",
+    "ideaCount": "{count} ý tưởng trên bảng",
+    "progressLabel": "Tỷ lệ ý tưởng theo trạng thái",
+    "reasonLabel": "Lý do",
+    "liveMeta": "Cập nhật lúc {time} theo bảng ý tưởng, từ {count} thành viên và agent riêng của họ",
+    "liveHint": "Bản này tự đổi mỗi khi chủ workspace chốt hoặc loại ý, và khi việc của ý đã chốt xong.",
+    "progress": "Đã xong {done}/{total} việc",
+    "noTasks": "Chưa có việc nào"
   },
   "highlight": {
     "editedBy": "{speaker} ({editor} đã chỉnh)",
@@ -492,7 +517,8 @@
     "label": "Nhãn",
     "labelAria": "Nhãn highlight",
     "saveHighlight": "Lưu highlight",
-    "topic": "{people} người, {agents} agent riêng"
+    "topic": "{people} người, {agents} agent riêng",
+    "rewriteAsDecision": "Viết thành ý chốt"
   },
   "commands": {
     "ideaUsage": "/idea <nội dung>",
@@ -632,8 +658,8 @@
     "sidebarTitle": "Workspace riêng",
     "newConversation": "Hội thoại mới",
     "yourAgent": "Agent của bạn",
-    "noApiKey": "Chưa có API key",
-    "enterKeyToStart": "Nhập key để bắt đầu chat",
+    "noApiKey": "Agent của bạn chưa sẵn sàng",
+    "enterKeyToStart": "Nhập API key để agent bắt đầu làm việc trong workspace riêng.",
     "conversations": "Hội thoại",
     "noConversations": "Chưa có hội thoại nào.",
     "filterIdeas": "Lọc ý",
@@ -687,20 +713,19 @@
     "sendToTeamNow": "Gửi vào nhóm",
     "sendToTeamNowTitle": "Gửi thẳng đoạn này vào một kênh của workspace chung",
     "noSendTargets": "Bạn chưa ở workspace chung nào để gửi.",
-    "sendTargetsFailed": "Không tải được danh sách kênh để gửi."
+    "sendTargetsFailed": "Không tải được danh sách kênh để gửi.",
+    "enterKeyAction": "Nhập API key"
   },
   "accessTokens": {
     "title": "Token truy cập",
-    "createSection": "Tạo token",
-    "createSectionDescription": "Token cho công cụ lập trình (Claude Code, Cursor, Codex…) đọc SpecGate qua máy chủ MCP, với đúng quyền của bạn trên website.",
     "nameLabel": "Tên token",
     "namePlaceholder": "Ví dụ: Claude Code trên laptop",
     "readOnlyNote": "Đợt này token chỉ có quyền đọc và không tự hết hạn.",
     "create": "Tạo token",
     "nameRequired": "Đặt tên cho token để sau này nhận ra.",
     "createFailed": "Không tạo được token, thử lại sau.",
-    "created": "Đã tạo token \"{name}\".",
-    "shownOnce": "Chép token và cất đi ngay: bạn sẽ không xem lại được. Mất token thì tạo token mới.",
+    "created": "Đã tạo token \"{name}\". Đây là token của bạn:",
+    "shownOnce": "Hãy chép và lưu token ngay. Sau bước này bạn sẽ không xem lại được; nếu mất, chỉ cần tạo token mới.",
     "savedIt": "Tôi đã cất token",
     "listSection": "Token của bạn",
     "listSectionDescription": "Chỉ hiện tên và vài ký tự đầu. Thu hồi token có hiệu lực ngay và không đăng xuất bạn khỏi website.",
@@ -715,11 +740,115 @@
     "revokeTitle": "Thu hồi token \"{name}\"?",
     "revokeBody": "Harness đang dùng token này sẽ mất quyền đọc ngay. Không hoàn tác được.",
     "revokeFailed": "Không thu hồi được token, thử lại sau.",
-    "connectSection": "Nối harness",
-    "connectSectionDescription": "Dán địa chỉ máy chủ MCP và token vào cấu hình của harness.",
     "serverAddress": "Địa chỉ máy chủ MCP",
-    "claudeCodeConfig": "Claude Code (.mcp.json)",
-    "envHint": "Để token trong biến môi trường {env}, đừng dán thẳng vào tệp cấu hình: tệp này hay bị lỡ đưa lên GitHub."
+    "creating": "Đang tạo…"
+  },
+  "mcpGuide": {
+    "title": "Kết nối agent của bạn với SpecGate",
+    "intro": "Làm lần lượt 4 bước dưới đây. Mỗi bước mất khoảng một phút.",
+    "mascotLabel": "Hướng dẫn kết nối",
+    "progressLabel": "Các bước kết nối",
+    "stepCounter": "Bước {current} trên {total}",
+    "goToStep": "Đến bước {number}: {title}",
+    "stepDone": "Đã xong",
+    "next": "Tiếp tục",
+    "back": "Quay lại",
+    "pastedIt": "Đã dán cấu hình",
+    "finish": "Hoàn tất",
+    "restart": "Làm lại từ đầu",
+    "haveToken": "Đã có token? Sang bước 3",
+    "doneTip": "Đã kết nối xong. Khi không dùng máy hoặc công cụ đó nữa, hãy thu hồi token ở danh sách bên dưới.",
+    "steps": {
+      "createToken": {
+        "title": "Đặt tên cho token",
+        "summary": "Token cho phép agent đọc SpecGate thay bạn.",
+        "tip": "Đặt tên token theo máy và công cụ bạn dùng, rồi bấm Tạo token."
+      },
+      "saveToken": {
+        "title": "Lưu token vào máy",
+        "summary": "Lưu token vào máy để không phải dán lại mỗi lần.",
+        "tip": "Token chỉ hiện một lần. Chép lệnh bên dưới, dán vào terminal rồi nhấn Enter để lưu token vào biến {env}."
+      },
+      "connectHarness": {
+        "title": "Kết nối công cụ",
+        "summary": "Thêm SpecGate vào công cụ lập trình bạn đang dùng.",
+        "tip": "Chọn công cụ bạn dùng, chép cấu hình và dán vào đúng tệp. Sau đó khởi động lại công cụ."
+      },
+      "tryIt": {
+        "title": "Kiểm tra kết nối",
+        "summary": "Hỏi agent một câu để chắc chắn mọi thứ đã chạy.",
+        "tip": "Gửi một câu hỏi mẫu cho agent. Agent trả lời được tên và workspace của bạn là đã kết nối xong."
+      }
+    },
+    "tokenNameHint": "Ví dụ: \"Claude Code trên laptop\", \"Cursor ở công ty\".",
+    "noFreshToken": "Token chỉ hiện một lần lúc tạo. Nếu chưa chép, quay lại bước 1 để tạo token mới. Nếu đã lưu rồi, bấm Tiếp tục.",
+    "shellLabel": "Chọn máy bạn đang dùng",
+    "shells": {
+      "unix": "macOS / Linux",
+      "windows": "Windows"
+    },
+    "commandLabel": "Chép lệnh, dán vào terminal rồi nhấn Enter",
+    "shellHints": {
+      "unix": "Dán vào Terminal rồi nhấn Enter. Lệnh ghi token vào ~/.zshrc nên mở terminal mới vẫn còn. Nếu bạn dùng bash, đổi ~/.zshrc thành ~/.bashrc.",
+      "windows": "Dán vào PowerShell rồi nhấn Enter. Sau đó mở lại công cụ lập trình để nó nhận biến mới."
+    },
+    "harnessLabel": "Chọn công cụ bạn đang dùng",
+    "harnesses": {
+      "claudeCode": "Claude Code",
+      "cursor": "Cursor",
+      "codex": "Codex",
+      "lobeHub": "LobeHub"
+    },
+    "configLabel": "Cấu hình",
+    "harnessWhere": {
+      "claudeCode": "Tạo tệp .mcp.json ở thư mục gốc dự án và dán nội dung này. Tệp chỉ chứa tên biến, không chứa token, nên đưa lên GitHub vẫn an toàn.",
+      "cursor": "Mở tệp ~/.cursor/mcp.json (chưa có thì tạo mới) và dán nội dung này.",
+      "codex": "Mở tệp ~/.codex/config.toml và dán đoạn này vào cuối tệp.",
+      "lobeHub": "Vào Settings → MCP, thêm máy chủ loại Streamable HTTP rồi điền hai ô URL và Header như dưới đây. LobeHub chạy trong trình duyệt nên token được dán thẳng vào ô Header."
+    },
+    "restartHint": "Đóng và mở lại công cụ để nó nhận SpecGate.",
+    "samplePromptsLabel": "Gửi một câu hỏi mẫu cho agent",
+    "samplePrompts": [
+      "Dùng SpecGate, cho tôi biết tôi là ai và tôi đang ở những workspace nào.",
+      "Dùng SpecGate, liệt kê các việc được giao cho tôi và việc nào sắp quá hạn.",
+      "Dùng SpecGate, tóm tắt các tin mới nhất trong kênh chung của nhóm."
+    ],
+    "canReadLabel": "Agent đọc được",
+    "canRead": [
+      "Bảng ý tưởng, kèm lý do chốt hay loại",
+      "Bản tổng hợp mới nhất của nhóm",
+      "Bảng phân công và hạn chót",
+      "Tin nhắn trong các kênh",
+      "Các đoạn bạn đã highlight"
+    ],
+    "cannotLabel": "Agent không làm được",
+    "cannot": ["Sửa hay xóa bất cứ thứ gì, vì token chỉ có quyền đọc", "Xem API key của bạn", "Đọc workspace bạn không tham gia"],
+    "troubleshootTitle": "Không kết nối được?",
+    "troubleshoot": [
+      {
+        "code": "401",
+        "text": "Token sai, thiếu hoặc đã bị thu hồi. Kiểm tra biến SPECGATE_TOKEN, hoặc tạo token mới."
+      },
+      {
+        "code": "421",
+        "text": "Địa chỉ máy chủ không khớp. Chép lại đúng địa chỉ ở bước 3."
+      },
+      {
+        "code": "403",
+        "text": "Công cụ chạy trong trình duyệt bị chặn. Báo người quản trị thêm địa chỉ của công cụ đó, hoặc dùng bản desktop."
+      },
+      {
+        "code": "…",
+        "text": "Không có phản hồi: máy chủ MCP chưa chạy. Báo người quản trị kiểm tra."
+      }
+    ],
+    "stepCurrent": "Đang làm",
+    "stepUpcoming": "Chưa làm",
+    "commandSnippetLabel": "Lệnh lưu token",
+    "pasteTitle": "Dán cấu hình vào đúng chỗ",
+    "restartTitle": "Khởi động lại công cụ",
+    "checkTitle": "Xem câu trả lời",
+    "checkText": "Agent trả lời được tên của bạn và các workspace bạn tham gia là đã kết nối thành công. Nếu agent báo lỗi, xem mục Không kết nối được bên dưới."
   },
   "privateHighlights": {
     "intro": "Đoạn bạn lưu từ hội thoại với agent. Chỉ bạn thấy, không gửi cho agent. Gửi vào kênh khi đã chắc.",
@@ -850,12 +979,36 @@
     "aloneHintWithCode": "Workspace mới có mình bạn, nên chưa giao việc cho ai được. Gửi mã tham gia {code} cho nhóm, duyệt yêu cầu, rồi giao việc ngay tại đây.",
     "openRequests": "Mở yêu cầu tham gia",
     "ownerHint": "Bạn thêm việc và đặt hạn chót. Thành viên bấm \"Nhận việc\" để nhận việc đang chờ; bạn khóa một việc khi muốn giữ nguyên người làm và nội dung.",
-    "memberHint": "Trưởng nhóm thêm việc. Bấm \"Nhận việc\" ở việc đang chờ người nhận; cả nhóm thấy ai nhận việc nào. Hết hạn mà chưa xong, #chung sẽ được báo.",
+    "memberHint": "Trưởng nhóm thêm việc. Bấm \"Nhận việc\" ở việc đang chờ người nhận; cả nhóm thấy ai nhận việc nào. Bạn được nhắc khi việc sắp đến hạn, và #chung được báo khi hết hạn mà chưa xong.",
     "optional": "Không bắt buộc",
     "bodyCounter": "{count}/{max}",
     "dueTitle": "Hạn chót",
     "subtasksTitle": "Việc nhỏ",
-    "subtaskDueShort": "Hạn"
+    "subtaskDueShort": "Hạn",
+    "noticeCreated": "Việc mới trên bảng phân công: việc {number}, {body}",
+    "noticeAssignedToYou": "Bạn vừa được giao việc {number}: {body}",
+    "noticeCreatedMany": "Có {count} việc mới trên bảng phân công.",
+    "noticeDueSoon": "Nhắc hạn: việc {number} ({body}) còn khoảng {hours} giờ nữa là đến hạn chót.",
+    "noticeOverdue": "Việc {number} ({body}) đã quá hạn chót mà chưa xong.",
+    "noticeDueMany": "Có {count} việc sắp đến hạn hoặc đã quá hạn. Mở bảng phân công để xem.",
+    "openBoard": "Mở bảng phân công",
+    "sectionTodoHint": "Việc chưa ai bắt đầu, kể cả việc đang chờ người nhận",
+    "sectionDoingHint": "Việc đã có người làm, hoặc có việc con đã bắt đầu",
+    "sectionDoneHint": "Việc đã đánh dấu xong",
+    "sectionTodoEmpty": "Không còn việc nào cần làm.",
+    "sectionDoingEmpty": "Chưa có việc nào đang làm.",
+    "sectionDoneEmpty": "Chưa có việc nào xong.",
+    "reminderTitle": "Nhắc hạn chót ({count} việc)",
+    "filterLabel": "Lọc việc",
+    "filterAll": "Tất cả",
+    "filterMine": "Việc của tôi",
+    "filterWaiting": "Chờ người nhận",
+    "lockTaskNumber": "Khóa việc {number}",
+    "unlockTaskNumber": "Mở khóa việc {number}",
+    "deleteTask": "Xóa việc {number}",
+    "createFromIdeaTitle": "Tạo việc từ ý #{number}",
+    "createFromIdeaDescription": "Việc này thực hiện ý đã chốt. Khi việc xong, bảng ý tưởng và bản tổng hợp tự cập nhật tiến độ.",
+    "fromIdea": "Từ ý #{number}"
   },
   "documents": {
     "attach": "Đính kèm PDF hoặc Word",
@@ -868,5 +1021,22 @@
     "uploadFailed": "Không tải được file lên. Thử lại sau.",
     "readFailed": "Không đọc được nội dung file. Thử lại sau.",
     "uploaded": "Đã đọc xong {name}. Bấm tên file để xem nội dung."
+  },
+  "guide": {
+    "keyRequired": "Bạn cần nhập API key để kết nối agent thực hiện thao tác trên workspace riêng.",
+    "personalChat": "Đây là cuộc trò chuyện riêng giữa bạn và agent, nhóm không nhìn thấy. Bôi đen một đoạn trả lời hay để lưu lại thành highlight.",
+    "privateHighlights": "Đây là những đoạn bạn đã lưu. Bạn có thể gửi chúng lên kênh của nhóm, hoặc đưa vào một cuộc trò chuyện mới.",
+    "agentHighlights": "Đây là những đoạn agent của bạn được đọc từ kênh nhóm. Xóa bớt đoạn cũ để agent tập trung vào điều mới.",
+    "channel": "Đây là kênh chung của nhóm. Bôi đen một đoạn tin nhắn để lưu cho agent của bạn, hoặc gõ / để xem các lệnh.",
+    "boardOwner": "Bạn là chủ workspace: bấm vào một ý để chốt hoặc loại, hoặc bấm Viết ý chốt để tự ghi kết luận. Ý đã chốt có nút Tạo việc để giao cho nhóm.",
+    "boardMember": "Bạn có thể thêm ý mới. Chủ workspace là người chốt hoặc loại; ý đã chốt hiện tiến độ các việc liên quan.",
+    "tasksOwner": "Bấm Thêm việc để giao việc và đặt hạn chót. Nút sửa, khóa và xóa nằm ngay trên từng việc.",
+    "tasksMember": "Việc chưa có người làm nằm ở mục Cần làm. Bấm Nhận việc để nhận, làm xong thì đánh dấu xong. Bạn sẽ được nhắc khi việc sắp đến hạn.",
+    "briefOwner": "Bản tổng hợp tự cập nhật theo bảng ý tưởng: ý đã chốt, đang bàn, đã loại và tiến độ việc của từng ý đã chốt.",
+    "briefMember": "Bản tổng hợp tự cập nhật theo bảng ý tưởng. Bạn có thể sao chép hoặc tải về để dùng tiếp.",
+    "explore": "Tìm workspace của nhóm bạn ở đây, hoặc nhập mã tham gia mà trưởng nhóm gửi cho bạn.",
+    "requests": "Người muốn vào workspace sẽ hiện ở đây. Duyệt để họ vào nhóm, hoặc từ chối nếu bạn không biết họ.",
+    "settingsOwner": "Gửi mã tham gia cho bạn bè để mời họ vào nhóm. Bạn cũng đổi tên workspace và đề bài ở đây.",
+    "settingsMember": "Đây là danh sách thành viên và agent của nhóm. Đề bài do chủ workspace đặt."
   }
 }

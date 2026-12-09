@@ -1,5 +1,5 @@
 "use client";
-// Lets the owner add a task, or a subtask of a larger one, with a deadline and optional smaller tasks in one dialog.
+// Lets the owner add a task, a subtask or a task for a decided idea, with a deadline and optional smaller tasks.
 import { LoaderCircle, Plus, X } from "lucide-react";
 import { useState, useTransition } from "react";
 
@@ -31,6 +31,8 @@ export interface TaskCreateDialogProps {
   viewerId: string;
   /** The larger task the new one breaks down; null adds a top-level task. */
   parentNumber: number | null;
+  /** The decided idea the new task carries out; its words fill in the task name. */
+  idea?: { number: number; body: string } | null;
   onOpenChange: (isOpen: boolean) => void;
 }
 
@@ -44,14 +46,20 @@ export function TaskCreateDialog(props: TaskCreateDialogProps) {
   );
 }
 
-function TaskCreateForm({ workspaceId, members, viewerId, parentNumber, onOpenChange }: TaskCreateDialogProps) {
+function toTitle(parentNumber: number | null, idea: TaskCreateDialogProps["idea"]): string {
+  if (idea) return format(t.tasks.createFromIdeaTitle, { number: idea.number });
+  if (parentNumber === null) return t.tasks.createTitle;
+  return format(t.tasks.createChildTitle, { number: parentNumber });
+}
+
+function TaskCreateForm({ workspaceId, members, viewerId, parentNumber, idea, onOpenChange }: TaskCreateDialogProps) {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [body, setBody] = useState("");
+  const [body, setBody] = useState(idea ? idea.body.slice(0, BODY_MAX_LENGTH) : "");
   const [assigneeId, setAssigneeId] = useState(NOBODY);
   const [dueInput, setDueInput] = useState("");
   const [subtasks, setSubtasks] = useState<SubtaskDraft[]>([]);
   const [isPending, startTransition] = useTransition();
-  const title = parentNumber === null ? t.tasks.createTitle : format(t.tasks.createChildTitle, { number: parentNumber });
+  const title = toTitle(parentNumber, idea);
 
   function handleSubmit() {
     if (!body.trim() || isPending) return;
@@ -63,6 +71,7 @@ function TaskCreateForm({ workspaceId, members, viewerId, parentNumber, onOpenCh
         assigneeId,
         parentNumber,
         dueAt: fromLocalInputValue(dueInput),
+        ideaNumber: idea?.number ?? null,
         subtasks: subtasks
           .filter((subtask) => subtask.body.trim())
           .map((subtask) => ({ body: subtask.body.trim(), dueAt: fromLocalInputValue(subtask.dueInput) })),
@@ -82,7 +91,9 @@ function TaskCreateForm({ workspaceId, members, viewerId, parentNumber, onOpenCh
     <>
       <DialogHeader className="gap-2 pr-8">
         <DialogTitle className="text-xl font-semibold">{title}</DialogTitle>
-        <DialogDescription className="text-[0.9375rem] leading-relaxed">{t.tasks.createDescription}</DialogDescription>
+        <DialogDescription className="text-[0.9375rem] leading-relaxed">
+          {idea ? t.tasks.createFromIdeaDescription : t.tasks.createDescription}
+        </DialogDescription>
       </DialogHeader>
 
       <div className="grid gap-2">

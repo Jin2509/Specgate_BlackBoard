@@ -2,6 +2,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
+import { MascotTip } from "@/components/MascotTip";
+import { requireMe } from "@/features/auth/server";
 import { BoardView, toBoardCards } from "@/features/board";
 import { getBoard } from "@/features/board/server";
 import { ContentSkeleton, isOwner } from "@/features/workspace";
@@ -22,7 +24,23 @@ export default function BoardPage(props: PageProps<"/w/[workspaceId]/board">) {
 async function BoardPageContent({ params }: PageProps<"/w/[workspaceId]/board">) {
   const { workspaceId } = await params;
   const pendingBoard = startEarly(getBoard(workspaceId));
-  const workspace = await requireSharedWorkspace(params);
+  const [workspace, me] = await Promise.all([requireSharedWorkspace(params), requireMe()]);
   const board = await pendingBoard;
-  return <BoardView workspaceId={workspace.id} cards={toBoardCards(board)} isOwner={isOwner(workspace)} />;
+  const isViewerOwner = isOwner(workspace);
+  return (
+    <BoardView
+      workspaceId={workspace.id}
+      cards={toBoardCards(board)}
+      isOwner={isViewerOwner}
+      members={workspace.members}
+      viewerId={me.user.id}
+      guide={
+        isViewerOwner ? (
+          <MascotTip id="boardOwner" text={t.guide.boardOwner} />
+        ) : (
+          <MascotTip id="boardMember" text={t.guide.boardMember} />
+        )
+      }
+    />
+  );
 }

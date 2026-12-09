@@ -4,6 +4,7 @@ import { Hash } from "lucide-react";
 import { t } from "@/lib/i18n";
 import type { Message } from "@/types/message";
 
+import { ChannelDecisionWriter } from "./ChannelDecisionWriter";
 import { HighlightableList } from "./HighlightableList";
 import { MessageItem } from "./MessageItem";
 
@@ -16,6 +17,7 @@ export function MessageList({
   channelId,
   channelName,
   viewerId,
+  isViewerOwner = false,
   marksByMessageId,
 }: {
   messages: Message[];
@@ -23,12 +25,14 @@ export function MessageList({
   channelId: string;
   channelName: string;
   viewerId: string;
+  isViewerOwner?: boolean;
   marksByMessageId: Record<string, string[]>;
 }) {
   return (
     <HighlightableList
       workspaceId={workspaceId}
       channelId={channelId}
+      isViewerOwner={isViewerOwner}
       watch={messages.length}
       className="flex flex-1 scrollbar-thin flex-col overflow-y-auto"
     >
@@ -43,10 +47,17 @@ export function MessageList({
       <div className="pb-4">
         {messages.map((message, index) => (
           <div key={message.id} className={index < messages.length - EAGER_MESSAGE_COUNT ? "render-when-visible" : undefined}>
-            <MessageItem message={message} workspaceId={workspaceId} viewerId={viewerId} marks={marksByMessageId[message.id]} />
+            <MessageItem
+              message={message}
+              workspaceId={workspaceId}
+              viewerId={viewerId}
+              isViewerOwner={isViewerOwner}
+              marks={marksByMessageId[message.id]}
+            />
           </div>
         ))}
       </div>
+      {isViewerOwner ? <ChannelDecisionWriter workspaceId={workspaceId} /> : null}
     </HighlightableList>
   );
 }

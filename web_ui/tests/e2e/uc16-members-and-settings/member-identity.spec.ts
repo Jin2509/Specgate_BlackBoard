@@ -75,8 +75,10 @@ test(
     await signIn(page, team.member);
     await page.goto(`/w/${team.member.personalWorkspaceId}/chat/${conversation.id}`);
     const heading = page.getByText(format(t.personal.contextHeading, { name: team.workspace.name })).first();
-    if (!(await heading.isVisible()))
-      await page.getByRole("button", { name: format(t.common.expand, { label: t.personal.contextSidebar }) }).click();
+    const expand = page.getByRole("button", { name: format(t.common.expand, { label: t.personal.contextSidebar }) });
+    // The context column streams in after the chat; wait until either it or its expand button is on screen.
+    await expect(heading.or(expand)).toBeVisible();
+    if (!(await heading.isVisible())) await expand.click();
     await page.getByText(t.personal.myTeamRole, { exact: true }).first().click();
     const input = page.getByPlaceholder(t.personal.teamRolePlaceholder);
     const role = "R".repeat(40);

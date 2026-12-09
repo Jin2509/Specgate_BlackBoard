@@ -1,17 +1,20 @@
 "use client";
-// Scrolls the channel to new messages and offers "Highlight for my agent" when the viewer selects other people's words.
-import { Highlighter, Info } from "lucide-react";
+// Scrolls the channel to new messages and offers actions on selected words: highlight them, or for the owner, decide.
+import { Highlighter, Info, PenLine } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { format, t } from "@/lib/i18n";
 
 import { HighlightDialog, type HighlightDraft } from "./HighlightDialog";
+import { setDecisionDraft } from "../stores/decision-draft-store";
 import { listSelectedSegments } from "../utils/selection-segments";
 
 const TIP_OFFSET_TOP_PX = 40;
 const TIP_HALF_WIDTH_PX = 110;
 const TIP_MAX_RIGHT_PX = 300;
 const TIP_MIN_LEFT_PX = 8;
+const TIP_BUTTON_CLASS =
+  "inline-flex h-8 items-center gap-1.5 rounded-md bg-primary px-3 text-sm font-medium whitespace-nowrap text-primary-foreground shadow-float focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none";
 
 interface SelectionTip {
   draft: HighlightDraft;
@@ -23,12 +26,14 @@ interface SelectionTip {
 export function HighlightableList({
   workspaceId,
   channelId,
+  isViewerOwner = false,
   watch,
   className,
   children,
 }: {
   workspaceId: string;
   channelId: string;
+  isViewerOwner?: boolean;
   watch: unknown;
   className?: string;
   children: ReactNode;
@@ -83,28 +88,47 @@ export function HighlightableList({
         <div className="relative">
           {children}
           {tip ? (
-            tip.isAllOwn ? (
-              <p
-                role="status"
-                style={{ top: tip.top, left: tip.left }}
-                className="absolute z-10 inline-flex h-8 items-center gap-1.5 rounded-md bg-card px-3 text-[0.8125rem] text-muted-foreground shadow-float"
-              >
-                <Info className="size-4 text-subtle" /> {t.channel.ownSelectionNotice}
-              </p>
-            ) : (
-              <button
-                type="button"
-                onMouseDown={(event) => event.preventDefault()}
-                onClick={() => {
-                  setDraft(tip.draft);
-                  setTip(null);
-                }}
-                style={{ top: tip.top, left: tip.left }}
-                className="absolute z-10 inline-flex h-8 items-center gap-1.5 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground shadow-float focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none"
-              >
-                <Highlighter className="size-4" /> {t.channel.highlightForMyAgent}
-              </button>
-            )
+            <div style={{ top: tip.top, left: tip.left }} className="absolute z-10 flex items-center gap-1.5">
+              {tip.isAllOwn ? (
+                <p
+                  role="status"
+                  className="inline-flex h-8 items-center gap-1.5 rounded-md bg-card px-3 text-[0.8125rem] text-muted-foreground shadow-float"
+                >
+                  <Info className="size-4 text-subtle" /> {t.channel.ownSelectionNotice}
+                </p>
+              ) : (
+                <button
+                  type="button"
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={() => {
+                    setDraft(tip.draft);
+                    setTip(null);
+                  }}
+                  className={TIP_BUTTON_CLASS}
+                >
+                  <Highlighter className="size-4" /> {t.channel.highlightForMyAgent}
+                </button>
+              )}
+              {isViewerOwner ? (
+                <button
+                  type="button"
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={() => {
+                    setDecisionDraft(
+                      tip.draft.segments.map((segment) => ({
+                        messageId: segment.messageId,
+                        speaker: segment.speaker,
+                        text: segment.text,
+                      })),
+                    );
+                    setTip(null);
+                  }}
+                  className={TIP_BUTTON_CLASS}
+                >
+                  <PenLine className="size-4" /> {t.channel.rewriteAsDecision}
+                </button>
+              ) : null}
+            </div>
           ) : null}
         </div>
       </div>

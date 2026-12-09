@@ -2,6 +2,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
+import { MascotTip } from "@/components/MascotTip";
 import { requireMe } from "@/features/auth/server";
 import { TaskBoardView } from "@/features/tasks";
 import { getTaskBoard, toTaskViews } from "@/features/tasks/server";
@@ -33,6 +34,13 @@ async function TasksPageContent({ params }: PageProps<"/w/[workspaceId]/tasks">)
       viewerId={me.user.id}
       isOwner={isOwner(workspace)}
       joinCode={workspace.joinCode ?? null}
+      guide={
+        isOwner(workspace) ? (
+          <MascotTip id="tasksOwner" text={t.guide.tasksOwner} className="mb-6" />
+        ) : (
+          <MascotTip id="tasksMember" text={t.guide.tasksMember} className="mb-6" />
+        )
+      }
     />
   );
 }

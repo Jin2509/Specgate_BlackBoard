@@ -1,5 +1,5 @@
-// Tests who sees which task board action: owners add and lock, members claim waiting tasks, locks and deadlines show.
-import { cleanup, render, screen, within } from "@testing-library/react";
+// Tests who sees which task board action, the to do, in progress and done sections, the filter and deadline reminders.
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { format, t } from "@/lib/i18n";
@@ -20,6 +20,7 @@ vi.mock("../api/task-actions", () => ({
 }));
 
 const MEMBERS = [] as TeamMember[];
+const LONG = { id: "long", displayName: "Long", initial: "L", color: 0 };
 
 function createTask(number: number, overrides: Partial<TaskView> = {}): TaskView {
   return {
@@ -56,7 +57,11 @@ function renderBoard(tasks: TaskView[], isOwner: boolean) {
 }
 
 function rowOf(number: number) {
-  return screen.getByText(`task ${number}`).closest("li")!;
+  return screen.getByRole("checkbox", { name: format(t.tasks.markDone, { number }) }).closest("li")!;
+}
+
+function sectionOf(title: string) {
+  return screen.getByRole("region", { name: new RegExp(`^${title}`) });
 }
 
 describe("TaskBoardView", () => {
@@ -82,5 +87,39 @@ describe("TaskBoardView", () => {
   it("should let the owner add tasks", () => {
     renderBoard([], true);
     expect(screen.getByRole("button", { name: t.tasks.add })).toBeInTheDocument();
+  });
+
+  it("should place each big task in the section of its status", () => {
+    renderBoard([createTask(1), createTask(2, { status: "doing", assignee: LONG }), createTask(3, { status: "done" })], false);
+    expect(within(sectionOf(t.tasks.statusTodo)).getByText("task 1")).toBeInTheDocument();
+    expect(within(sectionOf(t.tasks.statusDoing)).getByText("task 2")).toBeInTheDocument();
+    expect(within(sectionOf(t.tasks.statusDone)).getByText("task 3")).toBeInTheDocument();
+  });
+
+  it("should give the owner edit and delete buttons on each task", () => {
+    renderBoard([createTask(1)], true);
+    expect(within(rowOf(1)).getByRole("button", { name: format(t.tasks.editTitle, { number: 1 }) })).toBeInTheDocument();
+    expect(within(rowOf(1)).getByRole("button", { name: format(t.tasks.deleteTask, { number: 1 }) })).toBeInTheDocument();
+  });
+
+  it("should not give a member edit or delete buttons", () => {
+    renderBoard([createTask(1)], false);
+    expect(within(rowOf(1)).queryByRole("button", { name: format(t.tasks.editTitle, { number: 1 }) })).toBeNull();
+  });
+
+  it("should show only the viewer's tasks when filtered", () => {
+    renderBoard([createTask(1), createTask(2, { assignee: LONG })], false);
+    fireEvent.click(screen.getByRole("button", { name: new RegExp(`^${t.tasks.filterMine}`) }));
+    expect(screen.queryByText("task 1")).toBeNull();
+    expect(screen.getByText("task 2")).toBeInTheDocument();
+  });
+
+  it("should remind the viewer of a deadline coming soon", () => {
+    renderBoard(
+      [createTask(1, { assignee: LONG, dueAt: "2026-11-28T10:00:00Z", dueLabel: "28/11 17:00", deadlineTone: "soon" })],
+      false,
+    );
+    const reminder = screen.getByRole("region", { name: format(t.tasks.reminderTitle, { count: 1 }) });
+    expect(within(reminder).getByText(format(t.tasks.dueSoon, { time: "28/11 17:00" }))).toBeInTheDocument();
   });
 });

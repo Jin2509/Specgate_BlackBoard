@@ -7,7 +7,7 @@ import { expect, test } from "../fixtures/test";
 const IDEA = "Split verification into two stages";
 
 test(
-  "should reserve moving a proposal into discussion for the owner",
+  "should reserve deciding and moving a proposal into discussion for the owner",
   { tag: "@TC-UC14-02" },
   async ({ page, team, backendApi, signIn }) => {
     await backendApi.createBoardItem(team.member, team.workspace, IDEA);
@@ -15,10 +15,10 @@ test(
     await signIn(page, team.member);
     await page.goto(path);
     const card = page.getByRole("button").filter({ hasText: IDEA });
-    await card.click();
+    await expect(page.getByText(IDEA)).toBeVisible();
+    await expect(card).toHaveCount(0);
+    await expect(page.getByText(t.board.waitingOwner)).toBeVisible();
     const dialog = page.getByRole("dialog");
-    await expect(dialog).toBeVisible();
-    await expect(dialog.getByRole("button", { name: t.board.moveToDiscussing })).toHaveCount(0);
 
     await signIn(page, team.owner);
     await page.goto(path);
@@ -70,15 +70,13 @@ test(
       body: { status: "discussing" },
     });
     const posted = await backendApi.createMessage(
-      team.member,
+      team.owner,
       team.workspace,
       `/decide #${idea.number} ${backendMessages.commands.decideReasonWord}`,
     );
     expect(posted.at(-1)?.text).toContain(backendMessages.commands.decideNeedsReason);
     await signIn(page, team.member);
     await page.goto(`/w/${team.workspace.id}/board`);
-    await expect(
-      page.locator("section").filter({ hasText: t.status.discussing }).getByRole("button").filter({ hasText: IDEA }),
-    ).toBeVisible();
+    await expect(page.locator("section").filter({ hasText: t.status.discussing }).filter({ hasText: IDEA })).toBeVisible();
   },
 );

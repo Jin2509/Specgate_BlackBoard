@@ -1,7 +1,7 @@
 // Tests queueing, de-duplication and dismissal of toast messages.
 import { afterEach, describe, expect, it } from "vitest";
 
-import { dismissToast, listToasts, showErrorToast, showSuccessToast } from "./toast-store";
+import { dismissToast, listToasts, showErrorToast, showInfoToast, showSuccessToast } from "./toast-store";
 
 afterEach(() => {
   for (const toast of listToasts()) dismissToast(toast.id);
@@ -34,5 +34,10 @@ describe("toast store", () => {
     showErrorToast("Could not save.");
     dismissToast(listToasts()[0].id);
     expect(listToasts()).toEqual([]);
+  });
+
+  it("should keep the page an info message offers to open", () => {
+    showInfoToast("New task.", { label: "Open", href: "/w/w1/tasks" });
+    expect(listToasts().map((toast) => [toast.tone, toast.link?.href])).toEqual([["info", "/w/w1/tasks"]]);
   });
 });

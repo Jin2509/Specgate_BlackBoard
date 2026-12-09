@@ -40,8 +40,13 @@ test(
     await backendApi.createTurn(team.member, conversation.id, passage);
     await signIn(page, team.member);
     await page.goto(`/w/${team.member.personalWorkspaceId}/chat/${conversation.id}`);
-    await selectText(page.locator("[data-turn-id]").last(), passage);
-    await page.getByRole("toolbar").getByRole("button", { name: t.personal.sendToTeamNow }).click();
+    const sendNow = page.getByRole("toolbar").getByRole("button", { name: t.personal.sendToTeamNow });
+    // A selection made before the page hydrates is not seen; select again until the toolbar answers.
+    await expect(async () => {
+      await selectText(page.locator("[data-turn-id]").last(), passage);
+      await expect(sendNow).toBeVisible({ timeout: 1000 });
+    }).toPass();
+    await sendNow.click();
     const dialog = page.getByRole("dialog");
     await dialog.getByRole("button", { name: t.privateHighlights.send, exact: true }).click();
     await expect(dialog).toBeHidden();

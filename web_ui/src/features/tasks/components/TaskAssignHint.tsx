@@ -9,11 +9,14 @@ export function TaskAssignHint({
   memberCount,
   joinCode,
   requestsHref,
+  hasGuide = false,
 }: {
   isOwner: boolean;
   memberCount: number;
   joinCode: string | null;
   requestsHref: string;
+  /** The mascot already explains the board, so only the alone-in-the-workspace notice is still needed. */
+  hasGuide?: boolean;
 }) {
   if (isOwner && memberCount <= 1) {
     return (
@@ -28,6 +31,7 @@ export function TaskAssignHint({
       </p>
     );
   }
+  if (hasGuide) return null;
   return (
     <p className="mb-4 flex items-start gap-2 text-[0.8125rem] leading-relaxed text-muted-foreground">
       <Info className="mt-0.5 size-4 shrink-0 text-subtle" />

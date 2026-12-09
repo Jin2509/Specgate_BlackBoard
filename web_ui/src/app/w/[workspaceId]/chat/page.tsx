@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
+import { MascotTip } from "@/components/MascotTip";
 import { PageHeader } from "@/components/PageHeader";
 import { PageLayout } from "@/components/PageLayout";
 import { requireMe } from "@/features/auth/server";
@@ -31,6 +32,7 @@ async function NewChatPageContent({ params }: PageProps<"/w/[workspaceId]/chat">
   return (
     <PageLayout>
       <PageHeader icon={<MessageSquare />} title={t.personal.newConversation} meta={t.personal.onlyYouSee} />
+      <MascotTip id="personalChat" text={t.guide.personalChat} className="mx-4 mt-3 shrink-0" />
       <ChatScreen
         home={home}
         turns={[]}

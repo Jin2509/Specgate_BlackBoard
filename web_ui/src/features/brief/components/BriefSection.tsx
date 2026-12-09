@@ -1,12 +1,11 @@
-// Renders one titled card of the summary with its count, coloured by what the ideas in it have become.
+// Renders one titled part of the summary with its icon and count, in neutral colours.
 import type { ReactNode } from "react";
 
-import { cn } from "@/utils/cn";
-import { TONE_CLASSES, type Tone } from "@/utils/tone";
+import { BriefPartIcon } from "./BriefPartIcon";
+import type { BriefPartTone } from "../utils/brief-parts";
 
 export function BriefSection({
   id,
-  icon,
   title,
   count,
   tone,
@@ -14,36 +13,30 @@ export function BriefSection({
   children,
 }: {
   id: string;
-  icon: ReactNode;
   title: string;
   count: number;
-  tone: Tone;
+  tone: BriefPartTone;
   emptyText: string;
   children: ReactNode;
 }) {
-  const toneClasses = TONE_CLASSES[tone];
   return (
-    <section
-      id={id}
-      aria-labelledby={`${id}-title`}
-      className="scroll-mt-4 overflow-hidden rounded-xl border border-border bg-card"
-    >
-      <h3
-        id={`${id}-title`}
-        className={cn(
-          "flex items-center gap-2 border-b border-border px-5 py-3 text-sm font-semibold [&_svg]:size-4",
-          toneClasses.text,
-        )}
-      >
-        <span className={cn("flex size-6 items-center justify-center rounded-md", toneClasses.soft)}>{icon}</span>
-        {title}
-        <span className="tabular ml-auto text-xs font-medium text-subtle">{count}</span>
-      </h3>
-      <div className="px-5 py-4">
+    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-6">
+      <header className="flex items-center gap-3 pb-3">
+        <span className="inline-flex size-7 items-center justify-center rounded-md border border-border bg-card">
+          <BriefPartIcon tone={tone} />
+        </span>
+        <h3 id={`${id}-title`} className="text-base font-semibold text-foreground">
+          {title}
+        </h3>
+        <span className="tabular inline-flex h-5 min-w-6 items-center justify-center rounded-full bg-muted px-2 text-xs font-semibold text-muted-foreground">
+          {count}
+        </span>
+      </header>
+      <div className="rounded-xl border border-border bg-card px-5 py-3">
         {count > 0 ? (
           <ul className="divide-y divide-border">{children}</ul>
         ) : (
-          <p className="text-[0.8125rem] text-subtle">{emptyText}</p>
+          <p className="py-2 text-[0.8125rem] text-subtle">{emptyText}</p>
         )}
       </div>
     </section>

@@ -3,6 +3,7 @@ import { Highlighter } from "lucide-react";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
+import { MascotTip } from "@/components/MascotTip";
 import { PageBody } from "@/components/PageBody";
 import { PageHeader } from "@/components/PageHeader";
 import { PageLayout } from "@/components/PageLayout";
@@ -12,6 +13,8 @@ import { listConversations, listPrivateHighlights, listSendTargets } from "@/fea
 import { ContentSkeleton } from "@/features/workspace";
 import { requirePersonalWorkspace } from "@/features/workspace/server";
 import { format, t } from "@/lib/i18n";
+import { cn } from "@/utils/cn";
+import { toContentWidthClassName } from "@/utils/content-width";
 import { toDayClock } from "@/utils/date-format";
 import { toPersonalHomePath } from "@/utils/route-paths";
 import { startEarly } from "@/utils/start-early";
@@ -40,6 +43,11 @@ async function PrivateHighlightsContent({ params, searchParams }: PageProps<"/w/
         meta={format(t.personal.privateMeta, { total: list.total, limit: list.limit })}
       />
       <PageBody>
+        <MascotTip
+          id="privateHighlights"
+          text={t.guide.privateHighlights}
+          className={cn(toContentWidthClassName("reading"), "mb-4")}
+        />
         <PrivateHighlightsView
           home={toPersonalHomePath(workspace.id)}
           list={{

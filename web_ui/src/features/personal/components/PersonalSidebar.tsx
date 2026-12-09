@@ -5,12 +5,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
+import { MascotAvatar } from "@/components/MascotAvatar";
 import { NavGroup } from "@/components/NavGroup";
 import { NavItem } from "@/components/NavItem";
 import { t } from "@/lib/i18n";
 import type { ProviderKey } from "@/types/agent";
 import type { ConversationSummary } from "@/types/conversation";
-import { cn } from "@/utils/cn";
 
 export function PersonalSidebar({
   home,
@@ -38,34 +38,41 @@ export function PersonalSidebar({
       </div>
 
       <div className="flex-1 scrollbar-thin overflow-y-auto px-2 pb-3">
-        <Link
-          href={`${home}/key`}
-          aria-label={t.personal.openKeySettings}
-          className={cn(
-            "group/agent mx-1 mt-3 flex items-center gap-2.5 rounded-lg px-2 py-2 transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-            providerKey
-              ? "hover:bg-hover"
-              : "border border-dashed border-proposed-line bg-proposed-soft/40 hover:bg-proposed-soft",
-          )}
-        >
-          <span
-            className={cn(
-              "flex size-8 shrink-0 items-center justify-center rounded-lg",
-              providerKey ? "bg-agent-soft text-agent" : "bg-proposed-soft text-proposed",
-            )}
+        {providerKey ? (
+          <Link
+            href={`${home}/key`}
+            aria-label={t.personal.openKeySettings}
+            className="group/agent mx-1 mt-3 flex items-center gap-2.5 rounded-lg px-2 py-2 transition-colors hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
-            {providerKey ? <Bot className="size-4" /> : <KeyRound className="size-4" />}
-          </span>
-          <span className="min-w-0 flex-1 leading-tight">
-            <span className="block text-[0.6875rem] font-medium tracking-wide text-subtle uppercase">
-              {providerKey ? t.personal.yourAgent : t.personal.noApiKey}
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-agent-soft text-agent">
+              <Bot className="size-4" />
             </span>
-            <span className="block truncate text-[0.8125rem] text-foreground">
-              {providerKey ? <span className="font-mono">{providerKey.model}</span> : t.personal.enterKeyToStart}
+            <span className="min-w-0 flex-1 leading-tight">
+              <span className="block text-[0.6875rem] font-medium tracking-wide text-subtle uppercase">
+                {t.personal.yourAgent}
+              </span>
+              <span className="block truncate font-mono text-[0.8125rem] text-foreground">{providerKey.model}</span>
             </span>
-          </span>
-          <ChevronRight className="size-4 shrink-0 text-subtle transition-transform group-hover/agent:translate-x-0.5" />
-        </Link>
+            <ChevronRight className="size-4 shrink-0 text-subtle transition-transform group-hover/agent:translate-x-0.5" />
+          </Link>
+        ) : (
+          <Link
+            href={`${home}/key`}
+            aria-label={t.personal.openKeySettings}
+            className="mx-1 mt-3 block rounded-xl border border-border bg-card p-3 transition-colors hover:border-primary/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          >
+            <span className="flex items-start gap-2.5">
+              <MascotAvatar mood="happy" className="size-8 shrink-0" />
+              <span className="min-w-0 flex-1">
+                <span className="block text-[0.8125rem] font-semibold text-foreground">{t.personal.noApiKey}</span>
+                <span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">{t.personal.enterKeyToStart}</span>
+              </span>
+            </span>
+            <span className="mt-3 flex h-8 items-center justify-center rounded-md bg-primary text-[0.8125rem] font-medium text-primary-foreground">
+              {t.personal.enterKeyAction}
+            </span>
+          </Link>
+        )}
 
         <NavGroup
           label={t.personal.conversations}

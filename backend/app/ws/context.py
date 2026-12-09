@@ -18,6 +18,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.config import settings
+from app.ws import board as bd
 from app.ws import models as m
 from app.ws import providers as pv
 from app.ws import service as sv
@@ -193,6 +194,8 @@ def build(s: Session, user: m.User, workspace_id: str) -> dict | None:
         # flow §13: unfinished tasks, assigned or not; finished ones are not sent.
         "tasks": tk.context_rows(s, ws),
         "decided": [card(i) for i in ideas if i.status == "decided"],
+        # Ideas the team is still weighing: the agent may discuss them, never treat them as decided.
+        "discussing": [{**card(i), "status": i.status} for i in ideas if i.status in ("proposed", "discussing")],
         "rejected": [card(i) for i in ideas if i.status == "rejected"],
         "timeline": [item for _, item in timeline],
         "ownMessagesCount": len(own),
@@ -334,10 +337,15 @@ def render_system_blocks(user_name: str, agent_label: str, ctx: dict | None, *,
     parts.append("## Bảng phân công: việc đang làm và việc chưa có người phụ trách\n" + tasks)
 
     def ideas(title: str, rows: list[dict]) -> str:
-        body = "\n".join(f"- #{r['number']} {r['body']} (lý do: {r['reason']})" for r in rows) or "(không có)"
+        body = "\n".join(f"- #{r['number']} {r['body']}" + (f" (lý do: {r['reason']})" if r["reason"] else "")
+                         for r in rows) or "(không có)"
         return f"## {title}\n{body}"
 
     parts.append(ideas("Ý nhóm đã chốt", ctx["decided"]))
+    pending = "\n".join(f"- #{r['number']} {r['body']} ({bd.STATUS_TEXT[r['status']].lower()})"
+                        for r in ctx.get("discussing", [])) or "(không có)"
+    parts.append("## Ý nhóm còn đang bàn, chưa chốt. Chủ workspace là người chốt hoặc loại; đừng coi đây là "
+                 "quyết định của nhóm\n" + pending)
     parts.append(ideas("Ý nhóm đã loại. Đừng đề xuất lại các ý này", ctx["rejected"]))
     parts.append("Khi trả lời, nói rõ bạn dựa vào ý của ai (ví dụ \"Long nói…\"). Highlight chỉ là đánh dấu của "
                  f"{name}, chưa phải quyết định của nhóm. Đoạn ghi \"trích một phần\" đã bị cắt giữa câu: đừng suy ra ý "

@@ -23,6 +23,8 @@ export interface Task {
   assignedBy: string | null;
   createdAt: string;
   doneAt: string | null;
+  /** The decided idea of the board this task carries out, or null for a task added on its own. */
+  ideaNumber?: number | null;
 }
 
 export interface TaskBoard {

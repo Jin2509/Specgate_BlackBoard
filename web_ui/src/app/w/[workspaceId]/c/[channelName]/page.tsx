@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
+import { MascotTip } from "@/components/MascotTip";
 import { requireMe } from "@/features/auth/server";
 import { BoardPanel, toBoardCards } from "@/features/board";
 import { getBoard } from "@/features/board/server";
@@ -59,12 +60,14 @@ async function ChannelPageContent({ params }: PageProps<"/w/[workspaceId]/c/[cha
       panel={<BoardPanel workspaceId={workspace.id} cards={toBoardCards(board)} />}
     >
       <ChannelLive workspaceId={workspace.id} channelId={channel.id} lastSeq={page.lastSeq} />
+      <MascotTip id="channel" text={t.guide.channel} className="mx-4 mt-3 shrink-0" />
       <MessageList
         messages={page.messages}
         workspaceId={workspace.id}
         channelId={channel.id}
         channelName={channel.name}
         viewerId={me.user.id}
+        isViewerOwner={isOwner(workspace)}
         marksByMessageId={marksByMessageId}
       />
       <Composer

@@ -18,13 +18,13 @@ HELP = [
     ("/idea <nội dung>", "Ghi một ý lên bảng (cột Đề xuất)"),
     ("/note <nội dung>", "Thêm ghi chú"),
     ("/pin", "Trả lời một tin rồi gõ /pin để đưa tin đó lên bảng"),
-    ("/decide <số> chốt|loại <lý do>", "Chốt hoặc loại một ý, bắt buộc lý do"),
+    ("/decide <số> chốt|loại <lý do>", "Chốt hoặc loại một ý, bắt buộc lý do (chỉ chủ)"),
     ("/summarize", "Tóm tắt kênh bằng agent và key của chủ workspace (chỉ chủ)"),
     ("/brief", "Dựng bản tổng hợp từ bảng (chỉ chủ)"),
     ("/task [@tên] <mô tả>", "Thêm việc lên bảng phân công (chỉ chủ workspace); thêm @tên để giao luôn"),
     ("/help", "Danh sách lệnh"),
 ]
-OWNER_ONLY = {"/summarize": "tóm tắt kênh", "/brief": "dựng bản tổng hợp"}
+OWNER_ONLY = {"/decide": "chốt hoặc loại ý", "/summarize": "tóm tắt kênh", "/brief": "dựng bản tổng hợp"}
 _DECIDE = re.compile(r"^#?(\d+)\s+(chốt|chot|loại|loai)\b\s*(.*)$", re.IGNORECASE | re.DOTALL)
 
 
@@ -125,7 +125,7 @@ def run(s: Session, ws: m.Workspace, ch: m.Channel, user: m.User, role: str, msg
             if not mt:
                 return out.say("Cách dùng: /decide #<số> chốt|loại <lý do>.")
             decision = "decided" if mt.group(2).lower() in ("chốt", "chot") else "rejected"
-            item = bd.decide(s, bd.item_by_number(s, ws, int(mt.group(1))), user, decision, mt.group(3))
+            item = bd.decide(s, bd.item_by_number(s, ws, int(mt.group(1))), user, decision, mt.group(3), role=role)
             verb = "chốt" if decision == "decided" else "loại"
             return out.say(f"{sv.name_of(s, user.id, ws.id)} đã {verb} ý #{item.number}: {item.body}. Lý do: {item.reason}",
                            _receipt(item))

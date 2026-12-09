@@ -102,7 +102,7 @@ test.describe("UC12 channel messages", () => {
   });
 
   test("should guide the user when a command has the wrong syntax", async ({ team, backendApi }) => {
-    const posted = (await backendApi.createMessage(team.member, team.workspace, "/decide soon")) as unknown as PostedMessage[];
+    const posted = (await backendApi.createMessage(team.owner, team.workspace, "/decide soon")) as unknown as PostedMessage[];
     const unknown = (await backendApi.createMessage(team.member, team.workspace, "/nosuchcommand")) as unknown as PostedMessage[];
 
     expect(posted.at(-1)?.senderKind).toBe("system");

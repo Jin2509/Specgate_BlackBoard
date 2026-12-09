@@ -299,10 +299,29 @@ class Decision(BaseModel):
 @router.put("/{ws_id}/board/{number}/decision")
 def update_decision(ws_id: str, number: int, body: Decision, user: m.User = Depends(current_user),
                 s: Session = Depends(db)) -> dict:
-    """UC12 / FR-52 / FR-53: reason required, records decider and time, no way back."""
-    ws, _ = require_member(s, ws_id, user)
-    item = bd.decide(s, bd.item_by_number(s, ws, number), user, body.decision, body.reason)
+    """UC12 / FR-52 / FR-53: owner only, reason required, records decider and time, no way back."""
+    ws, mem = require_member(s, ws_id, user)
+    item = bd.decide(s, bd.item_by_number(s, ws, number), user, body.decision, body.reason, role=mem.role)
     s.commit()
+    return sv.board_item_out(s, item)
+
+
+class NewDecision(BaseModel):
+    body: str = Field(max_length=4000)
+    reason: str | None = Field(None, max_length=2000)
+    sourceMessageIds: list[str] = Field(default_factory=list, description="Tin của thành viên mà ý chốt được viết lại từ")
+
+
+@router.post("/{ws_id}/board/decisions", status_code=201)
+def create_decision(ws_id: str, body: NewDecision, user: m.User = Depends(current_user),
+                    s: Session = Depends(db)) -> dict:
+    """The owner writes a decided idea on the board, typed by hand or rewritten from members' messages."""
+    ws, mem = require_member(s, ws_id, user)
+    item = bd.write_decision(s, ws, user, role=mem.role, body=body.body, reason=body.reason,
+                             source_message_ids=body.sourceMessageIds)
+    notice = tk.post_notice(s, ws, f"{sv.name_of(s, user.id, ws.id)} đã chốt ý #{item.number}: {item.body}")
+    s.commit()
+    sv.publish(s, [notice] if notice else [])
     return sv.board_item_out(s, item)
 
 
@@ -323,26 +342,18 @@ def update_status(ws_id: str, number: int, body: StatusChange, user: m.User = De
 # ---------- brief ----------
 
 
-def _latest_brief(s: Session, ws: m.Workspace) -> m.Brief:
-    br = s.scalar(select(m.Brief).where(m.Brief.workspace_id == ws.id).order_by(m.Brief.built_at.desc()).limit(1))
-    if not br:
-        raise ApiError(404, "Chủ workspace chưa dựng bản tổng hợp. Chủ gõ /brief trong kênh để dựng.", "NO_BRIEF")
-    return br
-
-
 @router.get("/{ws_id}/brief")
 def get_brief(ws_id: str, user: m.User = Depends(current_user), s: Session = Depends(db)) -> dict:
-    """FR-56: every member views the latest brief."""
+    """FR-56: every member views the brief, kept in step with the idea board."""
     ws, _ = require_member(s, ws_id, user)
-    return bd.brief_out(s, _latest_brief(s, ws))
+    return bd.live_brief_out(s, ws)
 
 
 @router.get("/{ws_id}/brief.md", response_class=PlainTextResponse)
 def download_brief(ws_id: str, user: m.User = Depends(current_user), s: Session = Depends(db)) -> PlainTextResponse:
     """FR-56: Markdown download."""
     ws, _ = require_member(s, ws_id, user)
-    br = _latest_brief(s, ws)
-    return PlainTextResponse(br.markdown, media_type="text/markdown; charset=utf-8",
+    return PlainTextResponse(bd.live_brief_out(s, ws)["markdown"], media_type="text/markdown; charset=utf-8",
                              headers={"Content-Disposition": f'attachment; filename="tong-hop-{ws.id}.md"'})
 
 

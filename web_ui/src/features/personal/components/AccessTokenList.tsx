@@ -1,6 +1,5 @@
 "use client";
 // Lists the user's access tokens by name and prefix, and revokes one after a confirmation.
-import { Ban } from "lucide-react";
 import { useState, useTransition } from "react";
 
 import { ConfirmDialog } from "@/components/ConfirmDialog";
@@ -53,7 +52,6 @@ export function AccessTokenList({ rows }: { rows: AccessTokenRow[] }) {
                 onClick={() => setPendingRevoke(row)}
                 className="text-subtle hover:text-destructive"
               >
-                <Ban />
                 {t.accessTokens.revoke}
               </Button>
             )}

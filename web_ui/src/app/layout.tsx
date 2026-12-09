@@ -1,4 +1,4 @@
-// Sets up the root document: fonts, global styles, metadata, the connection banner, toasts and the tooltip provider.
+// Sets up the root document: theme, fonts, global styles, metadata, the connection banner, toasts and the tooltip provider.
 import type { Metadata } from "next";
 import { Be_Vietnam_Pro, JetBrains_Mono } from "next/font/google";
 
@@ -6,6 +6,7 @@ import { ConnectionBanner } from "@/components/ConnectionBanner";
 import { Toaster } from "@/components/Toaster";
 import { TooltipProvider } from "@/components/ui/Tooltip";
 import { locale, t } from "@/lib/i18n";
+import { THEME_BOOT_SCRIPT } from "@/stores/theme-store";
 
 import "./globals.css";
 
@@ -34,7 +35,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang={locale} className={`${uiFont.variable} ${codeFont.variable} h-full antialiased`}>
+    // The boot script sets data-theme before hydration, so the attribute legitimately differs from the server HTML.
+    <html lang={locale} className={`${uiFont.variable} ${codeFont.variable} h-full antialiased`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
+      </head>
       <body className="min-h-full">
         <ConnectionBanner />
         <TooltipProvider delayDuration={TOOLTIP_DELAY_MS}>{children}</TooltipProvider>

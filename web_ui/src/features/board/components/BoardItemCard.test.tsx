@@ -2,8 +2,9 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { t } from "@/lib/i18n";
+import { format, t } from "@/lib/i18n";
 import type { BoardCard } from "@/types/board";
+import { IDEA_STATUS_META } from "@/utils/status-meta";
 
 import { BoardItemCard, toCardFooter } from "./BoardItemCard";
 
@@ -52,5 +53,16 @@ describe("BoardItemCard", () => {
   it("should name the agent that raised an idea", () => {
     expect(toCardFooter(PROPOSED_CARD, true)).toBe("Claude of Lan");
     expect(toCardFooter(PROPOSED_CARD, false)).toBe("Claude of Lan, 13:05");
+  });
+
+  it("should credit the proposer next to the decider, but not twice when they are the same person", () => {
+    const rewritten = { ...REJECTED_CARD, status: "decided" as const, authorName: "Lan rewrote messages of Long" };
+    expect(toCardFooter(rewritten, false)).toBe(
+      `Lan rewrote messages of Long · ${format(t.board.decidedFooter, { name: "Lan", verb: IDEA_STATUS_META.decided.verb, time: "13:22" })}`,
+    );
+    const handWritten = { ...rewritten, authorName: "Lan" };
+    expect(toCardFooter(handWritten, false)).toBe(
+      format(t.board.decidedFooter, { name: "Lan", verb: IDEA_STATUS_META.decided.verb, time: "13:22" }),
+    );
   });
 });

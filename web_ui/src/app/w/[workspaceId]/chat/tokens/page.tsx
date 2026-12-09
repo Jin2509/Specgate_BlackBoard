@@ -1,5 +1,4 @@
 // Manages the personal access tokens a coding harness uses to read SpecGate through the MCP server.
-import { PlugZap } from "lucide-react";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
@@ -8,7 +7,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { PageLayout } from "@/components/PageLayout";
 import { SettingsSection } from "@/components/SettingsSection";
 import { appConfig } from "@/config/app-config";
-import { AccessTokenForm, AccessTokenList, McpConnectGuide, toAccessTokenRows } from "@/features/personal";
+import { AccessTokenList, McpSetupGuide, toAccessTokenRows } from "@/features/personal";
 import { listAccessTokens } from "@/features/personal/server";
 import { ContentSkeleton } from "@/features/workspace";
 import { requirePersonalWorkspace } from "@/features/workspace/server";
@@ -34,17 +33,14 @@ async function AccessTokensContent({ params }: PageProps<"/w/[workspaceId]/chat/
 
   return (
     <PageLayout>
-      <PageHeader icon={<PlugZap />} title={t.accessTokens.title} />
+      <PageHeader title={t.accessTokens.title} />
       <PageBody>
-        <div className={toContentWidthClassName("wide")}>
-          <SettingsSection title={t.accessTokens.createSection} description={t.accessTokens.createSectionDescription}>
-            <AccessTokenForm />
-          </SettingsSection>
+        <div className={toContentWidthClassName("reading")}>
+          <section className="border-b border-border pt-1 pb-7">
+            <McpSetupGuide serverUrl={appConfig.mcpServerUrl} hasLiveToken={rows.some((row) => !row.isRevoked)} />
+          </section>
           <SettingsSection title={t.accessTokens.listSection} description={t.accessTokens.listSectionDescription}>
             <AccessTokenList rows={rows} />
-          </SettingsSection>
-          <SettingsSection title={t.accessTokens.connectSection} description={t.accessTokens.connectSectionDescription}>
-            <McpConnectGuide serverUrl={appConfig.mcpServerUrl} />
           </SettingsSection>
         </div>
       </PageBody>

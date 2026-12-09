@@ -11,7 +11,7 @@ import { listHighlights } from "@/features/highlight/server";
 import { PersonalSidebar } from "@/features/personal";
 import { listConversations } from "@/features/personal/server";
 import { listJoinRequests } from "@/features/requests/server";
-import { toOpenTaskCount } from "@/features/tasks";
+import { TaskNoticeWatcher, toOpenTaskCount } from "@/features/tasks";
 import { getTaskBoard } from "@/features/tasks/server";
 import { isOwner, NicknamePrompt, ShellSkeleton, UserPanel, WorkspaceRail, WorkspaceSidebar } from "@/features/workspace";
 import { requireWorkspace } from "@/features/workspace/server";
@@ -84,6 +84,11 @@ async function SharedShellSidebar({ workspace, explorePath, me }: { workspace: S
   ]);
   return (
     <>
+      <TaskNoticeWatcher
+        workspaceId={workspace.id}
+        viewer={{ id: me.user.id, name: workspace.myName ?? me.user.displayName, isOwner: isViewerOwner }}
+        tasks={taskBoard.tasks}
+      />
       {workspace.needsNickname ? (
         <NicknamePrompt workspaceId={workspace.id} workspaceName={workspace.name} currentName={workspace.myName ?? ""} />
       ) : null}

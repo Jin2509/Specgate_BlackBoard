@@ -22,6 +22,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.errors import ApiError
+from app.ws import board as bd
 from app.ws import models as m
 from app.ws import service as sv
 
@@ -84,7 +85,7 @@ def task_out(s: Session, t: m.Task, numbers_by_id: dict[str, int] | None = None)
             "assignee": sv.member_user_out(s, holder) if holder else None,
             "createdBy": sv.name_of(s, t.created_by, t.workspace_id),
             "assignedBy": sv.name_of(s, t.assigned_by, t.workspace_id) if t.assigned_by else None,
-            "createdAt": sv.iso(t.created_at), "doneAt": sv.iso(t.done_at)}
+            "createdAt": sv.iso(t.created_at), "doneAt": sv.iso(t.done_at), "ideaNumber": t.idea_number}
 
 
 def board_out(s: Session, ws: m.Workspace) -> dict:
@@ -149,18 +150,22 @@ def _resolve_parent(s: Session, ws: m.Workspace, parent_number: int | None) -> m
 
 
 def create_task(s: Session, ws: m.Workspace, actor: m.Member, body: str, assignee_id: str | None,
-                parent_number: int | None = None, due_at: datetime | None = None) -> m.Task:
-    """The owner adds a task to "Cần làm", for a member or for whoever claims it, with an optional deadline."""
+                parent_number: int | None = None, due_at: datetime | None = None, *,
+                idea_number: int | None = None) -> m.Task:
+    """The owner adds a task to "Cần làm", for a member or for whoever claims it, with an optional deadline.
+    A task may carry out a decided idea of the board, which then shows how far its work went."""
     _require_owner(actor, "thêm việc")
     _require_unlocked(ws)
     text = _clean_body(body)
     due = _clean_due(due_at)
     _require_assignable(s, ws, assignee_id)
+    if idea_number is not None:
+        bd.require_decided_idea(s, ws, idea_number)
     parent = _resolve_parent(s, ws, parent_number)
     ws.task_seq = (ws.task_seq or 0) + 1
     task = m.Task(workspace_id=ws.id, number=ws.task_seq, parent_id=parent.id if parent else None, body=text,
                   assignee_id=assignee_id, status=TODO, due_at=due, created_by=actor.user_id,
-                  assigned_by=actor.user_id if assignee_id else None)
+                  assigned_by=actor.user_id if assignee_id else None, idea_number=idea_number)
     s.add(task)
     s.flush()
     return task
@@ -171,6 +176,7 @@ def created_text(s: Session, ws: m.Workspace, task: m.Task) -> str:
     by = sv.name_of(s, task.created_by, ws.id)
     parent_number = _numbers_by_id(s, ws.id).get(task.parent_id) if task.parent_id else None
     name = label(task.number) + (f" (thuộc {label(parent_number)})" if parent_number else "")
+    name += f" (từ ý #{task.idea_number})" if task.idea_number else ""
     if task.assignee_id is None:
         return f"{by} đã thêm {name}: {task.body}. Việc này chưa có người phụ trách."
     if task.assignee_id == task.created_by:
@@ -356,5 +362,6 @@ def context_rows(s: Session, ws: m.Workspace) -> list[dict]:
     numbers_by_id = _numbers_by_id(s, ws.id)
     return [{"number": t.number, "parentNumber": numbers_by_id.get(t.parent_id) if t.parent_id else None,
              "body": t.body, "assigneeName": sv.name_of(s, t.assignee_id, ws.id) if t.assignee_id else None,
-             "status": t.status, "dueAt": sv.iso(_aware(t.due_at)), "isOverdue": is_overdue(t)}
+             "status": t.status, "dueAt": sv.iso(_aware(t.due_at)), "isOverdue": is_overdue(t),
+             "ideaNumber": t.idea_number}
             for t in list_tasks(s, ws) if t.status != DONE]

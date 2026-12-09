@@ -1,18 +1,35 @@
 "use client";
-// Renders short status messages as chat bubbles from the SpecGate robot, stacked in the corner.
+// Renders status messages as chat bubbles from the SpecGate robot; errors that time out stay with the corner mascot.
 import { X } from "lucide-react";
+import Link from "next/link";
 import { Toast } from "radix-ui";
-import { useSyncExternalStore } from "react";
+import { useRef, useSyncExternalStore } from "react";
 
 import { MascotAvatar } from "@/components/MascotAvatar";
+import { MascotNoticeDock } from "@/components/MascotNoticeDock";
 import { t } from "@/lib/i18n";
+import { createMascotNotice } from "@/stores/mascot-notice-store";
 import { dismissToast, listServerToasts, listToasts, subscribeToasts, type ToastTone } from "@/stores/toast-store";
 import { cn } from "@/utils/cn";
 
-const DURATION_MS_BY_TONE: Record<ToastTone, number> = { error: 7000, success: 3500 };
+export const DURATION_MS_BY_TONE: Record<ToastTone, number> = { error: 10000, success: 3500, info: 9000 };
+const BORDER_CLASS_BY_TONE: Record<ToastTone, string> = {
+  error: "border-rejected-line",
+  success: "border-decided-line",
+  info: "border-border",
+};
 
 export function Toaster() {
   const toasts = useSyncExternalStore(subscribeToasts, listToasts, listServerToasts);
+  // Toasts the person closed or swiped away themself; only an error that times out unread goes to the mascot.
+  const closedByPersonIds = useRef(new Set<number>());
+
+  function handleClosed(toastId: number, tone: ToastTone, text: string): void {
+    const wasClosedByPerson = closedByPersonIds.current.delete(toastId);
+    if (tone === "error" && !wasClosedByPerson) createMascotNotice(text);
+    dismissToast(toastId);
+  }
+
   return (
     <Toast.Provider swipeDirection="right" label={t.common.notifications}>
       {toasts.map((toast) => (
@@ -21,8 +38,9 @@ export function Toaster() {
           type={toast.tone === "error" ? "foreground" : "background"}
           duration={DURATION_MS_BY_TONE[toast.tone]}
           onOpenChange={(isOpen) => {
-            if (!isOpen) dismissToast(toast.id);
+            if (!isOpen) handleClosed(toast.id, toast.tone, toast.text);
           }}
+          onSwipeEnd={() => closedByPersonIds.current.add(toast.id)}
           className={cn(
             "pointer-events-auto flex w-full items-end gap-2",
             "data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-bottom-2",
@@ -33,12 +51,26 @@ export function Toaster() {
           <div
             className={cn(
               "relative flex min-w-0 flex-1 items-start gap-1.5 rounded-2xl rounded-bl-sm border bg-popover py-2 pr-1.5 pl-3 text-[0.8125rem] text-popover-foreground shadow-lg",
-              toast.tone === "error" ? "border-rejected-line" : "border-decided-line",
+              BORDER_CLASS_BY_TONE[toast.tone],
             )}
           >
-            <Toast.Description className="min-w-0 flex-1 leading-snug break-words">{toast.text}</Toast.Description>
+            <div className="min-w-0 flex-1">
+              <Toast.Description className="leading-snug break-words">{toast.text}</Toast.Description>
+              {toast.link ? (
+                <Toast.Action asChild altText={toast.link.label}>
+                  <Link
+                    href={toast.link.href}
+                    onClick={() => dismissToast(toast.id)}
+                    className="mt-1 inline-flex text-xs font-semibold text-primary-strong underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  >
+                    {toast.link.label}
+                  </Link>
+                </Toast.Action>
+              ) : null}
+            </div>
             <Toast.Close
               aria-label={t.common.close}
+              onClick={() => closedByPersonIds.current.add(toast.id)}
               className="inline-flex size-5 shrink-0 items-center justify-center rounded text-subtle hover:bg-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             >
               <X className="size-3.5" />
@@ -46,6 +78,7 @@ export function Toaster() {
           </div>
         </Toast.Root>
       ))}
+      <MascotNoticeDock />
       <Toast.Viewport className="pointer-events-none fixed right-0 bottom-0 z-[100] flex w-full max-w-sm flex-col gap-2 p-4 outline-none" />
     </Toast.Provider>
   );

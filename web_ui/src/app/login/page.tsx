@@ -10,7 +10,8 @@ export const metadata: Metadata = { title: t.auth.pageTitle };
 
 export default function LoginPage() {
   return (
-    <main className="relative isolate flex min-h-dvh flex-col px-4 py-8 sm:px-10">
+    // The sign-in photo is dark, so this page keeps the dark theme whichever one the person chose.
+    <main data-theme="dark" className="relative isolate flex min-h-dvh flex-col bg-canvas px-4 py-8 sm:px-10">
       <WorkspaceBackdrop />
       <span className="inline-flex shrink-0 items-center gap-2 self-start text-lg font-semibold text-foreground">
         <LogoMark className="size-8 text-foreground" />

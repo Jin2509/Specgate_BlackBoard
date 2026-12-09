@@ -1,9 +1,23 @@
 // Defines the idea board, its cards and the brief built from it.
 import type { Profile } from "./profile";
+import type { TaskStatus } from "./task";
 
 export type BoardItemKind = "idea" | "note";
 export type IdeaStatus = "proposed" | "discussing" | "decided" | "rejected";
 export type Decision = "decided" | "rejected";
+
+/** A task on the task board that carries out a decided idea. */
+export interface IdeaTask {
+  number: number;
+  body: string;
+  status: TaskStatus;
+}
+
+/** How many of the tasks behind a decided idea are done. */
+export interface IdeaProgress {
+  total: number;
+  done: number;
+}
 
 export interface BoardItem {
   id: string;
@@ -20,6 +34,9 @@ export interface BoardItem {
   source: { channelId: string | null; messageId: string | null };
   decidedBy?: { id: string; at: string | null };
   deciderName?: string;
+  /** Decided ideas only: the tasks that carry the idea out and how many are done. */
+  tasks?: IdeaTask[];
+  progress?: IdeaProgress;
 }
 
 /** A board item whose times were formatted on the server, so client components never format dates. */
@@ -39,6 +56,9 @@ export interface BriefRow {
   reason: string | null;
   authorName: string;
   deciderName: string | null;
+  /** Decided ideas only. */
+  tasks?: IdeaTask[];
+  progress?: IdeaProgress;
 }
 
 export interface Brief {
@@ -46,6 +66,8 @@ export interface Brief {
   workspaceId: string;
   builtAt: string;
   builtBy: Profile | null;
+  /** True when the backend builds the summary from the board as it is now, rather than from a saved copy. */
+  isLive?: boolean;
   title: string;
   brief: string;
   memberCount: number;

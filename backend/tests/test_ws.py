@@ -675,16 +675,20 @@ def test_fr52_fr53_decide(team):
     api, lan, long, ws = team
     post(api, lan, ws, "/idea A")
     post(api, lan, ws, "/note N")
-    assert "phải có lý do" in post(api, long, ws, "/decide #1 chốt")[1]["text"]   # UC12: reason required
-    r = api.put(f"/api/v1/workspaces/{ws['id']}/board/1/decision", headers=long, json={"decision": "decided", "reason": "  "})
+    assert "phải có lý do" in post(api, lan, ws, "/decide #1 chốt")[1]["text"]   # UC12: reason required
+    r = api.put(f"/api/v1/workspaces/{ws['id']}/board/1/decision", headers=lan, json={"decision": "decided", "reason": "  "})
     assert r.status_code == 400 and r.json()["error"]["code"] == "REASON_REQUIRED"
+    # Only the owner decides or rejects an idea.
+    r = api.put(f"/api/v1/workspaces/{ws['id']}/board/1/decision", headers=long, json={"decision": "decided", "reason": "x"})
+    assert r.status_code == 403 and r.json()["error"]["code"] == "FORBIDDEN"
+    assert "Chỉ chủ workspace" in post(api, long, ws, "/decide #1 chốt x")[1]["text"]
     # flow §11: only the owner moves an idea into "Đang bàn".
     assert api.put(f"/api/v1/workspaces/{ws['id']}/board/1/status", headers=long, json={"status": "discussing"}).status_code == 403
     assert api.put(f"/api/v1/workspaces/{ws['id']}/board/1/status", headers=lan, json={"status": "discussing"}).json()["status"] == "discussing"
-    ok = post(api, long, ws, "/decide #1 chốt đủ nhanh")[1]
-    assert "Long đã chốt ý #1" in ok["text"]
+    ok = post(api, lan, ws, "/decide #1 chốt đủ nhanh")[1]
+    assert "Lan đã chốt ý #1" in ok["text"]
     item = api.get(f"/api/v1/workspaces/{ws['id']}/board", headers=lan).json()["columns"][2]["items"][0]
-    assert item["deciderName"] == "Long" and item["reason"] == "đủ nhanh" and item["decidedBy"]["at"]
+    assert item["deciderName"] == "Lan" and item["reason"] == "đủ nhanh" and item["decidedBy"]["at"]
     assert "không đổi được nữa" in post(api, lan, ws, "/decide #1 loại đổi ý")[1]["text"]
     r = api.put(f"/api/v1/workspaces/{ws['id']}/board/1/decision", headers=lan, json={"decision": "rejected", "reason": "x"})
     assert r.status_code == 409
@@ -695,7 +699,7 @@ def test_fr52_fr53_decide(team):
 
 def test_fr54_owner_only_commands(team):
     api, lan, long, ws = team
-    for c in ("/summarize", "/brief"):
+    for c in ("/decide #1 chốt x", "/summarize", "/brief"):
         reply = post(api, long, ws, c)[1]
         assert reply["senderKind"] == "system" and "Chỉ chủ workspace" in reply["text"]
     assert api.post(f"/api/v1/workspaces/{ws['id']}/brief", headers=long).status_code == 403
@@ -725,7 +729,8 @@ def test_fr55_summarize_without_owner_key(api):
 
 def test_fr56_brief(team):
     api, lan, long, ws = team
-    assert api.get(f"/api/v1/workspaces/{ws['id']}/brief", headers=long).json()["error"]["code"] == "NO_BRIEF"
+    empty = api.get(f"/api/v1/workspaces/{ws['id']}/brief", headers=long).json()
+    assert empty["isLive"] and empty["decided"] == [] and empty["discussing"] == []
     for t in ("/idea Z3", "/idea Coq", "/idea Lean", "/note N1", "/decide #1 chốt Nhanh", "/decide #2 loại Nặng"):
         post(api, lan, ws, t)
     reply = post(api, lan, ws, "/brief")[1]

@@ -1,11 +1,11 @@
 "use client";
-// Renders one task as a frame with its status, deadline and lock, and the smaller tasks it breaks down nested inside.
-import { ChevronRight, Clock, Ellipsis, Hand, ListPlus, Lock, LockOpen, Pencil, Play, Trash2, Undo2 } from "lucide-react";
+// Renders one task as a frame with its status, deadline, lock and the owner's tools, and its smaller tasks nested inside.
+import { ChevronRight, Clock, Hand, ListPlus, Lock, LockOpen, Pencil, Play, Trash2, Undo2 } from "lucide-react";
+import type { ReactNode } from "react";
 
 import { ActorAvatar } from "@/components/ActorAvatar";
 import { Button } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/DropdownMenu";
 import { Select, type SelectOption } from "@/components/ui/Select";
 import { format, t } from "@/lib/i18n";
 import type { TaskStatus } from "@/types/task";
@@ -72,7 +72,7 @@ export function TaskNode({ node, controls }: { node: TaskTreeNode<TaskView>; con
       )}
     >
       <div className="flex flex-wrap items-start gap-x-2 gap-y-2 px-2.5 py-2.5 sm:flex-nowrap sm:gap-2.5 sm:px-3">
-        <div className="flex min-w-0 flex-1 items-start gap-2 sm:gap-2.5">
+        <div className="flex min-w-0 flex-1 basis-full items-start gap-2 sm:basis-0 sm:gap-2.5">
           {children.length > 0 ? (
             <button
               type="button"
@@ -128,19 +128,7 @@ export function TaskNode({ node, controls }: { node: TaskTreeNode<TaskView>; con
               <Undo2 /> {t.tasks.release}
             </Button>
           ) : null}
-          {actions.onAddChild ? (
-            <Button
-              size="icon-sm"
-              variant="ghost"
-              disabled={controls.isPending}
-              onClick={actions.onAddChild}
-              aria-label={format(t.tasks.addChild, { number: task.number })}
-              title={format(t.tasks.addChild, { number: task.number })}
-            >
-              <ListPlus />
-            </Button>
-          ) : null}
-          <TaskMenu task={task} actions={actions} />
+          <TaskOwnerTools task={task} actions={actions} isPending={controls.isPending} />
         </div>
       </div>
       {isExpanded ? (
@@ -165,6 +153,11 @@ function TaskBadges({ task }: { task: TaskView }) {
       {deadline ? (
         <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5", deadline.className)}>
           <Clock aria-hidden className="size-3" /> {format(deadline.text, { time: task.dueLabel })}
+        </span>
+      ) : null}
+      {task.ideaNumber ? (
+        <span className="rounded-full border border-border px-2 py-0.5 text-muted-foreground">
+          {format(t.tasks.fromIdea, { number: task.ideaNumber })}
         </span>
       ) : null}
       {task.locked ? (
@@ -241,33 +234,69 @@ function TaskHolder({
   return <span className="mr-1 text-xs font-medium text-proposed">{t.tasks.waitingClaim}</span>;
 }
 
-function TaskMenu({ task, actions }: { task: TaskView; actions: TaskNodeActions }) {
-  if (!actions.onEdit && !actions.onDelete && !actions.onToggleLock) return null;
+function TaskToolButton({
+  label,
+  onClick,
+  isPending,
+  isDestructive = false,
+  children,
+}: {
+  label: string;
+  onClick: () => void;
+  isPending: boolean;
+  isDestructive?: boolean;
+  children: ReactNode;
+}) {
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        aria-label={format(t.tasks.actions, { number: task.number })}
-        className="inline-flex size-7 items-center justify-center rounded-md text-subtle transition-colors hover:bg-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-      >
-        <Ellipsis className="size-4" />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-44">
-        {actions.onEdit ? (
-          <DropdownMenuItem onSelect={actions.onEdit}>
-            <Pencil /> {t.common.edit}
-          </DropdownMenuItem>
-        ) : null}
-        {actions.onToggleLock ? (
-          <DropdownMenuItem onSelect={actions.onToggleLock}>
-            {task.locked ? <LockOpen /> : <Lock />} {task.locked ? t.tasks.unlockTask : t.tasks.lockTask}
-          </DropdownMenuItem>
-        ) : null}
-        {actions.onDelete ? (
-          <DropdownMenuItem variant="destructive" onSelect={actions.onDelete}>
-            <Trash2 /> {t.common.delete}
-          </DropdownMenuItem>
-        ) : null}
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <Button
+      size="icon-sm"
+      variant="ghost"
+      disabled={isPending}
+      onClick={onClick}
+      aria-label={label}
+      title={label}
+      className={cn("text-subtle hover:text-foreground", isDestructive && "hover:bg-rejected-soft hover:text-rejected")}
+    >
+      {children}
+    </Button>
+  );
+}
+
+/** The owner's add, edit, lock and delete controls, always in sight instead of behind a menu. */
+function TaskOwnerTools({ task, actions, isPending }: { task: TaskView; actions: TaskNodeActions; isPending: boolean }) {
+  if (!actions.onAddChild && !actions.onEdit && !actions.onToggleLock && !actions.onDelete) return null;
+  const lockLabel = format(task.locked ? t.tasks.unlockTaskNumber : t.tasks.lockTaskNumber, { number: task.number });
+  return (
+    <div role="group" aria-label={format(t.tasks.actions, { number: task.number })} className="flex items-center">
+      {actions.onAddChild ? (
+        <TaskToolButton
+          label={format(t.tasks.addChild, { number: task.number })}
+          onClick={actions.onAddChild}
+          isPending={isPending}
+        >
+          <ListPlus />
+        </TaskToolButton>
+      ) : null}
+      {actions.onEdit ? (
+        <TaskToolButton label={format(t.tasks.editTitle, { number: task.number })} onClick={actions.onEdit} isPending={isPending}>
+          <Pencil />
+        </TaskToolButton>
+      ) : null}
+      {actions.onToggleLock ? (
+        <TaskToolButton label={lockLabel} onClick={actions.onToggleLock} isPending={isPending}>
+          {task.locked ? <LockOpen /> : <Lock />}
+        </TaskToolButton>
+      ) : null}
+      {actions.onDelete ? (
+        <TaskToolButton
+          label={format(t.tasks.deleteTask, { number: task.number })}
+          onClick={actions.onDelete}
+          isPending={isPending}
+          isDestructive
+        >
+          <Trash2 />
+        </TaskToolButton>
+      ) : null}
+    </div>
   );
 }

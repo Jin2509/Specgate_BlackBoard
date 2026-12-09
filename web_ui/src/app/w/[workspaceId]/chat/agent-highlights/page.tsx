@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 
+import { MascotTip } from "@/components/MascotTip";
 import { PageBody } from "@/components/PageBody";
 import { PageHeader } from "@/components/PageHeader";
 import { PageLayout } from "@/components/PageLayout";
@@ -42,6 +43,7 @@ async function AgentHighlightsContent({ params }: PageProps<"/w/[workspaceId]/ch
       />
       <PageBody>
         <div className={toContentWidthClassName("reading")}>
+          <MascotTip id="agentHighlights" text={t.guide.agentHighlights} className="mb-4" />
           <p className="text-[0.9375rem] leading-relaxed text-muted-foreground">
             {format(t.personal.agentHighlightsIntro, { limit })}
           </p>

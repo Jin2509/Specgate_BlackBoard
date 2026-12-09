@@ -3,6 +3,7 @@ import { Settings } from "lucide-react";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
+import { MascotTip } from "@/components/MascotTip";
 import { PageBody } from "@/components/PageBody";
 import { PageHeader } from "@/components/PageHeader";
 import { PageLayout } from "@/components/PageLayout";
@@ -42,6 +43,11 @@ async function SettingsPageContent({ params }: PageProps<"/w/[workspaceId]/setti
       />
       <PageBody>
         <div className={toContentWidthClassName("wide")}>
+          {isViewerOwner ? (
+            <MascotTip id="settingsOwner" text={t.guide.settingsOwner} className="mb-6" />
+          ) : (
+            <MascotTip id="settingsMember" text={t.guide.settingsMember} className="mb-6" />
+          )}
           {isViewerOwner ? (
             <SettingsSection title={t.settings.workspaceTitle} description={t.settings.workspaceDescription}>
               <WorkspaceDetailsForm workspaceId={workspace.id} name={workspace.name} visibility={workspace.visibility} />

@@ -1,4 +1,4 @@
-/* Defines the colour tokens, fonts and global styles of the app (one dark theme, charcoal with a soft blue accent). */
+/* Defines the colour tokens, fonts and global styles of the app (a charcoal dark theme and a warm paper light theme). */
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
@@ -91,14 +91,20 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 
   --shadow-card: none;
-  --shadow-float: 0 12px 32px rgb(0 0 0 / 0.45), 0 0 0 1px rgb(255 255 255 / 0.06);
+  --shadow-float: var(--float-shadow);
 }
 
 :root {
-  color-scheme: dark;
   --radius: 0.5rem;
+}
 
-  /* One dark theme for the whole app, matching the dark sign-in photo: every surface is a step on the same charcoal
+/* The dark theme is the default; the person may switch to the light one, remembered per browser. */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --float-shadow: 0 12px 32px rgb(0 0 0 / 0.45), 0 0 0 1px rgb(255 255 255 / 0.06);
+
+  /* The dark theme, matching the dark sign-in photo: every surface is a step on the same charcoal
      scale (rail darkest, then sidebar, content, cards), text is warm off-white, and a single soft blue is the only
      accent. No surface uses its own hue, so the app reads as one piece. */
   --background: #161616;
@@ -217,6 +223,107 @@
   --brand-google-red: #ea4335;
   --brand-google-yellow: #fbbc05;
   --brand-google-green: #34a853;
+}
+
+/* The light theme mirrors the dark one on warm paper: the rail is the deepest surface, cards are white, text is near
+   black, and the accent is a deeper blue so white text on it and blue text on white both stay readable. Status and
+   avatar tones are darkened for the same reason. */
+[data-theme="light"] {
+  color-scheme: light;
+  --float-shadow: 0 12px 32px rgb(31 31 29 / 0.14), 0 0 0 1px rgb(31 31 29 / 0.06);
+
+  --background: #ecebe6;
+  --canvas: #faf9f6;
+  --foreground: #1f1f1d;
+  --card: #ffffff;
+  --card-foreground: #1f1f1d;
+  --popover: #ffffff;
+  --popover-foreground: #1f1f1d;
+  --muted: #f0efea;
+  --muted-foreground: #57544e;
+  --subtle: #75716a;
+  --border: #e3e1db;
+  --input: #d9d6cf;
+  --hover: #efede8;
+  --composer: #ffffff;
+
+  --primary: #3762bf;
+  --primary-strong: #284d9c;
+  --primary-soft: #e7eefb;
+  --primary-foreground: #ffffff;
+  --ring: #3762bf;
+  --secondary: #ebe9e4;
+  --secondary-foreground: #1f1f1d;
+  --accent: #e4e9f2;
+  --accent-foreground: #1f1f1d;
+  --destructive: #c23b3b;
+
+  --mark: rgb(234 179 8 / 0.32);
+  --mark-line: #3762bf;
+  --selection: rgb(55 98 191 / 0.2);
+
+  --rail: #e4e2dc;
+  --rail-foreground: #46443f;
+  --rail-tile: rgb(31 31 29 / 0.06);
+  --rail-active: #d3d9e5;
+  --rail-active-foreground: #1f1f1d;
+
+  --sidebar: #f4f3ef;
+  --sidebar-foreground: #4f4c46;
+  --sidebar-accent: #e4e8f0;
+  --sidebar-accent-foreground: #1f1f1d;
+  --sidebar-border: #e3e1db;
+  --sidebar-primary: #3762bf;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-ring: #3762bf;
+  --sidebar-footer: #efeee9;
+
+  --proposed: #8f5c0f;
+  --proposed-soft: #fbf1dc;
+  --proposed-line: #e8cd98;
+  --discussing: #1d6a93;
+  --discussing-soft: #e3f1f9;
+  --discussing-line: #a8d0e6;
+  --decided: #23744a;
+  --decided-soft: #e2f3e8;
+  --decided-line: #a3d3b6;
+  --rejected: #b23535;
+  --rejected-soft: #fbe8e8;
+  --rejected-line: #eab4b4;
+  --data: #a14e1c;
+  --data-soft: #fbebdf;
+  --data-line: #ecc0a0;
+  --insufficient: #6449b8;
+  --insufficient-soft: #efebfb;
+  --insufficient-line: #cbbdf0;
+  --agent: #3559a8;
+  --agent-soft: #e8eefa;
+  --agent-line: #b4c5e9;
+
+  --chart-1: #3762bf;
+  --chart-2: #1d6a93;
+  --chart-3: #b8612c;
+  --chart-4: #23744a;
+  --chart-5: #6449b8;
+
+  --avatar-0: #4b72c4;
+  --avatar-1: #c06838;
+  --avatar-2: #2f8a55;
+  --avatar-3: #7b5ccc;
+  --avatar-4: #bc4f82;
+  --avatar-5: #1f8597;
+  --avatar-6: #a17a1f;
+  --avatar-7: #5a5fc9;
+  --avatar-8: #c04848;
+  --avatar-9: #23866a;
+  --avatar-10: #7d55c4;
+  --avatar-11: #66707f;
+
+  --hl-yellow: rgb(250 204 21 / 0.35);
+  --hl-green: rgb(74 222 128 / 0.3);
+  --hl-blue: rgb(96 165 250 / 0.3);
+  --hl-pink: rgb(244 114 182 / 0.28);
+  --hl-purple: rgb(167 139 250 / 0.3);
 }
 
 @layer base {

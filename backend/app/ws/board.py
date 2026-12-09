@@ -38,8 +38,10 @@ def item_by_number(s: Session, ws: m.Workspace, number: int) -> m.BoardItem:
     return item
 
 
-def decide(s: Session, item: m.BoardItem, decider: m.User, decision: str, reason: str) -> m.BoardItem:
-    """BR-07: humans only (callers never pass an agent), reason required, no way back from decided/rejected."""
+def decide(s: Session, item: m.BoardItem, decider: m.User, decision: str, reason: str, *, role: str) -> m.BoardItem:
+    """BR-07: the owner only (callers never pass an agent), reason required, no way back from decided/rejected."""
+    if role != "owner":
+        raise ApiError(403, "Chỉ chủ workspace chốt hoặc loại ý.", "FORBIDDEN")
     reason = " ".join(reason.split())
     if decision not in ("decided", "rejected"):
         raise ApiError(400, "Quyết định phải là chốt hoặc loại.", "VALIDATION_ERROR")
@@ -54,6 +56,41 @@ def decide(s: Session, item: m.BoardItem, decider: m.User, decision: str, reason
     return item
 
 
+SOURCES_MAX = 20
+
+
+def _source_messages(s: Session, ws: m.Workspace, message_ids: list[str]) -> list[m.Message]:
+    if len(message_ids) > SOURCES_MAX:
+        raise ApiError(400, f"Chọn tối đa {SOURCES_MAX} tin để viết thành ý chốt.", "VALIDATION_ERROR")
+    found = []
+    for message_id in dict.fromkeys(message_ids):
+        msg = s.get(m.Message, message_id)
+        if not msg or msg.workspace_id != ws.id or msg.sender_kind == "system":
+            raise ApiError(404, "Không tìm thấy tin được chọn trong workspace này.", "NOT_FOUND")
+        found.append(msg)
+    return found
+
+
+def write_decision(s: Session, ws: m.Workspace, owner: m.User, *, role: str, body: str, reason: str | None,
+                   source_message_ids: list[str] | None = None) -> m.BoardItem:
+    """The owner writes a decided idea straight onto the board, in their own words or rewritten from members' messages,
+    which stay linked and credited."""
+    if role != "owner":
+        raise ApiError(403, "Chỉ chủ workspace chốt hoặc loại ý.", "FORBIDDEN")
+    sources = _source_messages(s, ws, source_message_ids or [])
+    label = None
+    if sources:
+        speakers = " và ".join(dict.fromkeys(sv.speaker_label(s, x) for x in sources))
+        label = f"{sv.name_of(s, owner.id, ws.id)} viết lại từ tin của {speakers}"
+    first = sources[0] if sources else None
+    item = add_item(s, ws, kind="idea", body=body, by_kind="human", by_id=owner.id, author_label=label,
+                    channel_id=first.channel_id if first else None, message_id=first.id if first else None)
+    clean_reason = " ".join((reason or "").split())
+    item.status, item.reason = "decided", clean_reason[:2000] or None
+    item.decided_by, item.decided_at = owner.id, m.now()
+    return item
+
+
 def move_to_discussing(item: m.BoardItem, role: str) -> m.BoardItem:
     """flow §11: only the owner moves Đề xuất -> Đang bàn (the owner decides what the team spends time on)."""
     if role != "owner":
@@ -64,13 +101,46 @@ def move_to_discussing(item: m.BoardItem, role: str) -> m.BoardItem:
     return item
 
 
+def require_decided_idea(s: Session, ws: m.Workspace, number: int) -> m.BoardItem:
+    """A task carries out an idea only once the owner has decided it."""
+    item = item_by_number(s, ws, number)
+    if item.kind != "idea" or item.status != "decided":
+        raise ApiError(409, f"Chỉ tạo việc từ ý đã chốt; #{number} chưa phải ý đã chốt.", "IDEA_NOT_DECIDED")
+    return item
+
+
+def tasks_by_idea(s: Session, ws: m.Workspace) -> dict[int, list[dict]]:
+    """The tasks that carry out each decided idea, so the board and the brief show how far the work went."""
+    rows: dict[int, list[dict]] = {}
+    tasks = s.scalars(select(m.Task).where(m.Task.workspace_id == ws.id, m.Task.idea_number.is_not(None))
+                      .order_by(m.Task.number))
+    for t in tasks:
+        rows.setdefault(t.idea_number, []).append({"number": t.number, "body": t.body, "status": t.status})
+    return rows
+
+
+def _progress(tasks: list[dict]) -> dict:
+    return {"total": len(tasks), "done": sum(1 for t in tasks if t["status"] == "done")}
+
+
+def _with_tasks(out: dict, tasks: list[dict] | None) -> dict:
+    if tasks is not None:
+        out["tasks"], out["progress"] = tasks, _progress(tasks)
+    return out
+
+
 def board(s: Session, ws: m.Workspace) -> dict:
     items = list(s.scalars(select(m.BoardItem).where(m.BoardItem.workspace_id == ws.id).order_by(m.BoardItem.number)))
     ideas = [i for i in items if i.kind == "idea"]
+    linked = tasks_by_idea(s, ws)
+
+    def item_out(i: m.BoardItem) -> dict:
+        return _with_tasks(sv.board_item_out(s, i), linked.get(i.number, []) if i.status == "decided" else None)
+
     return {
         # FR-50: four columns, the rejected one stays visible.
         "columns": [{"status": st, "title": STATUS_TEXT[st],
-                     "items": [sv.board_item_out(s, i) for i in ideas if i.status == st]} for st in COLUMNS],
+                     "items": [item_out(i) for i in ideas if i.status == st]} for st in COLUMNS],
         "notes": [sv.board_item_out(s, i) for i in items if i.kind == "note"],
     }
 
@@ -84,9 +154,10 @@ def build_brief(s: Session, ws: m.Workspace) -> dict:
     row = lambda i: {"number": i.number, "body": i.body, "reason": i.reason, "authorName": sv.board_author(s, i),  # noqa: E731
                      "deciderName": sv.name_of(s, i.decided_by, ws.id) if i.decided_by else None}
     members = len(sv.team(s, ws))
+    linked = tasks_by_idea(s, ws)
     return {
         "title": ws.name, "brief": ws.brief, "memberCount": members,
-        "decided": [row(i) for i in ideas if i.status == "decided"],
+        "decided": [_with_tasks(row(i), linked.get(i.number, [])) for i in ideas if i.status == "decided"],
         "rejected": [row(i) for i in ideas if i.status == "rejected"],
         "discussing": [row(i) for i in ideas if i.status in ("proposed", "discussing")],
         "notes": [row(i) for i in items if i.kind == "note"],
@@ -97,14 +168,26 @@ def _lower_first(text: str | None) -> str:
     return text[:1].lower() + text[1:] if text else ""
 
 
-def brief_markdown(b: dict, built_at: str, built_by: str) -> str:
+def _reason_text(row: dict) -> str:
+    return f" Vì {_lower_first(row['reason'])}" if row.get("reason") else ""
+
+
+def _progress_text(row: dict) -> str:
+    progress = row.get("progress")
+    if not progress or not progress["total"]:
+        return ""
+    return f" (việc: xong {progress['done']}/{progress['total']})"
+
+
+def brief_markdown(b: dict, built_at: str, built_by: str | None) -> str:
+    source = f"Dựng lúc {built_at} bởi {built_by}" if built_by else f"Cập nhật lúc {built_at} theo bảng chốt ý"
     lines = [f"# {b['title']}", "", f"> Đề bài: {b['brief']}", "",
-             f"_Dựng lúc {built_at} bởi {built_by}, từ {b['memberCount']} thành viên và agent riêng của họ._", ""]
+             f"_{source}, từ {b['memberCount']} thành viên và agent riêng của họ._", ""]
 
     def section(heading: str, rows: list[str]) -> None:
         lines.extend([f"## {heading}", "", *(rows or ["_(không có)_"]), ""])
 
-    section("Đã chốt", [f"- **#{r['number']} {r['body']}**. Vì {_lower_first(r['reason'])}" for r in b["decided"]])
+    section("Đã chốt", [f"- **#{r['number']} {r['body']}**.{_reason_text(r)}{_progress_text(r)}" for r in b["decided"]])
     section("Đã loại", [f"- #{r['number']} {r['body']}. Vì {_lower_first(r['reason'])}" for r in b["rejected"]])
     section("Còn đang bàn", [f"- #{r['number']} {r['body']}" for r in b["discussing"]])
     section("Ghi chú", [f"- {r['body']}" for r in b["notes"]])
@@ -125,3 +208,11 @@ def brief_out(s: Session, br: m.Brief) -> dict:
     return {"id": br.id, "workspaceId": br.workspace_id, "builtAt": sv.iso(br.built_at),
             "builtBy": sv.user_out(s.get(m.User, br.built_by)) if s.get(m.User, br.built_by) else None,
             **br.data, "markdown": br.markdown}
+
+
+def live_brief_out(s: Session, ws: m.Workspace) -> dict:
+    """The brief as the board stands now: every member sees each decision as soon as the owner makes it."""
+    data = build_brief(s, ws)
+    at = m.now()
+    return {"id": f"live-{ws.id}", "workspaceId": ws.id, "builtAt": sv.iso(at), "builtBy": None, "isLive": True,
+            **data, "markdown": brief_markdown(data, at.strftime("%d/%m/%Y %H:%M UTC"), None)}

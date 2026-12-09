@@ -2,6 +2,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
+import { MascotTip } from "@/components/MascotTip";
 import { ExploreView } from "@/features/join";
 import { listExploreWorkspaces } from "@/features/join/server";
 import { ContentSkeleton } from "@/features/workspace";
@@ -26,5 +27,11 @@ async function ExplorePageContent({ params, searchParams }: PageProps<"/w/[works
   );
   await requireWorkspace(params);
   const { workspaces, selected } = await pendingExplore;
-  return <ExploreView workspaces={workspaces} preselected={selected} />;
+  return (
+    <ExploreView
+      workspaces={workspaces}
+      preselected={selected}
+      guide={<MascotTip id="explore" text={t.guide.explore} className="@4xl:col-span-2" />}
+    />
+  );
 }

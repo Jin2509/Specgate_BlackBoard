@@ -1,6 +1,6 @@
 "use client";
 // Renders one channel message (a person's words with cards, or a system line), with the viewer's chalk marks.
-import { CornerDownRight, Info, Reply } from "lucide-react";
+import { CornerDownRight, Info, PenLine, Reply } from "lucide-react";
 
 import { ActorAvatar } from "@/components/ActorAvatar";
 import { AiTag } from "@/components/AiTag";
@@ -13,9 +13,12 @@ import { toClock } from "@/utils/date-format";
 import { MessageAttachment } from "./MessageAttachment";
 import { MessageCards } from "./MessageCards";
 import { MessageSegment } from "./MessageSegment";
+import { setDecisionDraft } from "../stores/decision-draft-store";
 import { setReplyTarget } from "../stores/reply-target-store";
 
 const REPLY_FLASH_MS = 1600;
+const HOVER_ACTION_CLASS =
+  "absolute top-1 rounded p-1 text-subtle opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 hover:bg-hover hover:text-foreground focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
 
 /** Whether the message is already in the viewer's agent context; a channel summary (/summarize) is not. */
 export function isOwnMessage(message: Pick<Message, "senderKind" | "senderId" | "attachment">, viewerId: string): boolean {
@@ -46,11 +49,14 @@ export function MessageItem({
   message,
   workspaceId,
   viewerId,
+  isViewerOwner = false,
   marks = [],
 }: {
   message: Message;
   workspaceId: string;
   viewerId: string;
+  /** The owner may rewrite any person's or agent's message into a decided idea. */
+  isViewerOwner?: boolean;
   marks?: string[];
 }) {
   const isOwn = isOwnMessage(message, viewerId);
@@ -113,9 +119,28 @@ export function MessageItem({
               text: message.body.map((segment) => segment.v).join(" "),
             })
           }
-          className="absolute top-1 right-2 rounded p-1 text-subtle opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 hover:bg-hover hover:text-foreground focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          className={`${HOVER_ACTION_CLASS} right-2`}
         >
           <Reply className="size-4" />
+        </button>
+      ) : null}
+      {isViewerOwner && message.body.length > 0 ? (
+        <button
+          type="button"
+          aria-label={t.channel.rewriteAsDecision}
+          title={t.channel.rewriteAsDecision}
+          onClick={() =>
+            setDecisionDraft([
+              {
+                messageId: message.id,
+                speaker: message.senderName,
+                text: message.body.map((segment) => segment.v).join(" "),
+              },
+            ])
+          }
+          className={`${HOVER_ACTION_CLASS} right-9`}
+        >
+          <PenLine className="size-4" />
         </button>
       ) : null}
       {message.replyTo ? (

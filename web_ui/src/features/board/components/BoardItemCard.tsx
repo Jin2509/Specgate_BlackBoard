@@ -1,5 +1,6 @@
 // Renders one card of the idea board: number, body, parts with their speakers, reason and who decided.
 import { ChevronRight, Terminal, User } from "lucide-react";
+import type { ReactNode } from "react";
 
 import { format, t } from "@/lib/i18n";
 import type { BoardCard } from "@/types/board";
@@ -9,10 +10,13 @@ import { IDEA_STATUS_META } from "@/utils/status-meta";
 export function toCardFooter(card: BoardCard, isCompact: boolean): string {
   if (card.decidedBy && card.status) {
     const verb = IDEA_STATUS_META[card.status].verb;
-    return format(t.board.decidedFooter, { name: card.deciderName ?? "", verb, time: card.decidedAtLabel ?? "" }).replace(
-      /, $/,
-      "",
-    );
+    const decided = format(t.board.decidedFooter, {
+      name: card.deciderName ?? "",
+      verb,
+      time: card.decidedAtLabel ?? "",
+    }).replace(/, $/, "");
+    // Credit whoever raised the idea, or whose messages it was rewritten from, when that is not the decider.
+    return card.authorName && card.authorName !== card.deciderName ? `${card.authorName} · ${decided}` : decided;
   }
   return isCompact ? card.authorName : `${card.authorName}, ${card.atLabel}`;
 }
@@ -26,11 +30,14 @@ export function BoardItemCard({
   card,
   isCompact = false,
   onClick,
+  footer,
   className,
 }: {
   card: BoardCard;
   isCompact?: boolean;
   onClick?: () => void;
+  /** Extra content under the card, only for a card that is not itself a button. */
+  footer?: ReactNode;
   className?: string;
 }) {
   const status = card.kind === "idea" ? card.status : null;
@@ -78,7 +85,7 @@ export function BoardItemCard({
 
       <div className={cn("flex flex-wrap items-center gap-1.5 text-[0.6875rem] text-subtle", isCompact ? "mt-0.5" : "mt-2")}>
         <AuthorIcon kind={card.createdBy.kind} />
-        <span>{toCardFooter(card, isCompact)}</span>
+        <span className="min-w-0 flex-1">{toCardFooter(card, isCompact)}</span>
         {onClick ? (
           <span className="ml-auto inline-flex items-center gap-0.5 font-medium text-primary-strong">
             {t.board.decideHint}
@@ -86,6 +93,7 @@ export function BoardItemCard({
           </span>
         ) : null}
       </div>
+      {onClick ? null : footer}
     </Container>
   );
 }

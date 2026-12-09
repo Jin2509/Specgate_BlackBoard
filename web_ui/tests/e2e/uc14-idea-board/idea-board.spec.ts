@@ -19,8 +19,10 @@ test.describe("UC14 idea board", () => {
       await page.goto(`/w/${team.workspace.id}/board`);
 
       const proposed = page.locator("section").filter({ hasText: t.status.proposed });
-      const card = proposed.getByRole("button", { name: /Use HumanEval plus as the main dataset/ });
-      await expect(card).toContainText(number);
+      // A member reads the card; only the owner can open it to decide.
+      await expect(proposed).toContainText("Use HumanEval plus as the main dataset");
+      await expect(proposed).toContainText(number);
+      await expect(proposed.getByRole("button", { name: /Use HumanEval plus as the main dataset/ })).toHaveCount(0);
     },
   );
 });

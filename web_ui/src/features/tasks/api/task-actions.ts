@@ -43,12 +43,19 @@ export async function createTask(input: {
   parentNumber: number | null;
   dueAt?: string | null;
   subtasks?: NewSubtask[];
+  /** The decided idea this task carries out. */
+  ideaNumber?: number | null;
 }): Promise<TaskOutcome> {
   await requireSession();
   const path = toTasksPath(input.workspaceId);
   let parent: Task;
   try {
-    parent = await postTask(path, { body: input.body, dueAt: input.dueAt ?? null }, input.assigneeId, input.parentNumber);
+    parent = await postTask(
+      path,
+      { body: input.body, dueAt: input.dueAt ?? null, ideaNumber: input.ideaNumber ?? null },
+      input.assigneeId,
+      input.parentNumber,
+    );
   } catch (error) {
     return { ok: false, error: toErrorMessage(error, t.tasks.actionFailed) };
   } finally {
@@ -66,10 +73,21 @@ export async function createTask(input: {
   return { ok: true };
 }
 
-function postTask(path: string, task: NewSubtask, assigneeId: string, parentNumber: number | null): Promise<Task> {
+function postTask(
+  path: string,
+  task: NewSubtask & { ideaNumber?: number | null },
+  assigneeId: string,
+  parentNumber: number | null,
+): Promise<Task> {
   return callApi<Task>(path, {
     method: "POST",
-    body: { body: task.body, dueAt: task.dueAt, assigneeId: assigneeId || null, parentNumber },
+    body: {
+      body: task.body,
+      dueAt: task.dueAt,
+      assigneeId: assigneeId || null,
+      parentNumber,
+      ideaNumber: task.ideaNumber ?? null,
+    },
   });
 }
 

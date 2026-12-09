@@ -28,7 +28,16 @@
     "notifications": "Notifications",
     "pageErrorTitle": "This page hit an error",
     "pageErrorBody": "What you sent is kept. Try loading the page again; if it still fails, wait a few minutes and retry.",
-    "pageErrorRetry": "Try again"
+    "pageErrorRetry": "Try again",
+    "themeToLight": "Switch to light background",
+    "themeToDark": "Switch to dark background",
+    "guideLabel": "Guide",
+    "tipDismiss": "Got it",
+    "mascotNoticesTitle": "Messages you missed",
+    "mascotNoticesOpen": "Show {count} missed messages",
+    "mascotNoticesClose": "Close the message list",
+    "mascotNoticesClear": "Read, clear all",
+    "mascotNoticeDismiss": "Remove this message"
   },
   "errors": {
     "backendUnreachable": "Cannot reach the BlackBoard server. Please try again in a few minutes.",
@@ -355,7 +364,7 @@
     "discussFailed": "Could not move the card.",
     "decideHint": "Decide",
     "decideTitle": "Decide or reject this idea",
-    "decideDescription": "Only members decide. Agents never decide on their own.",
+    "decideDescription": "Only the workspace owner decides or rejects ideas. The reason reaches every member's agent.",
     "decision": "Decision",
     "decide": "Decide",
     "reject": "Reject",
@@ -371,13 +380,28 @@
     "reasonLabel": "Reason:",
     "decidedFooter": "{name} {verb}, {time}",
     "panelLabel": "Idea board",
-    "panelHeading": "Idea board, {count} items"
+    "panelHeading": "Idea board, {count} items",
+    "waitingOwner": "Waiting for the owner to decide",
+    "workProgress": "{done} of {total} tasks done",
+    "workNone": "No tasks for this idea yet",
+    "createTask": "Create a task from this idea",
+    "openTasks": "Open the task board",
+    "workLabel": "Tasks for idea #{number}",
+    "writeDecision": "Write a decision",
+    "writeDecisionTitle": "Write a decided idea",
+    "writeDecisionDescription": "Type what the team concluded. It goes straight to Decided, where the team and everyone's agent see it.",
+    "rewriteDecisionTitle": "Rewrite as a decided idea",
+    "rewriteDecisionDescription": "Turn the members' words into the team's conclusion. The decision records whose messages it came from.",
+    "sourcesLabel": "Original messages",
+    "decisionBody": "Decision",
+    "decisionBodyPlaceholder": "What did the team agree on?",
+    "reasonOptional": "· optional",
+    "writeDecisionSubmit": "Decide",
+    "writeDecisionDone": "The decision is on the idea board."
   },
   "brief": {
     "pageTitle": "Summary",
-    "pageMeta": "built from the idea board",
-    "builtMeta": "Built {time} by {name}, from {count} members and their personal agents",
-    "ownerFallback": "the owner",
+    "pageMeta": "kept in step with the idea board",
     "decided": "Decided",
     "rejected": "Rejected",
     "discussing": "Still under discussion",
@@ -389,22 +413,23 @@
     "noneDiscussing": "Nothing left under discussion.",
     "noNotes": "No notes.",
     "emptyTitle": "No summary for {name} yet",
-    "emptyOwner": "Click Build the summary, or type /brief in a channel, to summarize the idea board.",
-    "emptyMember": "The owner builds the summary from the idea board; every member can read and download it.",
-    "rebuildTitle": "Summarize the idea board as it is now",
-    "rebuildHint": "This summary does not change when the idea board does. Click Reload to bring it up to date.",
-    "rebuild": "Reload",
-    "build": "Build the summary",
-    "ownerBuilds": "The owner builds this summary",
+    "emptyOwner": "The summary appears once the idea board has its first idea. Decide or reject ideas and it updates by itself.",
+    "emptyMember": "The summary appears once the idea board has its first idea. The owner decides or rejects ideas and it updates by itself.",
     "copy": "Copy",
     "copied": "Copied",
     "download": "Download Markdown",
     "fileName": "summary.md",
-    "buildFailed": "Could not build the summary.",
     "rejectedBy": "rejected by {name}",
-    "reason": "Reason: {reason}",
     "problem": "Problem",
-    "overview": "Summary overview"
+    "overview": "Summary overview",
+    "contents": "Contents",
+    "ideaCount": "{count} ideas on the board",
+    "progressLabel": "Ideas by status",
+    "reasonLabel": "Reason",
+    "liveMeta": "Updated at {time} from the idea board, from {count} members and their own agents",
+    "liveHint": "This summary changes by itself whenever the owner decides or rejects an idea, and when tasks of a decided idea are done.",
+    "progress": "{done} of {total} tasks done",
+    "noTasks": "No tasks yet"
   },
   "highlight": {
     "editedBy": "{speaker} (edited by {editor})",
@@ -492,7 +517,8 @@
     "label": "Label",
     "labelAria": "Highlight label",
     "saveHighlight": "Save highlight",
-    "topic": "{people} people, {agents} personal agents"
+    "topic": "{people} people, {agents} personal agents",
+    "rewriteAsDecision": "Rewrite as a decision"
   },
   "commands": {
     "ideaUsage": "/idea <text>",
@@ -632,8 +658,8 @@
     "sidebarTitle": "Personal workspace",
     "newConversation": "New conversation",
     "yourAgent": "Your agent",
-    "noApiKey": "No API key yet",
-    "enterKeyToStart": "Enter a key to start chatting",
+    "noApiKey": "Your agent is not ready yet",
+    "enterKeyToStart": "Enter an API key so your agent can start working in your personal workspace.",
     "conversations": "Conversations",
     "noConversations": "No conversations yet.",
     "filterIdeas": "Filter ideas",
@@ -687,20 +713,19 @@
     "sendToTeamNow": "Send to team",
     "sendToTeamNowTitle": "Send this passage straight to a channel of a shared workspace",
     "noSendTargets": "You are not in any shared workspace to send to.",
-    "sendTargetsFailed": "Could not load the channels to send to."
+    "sendTargetsFailed": "Could not load the channels to send to.",
+    "enterKeyAction": "Enter API key"
   },
   "accessTokens": {
     "title": "Access tokens",
-    "createSection": "Create a token",
-    "createSectionDescription": "A token lets a coding tool (Claude Code, Cursor, Codex…) read SpecGate through the MCP server, with exactly your rights on the website.",
     "nameLabel": "Token name",
     "namePlaceholder": "For example: Claude Code on laptop",
     "readOnlyNote": "For now tokens are read-only and do not expire.",
     "create": "Create token",
     "nameRequired": "Name the token so you can recognise it later.",
     "createFailed": "Could not create the token, try again later.",
-    "created": "Token \"{name}\" created.",
-    "shownOnce": "Copy the token and store it now: you will not see it again. If you lose it, create a new one.",
+    "created": "Token \"{name}\" created. Here it is:",
+    "shownOnce": "Copy and save it now. You cannot see it again after this step; if you lose it, just create a new one.",
     "savedIt": "I have stored it",
     "listSection": "Your tokens",
     "listSectionDescription": "Only the name and first characters are shown. Revoking takes effect at once and does not sign you out of the website.",
@@ -715,11 +740,115 @@
     "revokeTitle": "Revoke token \"{name}\"?",
     "revokeBody": "A harness using this token loses read access immediately. This cannot be undone.",
     "revokeFailed": "Could not revoke the token, try again later.",
-    "connectSection": "Connect a harness",
-    "connectSectionDescription": "Paste the MCP server address and the token into the harness configuration.",
     "serverAddress": "MCP server address",
-    "claudeCodeConfig": "Claude Code (.mcp.json)",
-    "envHint": "Keep the token in the {env} environment variable rather than in the config file: config files often end up on GitHub by mistake."
+    "creating": "Creating…"
+  },
+  "mcpGuide": {
+    "title": "Connect your agent to SpecGate",
+    "intro": "Follow the 4 steps below. Each takes about a minute.",
+    "mascotLabel": "Connection guide",
+    "progressLabel": "Connection steps",
+    "stepCounter": "Step {current} of {total}",
+    "goToStep": "Go to step {number}: {title}",
+    "stepDone": "Done",
+    "next": "Continue",
+    "back": "Back",
+    "pastedIt": "I pasted the configuration",
+    "finish": "Finish",
+    "restart": "Start over",
+    "haveToken": "Already have a token? Go to step 3",
+    "doneTip": "You are connected. When you stop using that computer or tool, revoke the token in the list below.",
+    "steps": {
+      "createToken": {
+        "title": "Name your token",
+        "summary": "A token lets your agent read SpecGate for you.",
+        "tip": "Name the token after the computer and tool you use, then press Create token."
+      },
+      "saveToken": {
+        "title": "Save the token",
+        "summary": "Store the token on your computer so you never paste it again.",
+        "tip": "The token is shown only once. Copy the command below, paste it into a terminal and press Enter to store it in {env}."
+      },
+      "connectHarness": {
+        "title": "Connect your tool",
+        "summary": "Add SpecGate to the coding tool you use.",
+        "tip": "Choose your tool, copy the configuration and paste it into the right file. Then restart the tool."
+      },
+      "tryIt": {
+        "title": "Check the connection",
+        "summary": "Ask your agent one question to make sure everything works.",
+        "tip": "Send your agent a sample question. If it answers with your name and workspaces, you are connected."
+      }
+    },
+    "tokenNameHint": "For example: \"Claude Code on laptop\", \"Cursor at work\".",
+    "noFreshToken": "The token is shown only when created. If you did not copy it, go back to step 1 and create a new one. If you saved it, press Continue.",
+    "shellLabel": "Choose your computer",
+    "shells": {
+      "unix": "macOS / Linux",
+      "windows": "Windows"
+    },
+    "commandLabel": "Copy the command, paste it into a terminal and press Enter",
+    "shellHints": {
+      "unix": "Paste into Terminal and press Enter. It writes the token to ~/.zshrc so new terminals keep it. On bash, change ~/.zshrc to ~/.bashrc.",
+      "windows": "Paste into PowerShell and press Enter, then reopen your coding tool so it picks up the new variable."
+    },
+    "harnessLabel": "Choose the tool you use",
+    "harnesses": {
+      "claudeCode": "Claude Code",
+      "cursor": "Cursor",
+      "codex": "Codex",
+      "lobeHub": "LobeHub"
+    },
+    "configLabel": "Configuration",
+    "harnessWhere": {
+      "claudeCode": "Create .mcp.json at the project root and paste this. It holds only the variable name, not the token, so it is safe to commit.",
+      "cursor": "Open ~/.cursor/mcp.json (create it if missing) and paste this.",
+      "codex": "Open ~/.codex/config.toml and paste this at the end.",
+      "lobeHub": "Go to Settings → MCP, add a Streamable HTTP server and fill in the URL and Header fields as below. LobeHub runs in the browser, so the token goes straight into the Header field."
+    },
+    "restartHint": "Close and reopen the tool so it picks up SpecGate.",
+    "samplePromptsLabel": "Send your agent a sample question",
+    "samplePrompts": [
+      "Using SpecGate, tell me who I am and which workspaces I am in.",
+      "Using SpecGate, list the tasks assigned to me and which ones are almost overdue.",
+      "Using SpecGate, summarize the latest messages in my team's main channel."
+    ],
+    "canReadLabel": "Your agent can read",
+    "canRead": [
+      "The idea board, with why ideas were decided or rejected",
+      "The team's latest brief",
+      "The task board and deadlines",
+      "Channel messages",
+      "The passages you highlighted"
+    ],
+    "cannotLabel": "Your agent cannot",
+    "cannot": ["Change or delete anything: the token is read-only", "See your API keys", "Read workspaces you are not in"],
+    "troubleshootTitle": "Cannot connect?",
+    "troubleshoot": [
+      {
+        "code": "401",
+        "text": "The token is wrong, missing or revoked. Check SPECGATE_TOKEN, or create a new token."
+      },
+      {
+        "code": "421",
+        "text": "The server address does not match. Copy the address from step 3 again."
+      },
+      {
+        "code": "403",
+        "text": "A browser-based tool was blocked. Ask your admin to allow that tool's address, or use the desktop app."
+      },
+      {
+        "code": "…",
+        "text": "No response: the MCP server is not running. Ask your admin to check it."
+      }
+    ],
+    "stepCurrent": "In progress",
+    "stepUpcoming": "Not started",
+    "commandSnippetLabel": "Command that saves the token",
+    "pasteTitle": "Paste the configuration in the right place",
+    "restartTitle": "Restart the tool",
+    "checkTitle": "Read the answer",
+    "checkText": "If your agent answers with your name and your workspaces, the connection works. If it reports an error, see Cannot connect below."
   },
   "privateHighlights": {
     "intro": "Passages you saved from conversations with your agent. Only you see them and the agent does not read them. Send them to a channel when you are sure.",
@@ -850,12 +979,36 @@
     "aloneHintWithCode": "You are the only member, so there is nobody to assign tasks to yet. Send the join code {code} to your team, approve their requests, then assign tasks right here.",
     "openRequests": "Open join requests",
     "ownerHint": "You add tasks and set deadlines. Members press \"Claim\" on a waiting task; lock a task when its holder and content should stay as they are.",
-    "memberHint": "The team lead adds tasks. Press \"Claim\" on a task waiting for someone; the whole team sees who took what. #chung is told when a deadline passes.",
+    "memberHint": "The team lead adds tasks. Press \"Claim\" on a task waiting for someone; the whole team sees who took what. You are reminded when a deadline is close, and #chung is told when it passes.",
     "optional": "Optional",
     "bodyCounter": "{count}/{max}",
     "dueTitle": "Deadline",
     "subtasksTitle": "Smaller tasks",
-    "subtaskDueShort": "Due"
+    "subtaskDueShort": "Due",
+    "noticeCreated": "New task on the board: task {number}, {body}",
+    "noticeAssignedToYou": "You were just given task {number}: {body}",
+    "noticeCreatedMany": "{count} new tasks on the task board.",
+    "noticeDueSoon": "Reminder: task {number} ({body}) is due in about {hours} hours.",
+    "noticeOverdue": "Task {number} ({body}) is past its deadline and not done.",
+    "noticeDueMany": "{count} tasks are due soon or overdue. Open the task board to see them.",
+    "openBoard": "Open the task board",
+    "sectionTodoHint": "Tasks nobody has started, including those waiting to be claimed",
+    "sectionDoingHint": "Tasks someone is working on, or with a subtask already started",
+    "sectionDoneHint": "Tasks marked done",
+    "sectionTodoEmpty": "Nothing left to do.",
+    "sectionDoingEmpty": "Nothing in progress yet.",
+    "sectionDoneEmpty": "Nothing done yet.",
+    "reminderTitle": "Deadline reminders ({count} tasks)",
+    "filterLabel": "Filter tasks",
+    "filterAll": "All",
+    "filterMine": "My tasks",
+    "filterWaiting": "Waiting to be claimed",
+    "lockTaskNumber": "Lock task {number}",
+    "unlockTaskNumber": "Unlock task {number}",
+    "deleteTask": "Delete task {number}",
+    "createFromIdeaTitle": "Create a task from idea #{number}",
+    "createFromIdeaDescription": "This task carries out a decided idea. As it gets done, the idea board and the summary show the progress.",
+    "fromIdea": "From idea #{number}"
   },
   "documents": {
     "attach": "Attach a PDF or Word file",
@@ -868,5 +1021,22 @@
     "uploadFailed": "Could not upload the file. Try again later.",
     "readFailed": "Could not read the file text. Try again later.",
     "uploaded": "Finished reading {name}. Click the file name to view its text."
+  },
+  "guide": {
+    "keyRequired": "You need to enter an API key so your agent can work in your personal workspace.",
+    "personalChat": "This is a private chat between you and your agent; your team does not see it. Select a good part of an answer to save it as a highlight.",
+    "privateHighlights": "These are the passages you saved. Send them to a team channel, or bring them into a new chat.",
+    "agentHighlights": "These are the passages your agent reads from team channels. Remove old ones so your agent focuses on what is new.",
+    "channel": "This is your team's shared channel. Select a passage of a message to save it for your agent, or type / to see commands.",
+    "boardOwner": "You own this workspace: click an idea to decide or reject it, or press Write a decision to record a conclusion yourself. A decided idea has a button to create tasks.",
+    "boardMember": "You can add new ideas. The owner decides or rejects them; a decided idea shows how its tasks are going.",
+    "tasksOwner": "Press Add task to hand out work and set deadlines. Edit, lock and delete buttons sit right on each task.",
+    "tasksMember": "Tasks nobody holds yet are under To do. Press Claim to take one, and mark it done when finished. You are reminded when a deadline is close.",
+    "briefOwner": "The summary follows the idea board by itself: decided, open and rejected ideas, and the task progress of each decided idea.",
+    "briefMember": "The summary follows the idea board by itself. You can copy or download it.",
+    "explore": "Find your team's workspace here, or enter the join code your team lead sent you.",
+    "requests": "People asking to join show up here. Approve them to let them in, or decline if you do not know them.",
+    "settingsOwner": "Send the join code to friends to invite them. You also rename the workspace and change the problem here.",
+    "settingsMember": "This is the list of members and agents in your team. The owner sets the problem."
   }
 }

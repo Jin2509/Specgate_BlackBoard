@@ -1,12 +1,12 @@
 "use server";
-// Adds board cards, moves ideas to discussion, decides or rejects them and builds the summary.
+// Adds board cards, moves ideas to discussion, decides or rejects them, and lets the owner write decided ideas.
 import { revalidatePath } from "next/cache";
 
 import { requireSession } from "@/features/auth/server";
 import { toErrorMessage } from "@/lib/api/http-client";
 import { callApi } from "@/lib/api/server-api";
 import { t } from "@/lib/i18n";
-import type { BoardItem, BoardItemKind, Brief, Decision } from "@/types/board";
+import type { BoardItem, BoardItemKind, Decision } from "@/types/board";
 
 export type BoardOutcome<T> = { ok: true; value: T } | { ok: false; error: string };
 
@@ -35,7 +35,7 @@ export async function createBoardItem(input: {
   );
 }
 
-/** Decide or reject an idea; a reason is required and only people decide, never agents. */
+/** Decide or reject an idea; owner only, a reason is required and agents never decide. */
 export async function updateIdeaDecision(input: {
   workspaceId: string;
   number: number;
@@ -56,9 +56,17 @@ export async function updateIdeaToDiscussing(workspaceId: string, number: number
   );
 }
 
-/** Build the summary; owner only, the same as /brief in a channel. */
-export async function createBrief(workspaceId: string): Promise<BoardOutcome<Brief>> {
-  return runAction(t.brief.buildFailed, () =>
-    callApi<Brief>(`/workspaces/${encodeURIComponent(workspaceId)}/brief`, { method: "POST" }),
+/** Owner only: write a decided idea on the board, by hand or rewritten from members' messages. */
+export async function createDecision(input: {
+  workspaceId: string;
+  body: string;
+  reason: string;
+  sourceMessageIds: string[];
+}): Promise<BoardOutcome<BoardItem>> {
+  return runAction(t.board.decideFailed, () =>
+    callApi<BoardItem>(`${toBoardPath(input.workspaceId)}/decisions`, {
+      method: "POST",
+      body: { body: input.body, reason: input.reason || null, sourceMessageIds: input.sourceMessageIds },
+    }),
   );
 }

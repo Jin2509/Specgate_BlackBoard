@@ -350,6 +350,8 @@ class Task(Base):
     assigned_by: Mapped[str | None] = mapped_column(String, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
     done_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    # The decided idea (its board number) this task carries out; None for a task added on its own.
+    idea_number: Mapped[int | None] = mapped_column(Integer, nullable=True)
 
 
 class ApiToken(Base):

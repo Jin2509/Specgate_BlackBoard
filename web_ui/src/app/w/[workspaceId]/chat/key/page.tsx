@@ -3,6 +3,7 @@ import { CircleCheck, KeyRound } from "lucide-react";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
+import { MascotTip } from "@/components/MascotTip";
 import { PageBody } from "@/components/PageBody";
 import { PageHeader } from "@/components/PageHeader";
 import { PageLayout } from "@/components/PageLayout";
@@ -48,6 +49,7 @@ async function KeyPageContent({ params, searchParams }: PageProps<"/w/[workspace
               <span>{format(t.personal.welcomeCreated, { provider: welcomeProvider, name: me.user.displayName })}</span>
             </p>
           ) : null}
+          {key ? null : <MascotTip text={t.guide.keyRequired} className="mb-4" />}
           <KeySettings providerKey={key} note={note} savedAtLabel={key ? toDateClock(key.savedAt) : ""} />
         </div>
       </PageBody>

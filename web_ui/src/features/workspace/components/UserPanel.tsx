@@ -1,8 +1,9 @@
-// Renders the signed-in person at the bottom of a sidebar, with settings and sign-out buttons.
+// Renders the signed-in person at the bottom of a sidebar, with theme, settings and sign-out buttons.
 import { Settings } from "lucide-react";
 
 import { ActorAvatar } from "@/components/ActorAvatar";
 import { IconButton } from "@/components/IconButton";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { SignOutButton } from "@/features/auth";
 import { t } from "@/lib/i18n";
 import type { Profile } from "@/types/profile";
@@ -15,6 +16,7 @@ export function UserPanel({ user, settingsHref, settingsLabel }: { user: Profile
         <p className="truncate text-sm font-semibold text-sidebar-accent-foreground">{user.displayName}</p>
         <p className="truncate text-xs text-subtle">{t.auth.online}</p>
       </div>
+      <ThemeToggle />
       <IconButton label={settingsLabel} href={settingsHref}>
         <Settings />
       </IconButton>

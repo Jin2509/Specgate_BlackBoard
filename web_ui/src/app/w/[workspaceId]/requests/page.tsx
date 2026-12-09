@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { AutoRefresh } from "@/components/AutoRefresh";
+import { MascotTip } from "@/components/MascotTip";
 import { PageBody } from "@/components/PageBody";
 import { PageHeader } from "@/components/PageHeader";
 import { PageLayout } from "@/components/PageLayout";
@@ -40,6 +41,7 @@ async function RequestsPageContent({ params }: PageProps<"/w/[workspaceId]/reque
       />
       <PageBody className="space-y-4">
         <AutoRefresh eventType="join.request.changed" match={{ workspaceId: workspace.id }} />
+        <MascotTip id="requests" text={t.guide.requests} />
         {pending.length === 0 ? (
           <Panel>
             <p className="py-6 text-center text-sm text-subtle">{t.requests.noPending}</p>
