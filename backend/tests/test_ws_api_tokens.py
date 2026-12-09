@@ -89,6 +89,38 @@ def test_should_not_let_someone_revoke_another_persons_token(api):
     assert api.get("/api/v1/me", headers={"Authorization": f"Bearer {created['token']}"}).status_code == 200
 
 
+def test_should_delete_only_revoked_tokens_and_keep_live_ones(api):
+    h, _ = login(api, "lan-pham", "Lan")
+    live = create_token(api, h, name="live")
+    old = create_token(api, h, name="old")
+    assert api.delete(f"/api/v1/me/tokens/{old['id']}", headers=h).status_code == 204
+
+    r = api.delete("/api/v1/me/tokens/revoked", headers=h)
+    assert r.status_code == 200, r.text
+    assert r.json() == {"deletedCount": 1}
+    assert [t["name"] for t in api.get("/api/v1/me/tokens", headers=h).json()] == ["live"]
+    assert api.get("/api/v1/me", headers={"Authorization": f"Bearer {live['token']}"}).status_code == 200
+
+
+def test_should_not_delete_another_persons_revoked_tokens(api):
+    lan_h, _ = login(api, "lan-pham", "Lan")
+    lan_token = create_token(api, lan_h)
+    assert api.delete(f"/api/v1/me/tokens/{lan_token['id']}", headers=lan_h).status_code == 204
+    long_h, _ = login(api, "long-tran", "Long")
+
+    assert api.delete("/api/v1/me/tokens/revoked", headers=long_h).json() == {"deletedCount": 0}
+    assert len(api.get("/api/v1/me/tokens", headers=lan_h).json()) == 1
+
+
+def test_should_not_let_a_read_token_delete_revoked_tokens(api):
+    h, _ = login(api, "lan-pham", "Lan")
+    created = create_token(api, h)
+    api.cookies.clear()
+
+    r = api.delete("/api/v1/me/tokens/revoked", headers={"Authorization": f"Bearer {created['token']}"})
+    assert r.status_code == 403
+
+
 def test_should_record_last_used_at_at_most_once_a_minute(api):
     h, _ = login(api, "lan-pham", "Lan")
     created = create_token(api, h)

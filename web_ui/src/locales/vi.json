@@ -544,15 +544,28 @@
   "home": {
     "robotLabel": "Chú robot nhỏ đang vẫy tay chào",
     "pageTitle": "Trang chủ",
-    "greeting": "Chào {name}, hôm nay mình sàng ý gì?",
-    "lead": "Chat riêng với agent của bạn, giữ lại những đoạn đáng giá, rồi mang vào nhóm khi đã chắc.",
+    "greeting": "Chào {name}, tiếp tục công việc thôi nào!",
+    "lead": "Chọn agent và hoàn thành nhiệm vụ",
     "chatWithAgent": "Chat với agent của tôi",
     "enterKey": "Nhập API key để có agent",
     "workWithNamedTeam": "Vào nhóm {name}",
-    "otherTeams": "Nhóm khác:",
-    "workWithTeam": "Vào làm việc với nhóm",
     "findTeam": "Tìm nhóm để tham gia",
-    "noTeamHint": "Có mã tham gia? Bấm \"Nhập mã\" ở thanh bên trái. Muốn tự lập nhóm? Bấm \"Tạo mới\"."
+    "noTeamHint": "Có mã tham gia? Bấm \"Nhập mã\" ở thanh bên trái. Muốn tự lập nhóm? Bấm \"Tạo mới\".",
+    "sharedHeading": "Chào mừng đến với các workspace chung",
+    "sharedSummary": "Bạn đang tham gia {count} workspace chung",
+    "sharedEmpty": "Bạn chưa tham gia workspace chung nào",
+    "exploreMore": "Khám phá thêm",
+    "roleOwner": "Chủ nhóm",
+    "roleMember": "Thành viên",
+    "lastOpened": "Mở gần đây",
+    "unreadSummary": "{count} tin mới chưa đọc",
+    "unreadDot": "Có tin mới chưa đọc",
+    "mentionSummary": "Có người nhắc tới bạn",
+    "pendingSummary": "{count} yêu cầu tham gia chờ duyệt",
+    "upToDate": "Không có gì mới",
+    "pendingJoinStatus": "Đang chờ chủ nhóm duyệt",
+    "pendingJoinLink": "Xem yêu cầu tham gia {name}",
+    "openWorkspace": "Vào workspace"
   },
   "personal": {
     "keySaveFailed": "Không lưu được key, thử lại sau.",
@@ -701,8 +714,6 @@
     "documentTruncated": "gửi {sent}/{total} ký tự",
     "usage": "{input} token vào, {cached} từ cache, {output} ra",
     "keyLead": "Dán key từ OpenAI, Anthropic, Google AI Studio, OpenRouter, DeepSeek, Groq hoặc xAI. Hệ thống tự nhận ra nhà cung cấp.",
-    "keyDetected": "Nhận ra key {provider}.",
-    "keyAddressAuto": "Địa chỉ API tự điền: {url}",
     "keyUnknown": "Không nhận ra loại key này. Nhập địa chỉ API của dịch vụ ở phần tùy chỉnh; bỏ trống sẽ dùng OpenAI.",
     "keyCustomAddress": "Dùng địa chỉ bạn nhập: {url}",
     "customAddress": "Tùy chỉnh địa chỉ API",
@@ -741,11 +752,17 @@
     "revokeBody": "Harness đang dùng token này sẽ mất quyền đọc ngay. Không hoàn tác được.",
     "revokeFailed": "Không thu hồi được token, thử lại sau.",
     "serverAddress": "Địa chỉ máy chủ MCP",
-    "creating": "Đang tạo…"
+    "creating": "Đang tạo…",
+    "deleteRevoked": "Xóa {count} token đã thu hồi",
+    "deleteRevokedHint": "Token đã thu hồi không còn dùng được. Xóa đi để danh sách gọn hơn.",
+    "deleteRevokedTitle": "Xóa {count} token đã thu hồi?",
+    "deleteRevokedBody": "Các token này đã ngừng hoạt động và sẽ biến mất khỏi danh sách. Không hoàn tác được. Token đang dùng không bị ảnh hưởng.",
+    "deleteRevokedConfirm": "Xóa",
+    "deleteRevokedFailed": "Không xóa được token đã thu hồi, thử lại sau."
   },
   "mcpGuide": {
     "title": "Kết nối agent của bạn với SpecGate",
-    "intro": "Làm lần lượt 4 bước dưới đây. Mỗi bước mất khoảng một phút.",
+    "intro": "Làm lần lượt 4 bước dưới đây, đúng thứ tự. Bạn cần mở trang này và ứng dụng Terminal (macOS) hoặc PowerShell (Windows) cạnh nhau.",
     "mascotLabel": "Hướng dẫn kết nối",
     "progressLabel": "Các bước kết nối",
     "stepCounter": "Bước {current} trên {total}",
@@ -753,26 +770,26 @@
     "stepDone": "Đã xong",
     "next": "Tiếp tục",
     "back": "Quay lại",
-    "pastedIt": "Đã dán cấu hình",
+    "pastedIt": "Đã kết nối xong",
     "finish": "Hoàn tất",
     "restart": "Làm lại từ đầu",
     "haveToken": "Đã có token? Sang bước 3",
     "doneTip": "Đã kết nối xong. Khi không dùng máy hoặc công cụ đó nữa, hãy thu hồi token ở danh sách bên dưới.",
     "steps": {
       "createToken": {
-        "title": "Đặt tên cho token",
-        "summary": "Token cho phép agent đọc SpecGate thay bạn.",
-        "tip": "Đặt tên token theo máy và công cụ bạn dùng, rồi bấm Tạo token."
+        "title": "Tạo token",
+        "summary": "Token là chìa khóa để công cụ AI của bạn đọc SpecGate thay bạn. Mỗi máy, mỗi công cụ nên có một token riêng.",
+        "tip": "Gõ tên token theo máy và công cụ bạn dùng, ví dụ \"Claude Code trên laptop\", rồi bấm Tạo token."
       },
       "saveToken": {
         "title": "Lưu token vào máy",
-        "summary": "Lưu token vào máy để không phải dán lại mỗi lần.",
-        "tip": "Token chỉ hiện một lần. Chép lệnh bên dưới, dán vào terminal rồi nhấn Enter để lưu token vào biến {env}."
+        "summary": "Lưu token vào máy một lần để công cụ tự đọc, không phải dán lại.",
+        "tip": "Làm lần lượt 4 việc bên dưới. Việc 4 giúp bạn chắc chắn token đã nằm trong biến {env}."
       },
       "connectHarness": {
         "title": "Kết nối công cụ",
-        "summary": "Thêm SpecGate vào công cụ lập trình bạn đang dùng.",
-        "tip": "Chọn công cụ bạn dùng, chép cấu hình và dán vào đúng tệp. Sau đó khởi động lại công cụ."
+        "summary": "Thêm SpecGate vào công cụ AI bạn đang dùng.",
+        "tip": "Chọn công cụ bạn dùng rồi làm lần lượt các việc bên dưới, trong cửa sổ Terminal mới mở ở bước 2."
       },
       "tryIt": {
         "title": "Kiểm tra kết nối",
@@ -787,10 +804,10 @@
       "unix": "macOS / Linux",
       "windows": "Windows"
     },
-    "commandLabel": "Chép lệnh, dán vào terminal rồi nhấn Enter",
+    "commandLabel": "Chép lệnh, dán vào cửa sổ vừa mở rồi nhấn Enter",
     "shellHints": {
-      "unix": "Dán vào Terminal rồi nhấn Enter. Lệnh ghi token vào ~/.zshrc nên mở terminal mới vẫn còn. Nếu bạn dùng bash, đổi ~/.zshrc thành ~/.bashrc.",
-      "windows": "Dán vào PowerShell rồi nhấn Enter. Sau đó mở lại công cụ lập trình để nó nhận biến mới."
+      "unix": "Lệnh ghi token vào ~/.zshrc nên mở terminal mới vẫn còn. Nếu bạn dùng bash, đổi ~/.zshrc thành ~/.bashrc.",
+      "windows": "Lệnh lưu token cho tài khoản Windows của bạn. Cửa sổ đang mở chưa thấy token, nên ở việc 4 phải mở cửa sổ mới."
     },
     "harnessLabel": "Chọn công cụ bạn đang dùng",
     "harnesses": {
@@ -799,14 +816,12 @@
       "codex": "Codex",
       "lobeHub": "LobeHub"
     },
-    "configLabel": "Cấu hình",
     "harnessWhere": {
-      "claudeCode": "Tạo tệp .mcp.json ở thư mục gốc dự án và dán nội dung này. Tệp chỉ chứa tên biến, không chứa token, nên đưa lên GitHub vẫn an toàn.",
-      "cursor": "Mở tệp ~/.cursor/mcp.json (chưa có thì tạo mới) và dán nội dung này.",
-      "codex": "Mở tệp ~/.codex/config.toml và dán đoạn này vào cuối tệp.",
-      "lobeHub": "Vào Settings → MCP, thêm máy chủ loại Streamable HTTP rồi điền hai ô URL và Header như dưới đây. LobeHub chạy trong trình duyệt nên token được dán thẳng vào ô Header."
+      "claudeCode": "Máy cần cài sẵn Claude Code. Chép lệnh này, dán vào cửa sổ mới ở bước 2 rồi nhấn Enter. Thấy dòng \"Added HTTP MCP server specgate\" là đã thêm xong, và SpecGate dùng được ở mọi thư mục trên máy này.",
+      "cursor": "Mở tệp ~/.cursor/mcp.json (chưa có thì tạo mới), dán nội dung này rồi lưu tệp. Nếu tệp đã có mục mcpServers, chỉ chép phần specgate vào trong mục đó.",
+      "codex": "Mở tệp ~/.codex/config.toml (chưa có thì tạo mới), dán đoạn này vào cuối tệp rồi lưu.",
+      "lobeHub": "Vào Settings → MCP, thêm máy chủ loại Streamable HTTP rồi điền ô URL và ô Header như dưới đây. LobeHub chạy trong trình duyệt nên không đọc được biến trên máy, vì vậy token được dán thẳng vào ô Header."
     },
-    "restartHint": "Đóng và mở lại công cụ để nó nhận SpecGate.",
     "samplePromptsLabel": "Gửi một câu hỏi mẫu cho agent",
     "samplePrompts": [
       "Dùng SpecGate, cho tôi biết tôi là ai và tôi đang ở những workspace nào.",
@@ -827,7 +842,7 @@
     "troubleshoot": [
       {
         "code": "401",
-        "text": "Token sai, thiếu hoặc đã bị thu hồi. Kiểm tra biến SPECGATE_TOKEN, hoặc tạo token mới."
+        "text": "Token sai, thiếu hoặc đã bị thu hồi. Chạy lại lệnh kiểm tra ở bước 2. Thấy dòng trống thì lưu lại token, rồi thêm lại SpecGate ở bước 3."
       },
       {
         "code": "421",
@@ -845,10 +860,42 @@
     "stepCurrent": "Đang làm",
     "stepUpcoming": "Chưa làm",
     "commandSnippetLabel": "Lệnh lưu token",
-    "pasteTitle": "Dán cấu hình vào đúng chỗ",
-    "restartTitle": "Khởi động lại công cụ",
+    "restartTitle": "Mở lại công cụ",
     "checkTitle": "Xem câu trả lời",
-    "checkText": "Agent trả lời được tên của bạn và các workspace bạn tham gia là đã kết nối thành công. Nếu agent báo lỗi, xem mục Không kết nối được bên dưới."
+    "checkText": "Agent trả lời được tên của bạn và các workspace bạn tham gia là đã kết nối thành công. Nếu agent báo lỗi, xem mục Không kết nối được bên dưới.",
+    "openTerminalTitle": "Mở Terminal",
+    "openTerminal": {
+      "unix": "Bấm Command + Space, gõ Terminal rồi nhấn Enter. Hãy dùng ứng dụng Terminal của máy, đừng dán lệnh vào ô chat hay ô lệnh của công cụ khác vì ở đó token không được lưu lại.",
+      "windows": "Bấm nút Start, gõ PowerShell rồi nhấn Enter. Hãy dùng PowerShell của máy, đừng dán lệnh vào ô chat hay ô lệnh của công cụ khác vì ở đó token không được lưu lại."
+    },
+    "checkTokenTitle": "Mở cửa sổ mới và kiểm tra",
+    "checkTokenLabel": "Lệnh kiểm tra",
+    "checkTokenHint": "Đóng cửa sổ cũ, mở một cửa sổ mới rồi chạy lệnh này. Thấy một dòng bắt đầu bằng sgt_ là token đã được lưu. Thấy dòng trống thì làm lại việc 3. Giữ cửa sổ mới này để dùng ở bước 3.",
+    "harnessActionTitles": {
+      "claudeCode": "Chạy lệnh thêm SpecGate",
+      "cursor": "Dán cấu hình vào tệp mcp.json",
+      "codex": "Dán cấu hình vào tệp config.toml",
+      "lobeHub": "Điền thông tin máy chủ trong LobeHub"
+    },
+    "harnessSnippetLabels": {
+      "claudeCode": "Lệnh",
+      "cursor": "Cấu hình",
+      "codex": "Cấu hình",
+      "lobeHub": "Thông tin"
+    },
+    "restartHints": {
+      "claudeCode": "Nếu Claude Code đang mở, thoát ra. Sau đó gõ claude trong cửa sổ mới ở bước 2 rồi nhấn Enter.",
+      "cursor": "Thoát hẳn Cursor rồi mở lại. Trên macOS, mở Cursor bằng lệnh cursor trong cửa sổ mới ở bước 2, vì mở từ Dock thì Cursor không đọc được token.",
+      "codex": "Nếu Codex đang mở, thoát ra. Sau đó gõ codex trong cửa sổ mới ở bước 2 rồi nhấn Enter.",
+      "lobeHub": "Bấm Lưu trong LobeHub. Không cần mở lại."
+    },
+    "verifyTitle": "Xem SpecGate đã kết nối chưa",
+    "verifyHints": {
+      "claudeCode": "Trong Claude Code, gõ /mcp rồi nhấn Enter. Thấy specgate kèm chữ connected là đã kết nối. Nếu báo failed, xem mục Không kết nối được ở bước 4.",
+      "cursor": "Mở Cursor Settings, vào mục MCP. Thấy specgate có chấm xanh là đã kết nối.",
+      "codex": "Trong Codex, gõ /mcp rồi nhấn Enter. Thấy specgate trong danh sách là đã kết nối.",
+      "lobeHub": "Trong danh sách MCP của LobeHub, thấy specgate ở trạng thái đã kết nối là được."
+    }
   },
   "privateHighlights": {
     "intro": "Đoạn bạn lưu từ hội thoại với agent. Chỉ bạn thấy, không gửi cho agent. Gửi vào kênh khi đã chắc.",

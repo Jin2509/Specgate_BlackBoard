@@ -1,5 +1,5 @@
 "use client";
-// Lists the user's access tokens by name and prefix, and revokes one after a confirmation.
+// Lists the user's access tokens by name and prefix, revokes one, and clears out the revoked ones, each after a confirmation.
 import { useState, useTransition } from "react";
 
 import { ConfirmDialog } from "@/components/ConfirmDialog";
@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { format, t } from "@/lib/i18n";
 import { showErrorToast } from "@/stores/toast-store";
 
-import { revokeAccessToken } from "../api/access-token-actions";
+import { deleteRevokedAccessTokens, revokeAccessToken } from "../api/access-token-actions";
 import type { AccessTokenRow } from "../utils/access-token-row";
 
 function toUsageLabel(row: AccessTokenRow): string {
@@ -17,7 +17,10 @@ function toUsageLabel(row: AccessTokenRow): string {
 
 export function AccessTokenList({ rows }: { rows: AccessTokenRow[] }) {
   const [pendingRevoke, setPendingRevoke] = useState<AccessTokenRow | null>(null);
+  const [isDeleteRevokedOpen, setIsDeleteRevokedOpen] = useState(false);
   const [isRevoking, startTransition] = useTransition();
+  const [isDeletingRevoked, startDeleteTransition] = useTransition();
+  const revokedCount = rows.filter((row) => row.isRevoked).length;
 
   if (rows.length === 0) {
     return <p className="rounded-lg border border-dashed border-border px-4 py-6 text-sm text-subtle">{t.accessTokens.empty}</p>;
@@ -59,6 +62,20 @@ export function AccessTokenList({ rows }: { rows: AccessTokenRow[] }) {
         ))}
       </ul>
 
+      {revokedCount > 0 ? (
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+          <p className="text-xs text-subtle">{t.accessTokens.deleteRevokedHint}</p>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setIsDeleteRevokedOpen(true)}
+            className="text-subtle hover:text-destructive"
+          >
+            {format(t.accessTokens.deleteRevoked, { count: revokedCount })}
+          </Button>
+        </div>
+      ) : null}
+
       <ConfirmDialog
         isOpen={pendingRevoke !== null}
         onOpenChange={(isOpen) => {
@@ -74,6 +91,22 @@ export function AccessTokenList({ rows }: { rows: AccessTokenRow[] }) {
             const outcome = await revokeAccessToken(pendingRevoke.id);
             if (outcome.error) showErrorToast(outcome.error);
             setPendingRevoke(null);
+          })
+        }
+      />
+
+      <ConfirmDialog
+        isOpen={isDeleteRevokedOpen}
+        onOpenChange={setIsDeleteRevokedOpen}
+        title={format(t.accessTokens.deleteRevokedTitle, { count: revokedCount })}
+        description={t.accessTokens.deleteRevokedBody}
+        confirmLabel={t.accessTokens.deleteRevokedConfirm}
+        isPending={isDeletingRevoked}
+        onConfirm={() =>
+          startDeleteTransition(async () => {
+            const outcome = await deleteRevokedAccessTokens();
+            if (outcome.error) showErrorToast(outcome.error);
+            setIsDeleteRevokedOpen(false);
           })
         }
       />

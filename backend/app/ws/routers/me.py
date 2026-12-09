@@ -205,6 +205,13 @@ def create_token(body: TokenIn, user: m.User = Depends(current_user), s: Session
     return {**api_tokens.out(row), "token": token}
 
 
+# Declared before /tokens/{token_id} so "revoked" is never read as a token id.
+@router.delete("/tokens/revoked")
+def delete_revoked_tokens(user: m.User = Depends(current_user), s: Session = Depends(db)) -> dict:
+    """Delete every token you already revoked. Live tokens stay; they are cut off only by revoking them first."""
+    return {"deletedCount": api_tokens.delete_revoked(s, user.id)}
+
+
 @router.delete("/tokens/{token_id}", status_code=204)
 def revoke_token(token_id: str, user: m.User = Depends(current_user), s: Session = Depends(db)) -> None:
     """Revoke one of your own tokens. Someone else's answers 404, as if it did not exist (NFR-04)."""

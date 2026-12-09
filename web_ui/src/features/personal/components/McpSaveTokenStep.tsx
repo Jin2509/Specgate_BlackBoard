@@ -1,7 +1,5 @@
 "use client";
-// Shows the freshly created token once and the shell command that stores it in the environment.
-import { useState } from "react";
-
+// Shows the freshly created token once, then walks through storing it in the environment and checking it stuck.
 import { CopyButton } from "@/components/CopyButton";
 import { SegmentedControl } from "@/components/SegmentedControl";
 import { format, t } from "@/lib/i18n";
@@ -9,18 +7,19 @@ import { format, t } from "@/lib/i18n";
 import type { CreatedTokenView } from "./AccessTokenForm";
 import { CopyableSnippet } from "./CopyableSnippet";
 import { McpSubStep } from "./McpSubStep";
-import { TOKEN_SHELLS, toTokenEnvCommand, type TokenShell } from "../utils/mcp-config";
+import { TOKEN_SHELLS, toTokenCheckCommand, toTokenEnvCommand, type TokenShell } from "../utils/mcp-config";
 
 const SHELL_OPTIONS = TOKEN_SHELLS.map((shell) => ({ value: shell, label: t.mcpGuide.shells[shell] }));
 
-function toDefaultShell(): TokenShell {
-  if (typeof navigator === "undefined") return "unix";
-  return /windows/i.test(navigator.userAgent) ? "windows" : "unix";
-}
-
-export function McpSaveTokenStep({ created }: { created: CreatedTokenView | null }) {
-  const [shell, setShell] = useState<TokenShell>(toDefaultShell);
-
+export function McpSaveTokenStep({
+  created,
+  shell,
+  onShellChange,
+}: {
+  created: CreatedTokenView | null;
+  shell: TokenShell;
+  onShellChange: (shell: TokenShell) => void;
+}) {
   return (
     <>
       {created ? (
@@ -44,17 +43,28 @@ export function McpSaveTokenStep({ created }: { created: CreatedTokenView | null
         <SegmentedControl
           aria-label={t.mcpGuide.shellLabel}
           value={shell}
-          onChange={setShell}
+          onChange={onShellChange}
           options={SHELL_OPTIONS}
           className="inline-flex w-fit gap-0.5 p-0.5"
           itemClassName="px-3 py-1 text-[0.8125rem]"
         />
       </McpSubStep>
-      <McpSubStep number={2} title={t.mcpGuide.commandLabel}>
+      <McpSubStep number={2} title={t.mcpGuide.openTerminalTitle}>
+        <p className="text-[0.8125rem] leading-relaxed text-muted-foreground">{t.mcpGuide.openTerminal[shell]}</p>
+      </McpSubStep>
+      <McpSubStep number={3} title={t.mcpGuide.commandLabel}>
         <CopyableSnippet
           label={t.mcpGuide.commandSnippetLabel}
           code={toTokenEnvCommand(shell, created?.token ?? null)}
           hint={t.mcpGuide.shellHints[shell]}
+        />
+      </McpSubStep>
+      <McpSubStep number={4} title={t.mcpGuide.checkTokenTitle}>
+        <CopyableSnippet
+          label={t.mcpGuide.checkTokenLabel}
+          code={toTokenCheckCommand(shell)}
+          hint={t.mcpGuide.checkTokenHint}
+          testId="mcp-token-check-command"
         />
       </McpSubStep>
     </>

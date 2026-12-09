@@ -21,8 +21,7 @@ function toKeyStatus(apiKey: string, detected: KeyProviderMatch | null, customBa
   if (!apiKey.trim()) return t.personal.keyLead;
   if (customBaseUrl) return format(t.personal.keyCustomAddress, { url: customBaseUrl });
   if (!detected) return t.personal.keyUnknown;
-  const recognised = format(t.personal.keyDetected, { provider: detected.name });
-  return detected.baseUrl ? `${recognised} ${format(t.personal.keyAddressAuto, { url: detected.baseUrl })}` : recognised;
+  return detected.name;
 }
 
 export function KeyForm({

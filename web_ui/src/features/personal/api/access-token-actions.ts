@@ -1,5 +1,5 @@
 "use server";
-// Creates and revokes the personal access tokens a harness uses to reach the MCP server.
+// Creates, revokes and clears out the personal access tokens a harness uses to reach the MCP server.
 import { revalidatePath } from "next/cache";
 
 import { requireMe } from "@/features/auth/server";
@@ -29,6 +29,17 @@ export async function createAccessToken(_previous: AccessTokenFormState, formDat
   }
   revalidatePath("/", "layout");
   return { token: created.token, name: created.name };
+}
+
+export async function deleteRevokedAccessTokens(): Promise<AccessTokenFormState> {
+  await requireMe();
+  try {
+    await callApi(`${TOKENS_PATH}/revoked`, { method: "DELETE" });
+  } catch (error) {
+    return { error: toErrorMessage(error, t.accessTokens.deleteRevokedFailed) };
+  }
+  revalidatePath("/", "layout");
+  return {};
 }
 
 export async function revokeAccessToken(tokenId: string): Promise<AccessTokenFormState> {

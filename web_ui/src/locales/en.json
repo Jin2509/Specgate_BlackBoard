@@ -544,15 +544,28 @@
   "home": {
     "robotLabel": "A small robot waving hello",
     "pageTitle": "Home",
-    "greeting": "Hi {name}, which ideas shall we sift today?",
-    "lead": "Chat privately with your agent, keep the passages worth keeping, then bring them to the team once you are sure.",
+    "greeting": "Hi {name}, let's get back to work!",
+    "lead": "Pick an agent and get the job done",
     "chatWithAgent": "Chat with my agent",
     "enterKey": "Enter an API key to get an agent",
     "workWithNamedTeam": "Open {name}",
-    "otherTeams": "Other teams:",
-    "workWithTeam": "Work with the team",
     "findTeam": "Find a team to join",
-    "noTeamHint": "Have a join code? Click \"Enter code\" in the left bar. Want your own team? Click \"Create\"."
+    "noTeamHint": "Have a join code? Click \"Enter code\" in the left bar. Want your own team? Click \"Create\".",
+    "sharedHeading": "Welcome to your shared workspaces",
+    "sharedSummary": "You are in {count} shared workspaces",
+    "sharedEmpty": "You have not joined a shared workspace yet",
+    "exploreMore": "Explore more",
+    "roleOwner": "Owner",
+    "roleMember": "Member",
+    "lastOpened": "Recently opened",
+    "unreadSummary": "{count} unread messages",
+    "unreadDot": "New unread messages",
+    "mentionSummary": "Someone mentioned you",
+    "pendingSummary": "{count} join requests waiting",
+    "upToDate": "Nothing new",
+    "pendingJoinStatus": "Waiting for the owner to approve",
+    "pendingJoinLink": "View your request to join {name}",
+    "openWorkspace": "Open workspace"
   },
   "personal": {
     "keySaveFailed": "Could not save the key, try again later.",
@@ -701,8 +714,6 @@
     "documentTruncated": "{sent}/{total} characters sent",
     "usage": "{input} input tokens, {cached} cached, {output} output",
     "keyLead": "Paste a key from OpenAI, Anthropic, Google AI Studio, OpenRouter, DeepSeek, Groq or xAI. The provider is recognised for you.",
-    "keyDetected": "Recognised a {provider} key.",
-    "keyAddressAuto": "API address filled in: {url}",
     "keyUnknown": "This key type is not recognised. Enter the service API address under the custom address; leave it empty to use OpenAI.",
     "keyCustomAddress": "Using the address you entered: {url}",
     "customAddress": "Custom API address",
@@ -741,11 +752,17 @@
     "revokeBody": "A harness using this token loses read access immediately. This cannot be undone.",
     "revokeFailed": "Could not revoke the token, try again later.",
     "serverAddress": "MCP server address",
-    "creating": "Creating…"
+    "creating": "Creating…",
+    "deleteRevoked": "Delete {count} revoked tokens",
+    "deleteRevokedHint": "Revoked tokens no longer work. Delete them to keep the list short.",
+    "deleteRevokedTitle": "Delete {count} revoked tokens?",
+    "deleteRevokedBody": "These tokens no longer work and will disappear from the list. This cannot be undone. Tokens in use are not affected.",
+    "deleteRevokedConfirm": "Delete",
+    "deleteRevokedFailed": "Could not delete the revoked tokens, try again later."
   },
   "mcpGuide": {
     "title": "Connect your agent to SpecGate",
-    "intro": "Follow the 4 steps below. Each takes about a minute.",
+    "intro": "Follow the 4 steps below in order. Keep this page and the Terminal app (macOS) or PowerShell (Windows) open side by side.",
     "mascotLabel": "Connection guide",
     "progressLabel": "Connection steps",
     "stepCounter": "Step {current} of {total}",
@@ -753,26 +770,26 @@
     "stepDone": "Done",
     "next": "Continue",
     "back": "Back",
-    "pastedIt": "I pasted the configuration",
+    "pastedIt": "It's connected",
     "finish": "Finish",
     "restart": "Start over",
     "haveToken": "Already have a token? Go to step 3",
     "doneTip": "You are connected. When you stop using that computer or tool, revoke the token in the list below.",
     "steps": {
       "createToken": {
-        "title": "Name your token",
-        "summary": "A token lets your agent read SpecGate for you.",
-        "tip": "Name the token after the computer and tool you use, then press Create token."
+        "title": "Create a token",
+        "summary": "A token is the key that lets your AI tool read SpecGate for you. Use a separate token for each computer and tool.",
+        "tip": "Name the token after your computer and tool, for example \"Claude Code on laptop\", then select Create token."
       },
       "saveToken": {
-        "title": "Save the token",
-        "summary": "Store the token on your computer so you never paste it again.",
-        "tip": "The token is shown only once. Copy the command below, paste it into a terminal and press Enter to store it in {env}."
+        "title": "Save the token on your computer",
+        "summary": "Save the token once so your tool reads it without pasting it again.",
+        "tip": "Do the 4 tasks below in order. Task 4 makes sure the token is in the {env} variable."
       },
       "connectHarness": {
         "title": "Connect your tool",
-        "summary": "Add SpecGate to the coding tool you use.",
-        "tip": "Choose your tool, copy the configuration and paste it into the right file. Then restart the tool."
+        "summary": "Add SpecGate to the AI tool you use.",
+        "tip": "Choose your tool, then do the tasks below in order, in the new Terminal window from step 2."
       },
       "tryIt": {
         "title": "Check the connection",
@@ -787,10 +804,10 @@
       "unix": "macOS / Linux",
       "windows": "Windows"
     },
-    "commandLabel": "Copy the command, paste it into a terminal and press Enter",
+    "commandLabel": "Copy the command, paste it into the window you just opened, and press Enter",
     "shellHints": {
-      "unix": "Paste into Terminal and press Enter. It writes the token to ~/.zshrc so new terminals keep it. On bash, change ~/.zshrc to ~/.bashrc.",
-      "windows": "Paste into PowerShell and press Enter, then reopen your coding tool so it picks up the new variable."
+      "unix": "The command writes the token to ~/.zshrc, so new terminals keep it. If you use bash, change ~/.zshrc to ~/.bashrc.",
+      "windows": "The command saves the token for your Windows account. The current window cannot see it yet, so task 4 uses a new window."
     },
     "harnessLabel": "Choose the tool you use",
     "harnesses": {
@@ -799,14 +816,12 @@
       "codex": "Codex",
       "lobeHub": "LobeHub"
     },
-    "configLabel": "Configuration",
     "harnessWhere": {
-      "claudeCode": "Create .mcp.json at the project root and paste this. It holds only the variable name, not the token, so it is safe to commit.",
-      "cursor": "Open ~/.cursor/mcp.json (create it if missing) and paste this.",
-      "codex": "Open ~/.codex/config.toml and paste this at the end.",
-      "lobeHub": "Go to Settings → MCP, add a Streamable HTTP server and fill in the URL and Header fields as below. LobeHub runs in the browser, so the token goes straight into the Header field."
+      "claudeCode": "Claude Code must already be installed. Copy this command, paste it into the new window from step 2, and press Enter. The line \"Added HTTP MCP server specgate\" means it worked, and SpecGate is available in every folder on this computer.",
+      "cursor": "Open ~/.cursor/mcp.json (create it if it does not exist), paste this content, and save the file. If the file already has an mcpServers entry, copy only the specgate part into it.",
+      "codex": "Open ~/.codex/config.toml (create it if it does not exist), paste this at the end, and save.",
+      "lobeHub": "Go to Settings → MCP, add a Streamable HTTP server, and fill in the URL and Header fields as below. LobeHub runs in the browser and cannot read variables on your computer, so the token goes straight into the Header field."
     },
-    "restartHint": "Close and reopen the tool so it picks up SpecGate.",
     "samplePromptsLabel": "Send your agent a sample question",
     "samplePrompts": [
       "Using SpecGate, tell me who I am and which workspaces I am in.",
@@ -827,7 +842,7 @@
     "troubleshoot": [
       {
         "code": "401",
-        "text": "The token is wrong, missing or revoked. Check SPECGATE_TOKEN, or create a new token."
+        "text": "The token is wrong, missing or revoked. Run the check command from step 2 again. If you see a blank line, save the token again, then add SpecGate again in step 3."
       },
       {
         "code": "421",
@@ -845,10 +860,42 @@
     "stepCurrent": "In progress",
     "stepUpcoming": "Not started",
     "commandSnippetLabel": "Command that saves the token",
-    "pasteTitle": "Paste the configuration in the right place",
-    "restartTitle": "Restart the tool",
+    "restartTitle": "Reopen the tool",
     "checkTitle": "Read the answer",
-    "checkText": "If your agent answers with your name and your workspaces, the connection works. If it reports an error, see Cannot connect below."
+    "checkText": "If your agent answers with your name and your workspaces, the connection works. If it reports an error, see Cannot connect below.",
+    "openTerminalTitle": "Open Terminal",
+    "openTerminal": {
+      "unix": "Press Command + Space, type Terminal, and press Enter. Use the computer's Terminal app, not a chat box or another tool's command box, because the token is not saved there.",
+      "windows": "Select Start, type PowerShell, and press Enter. Use the computer's PowerShell, not a chat box or another tool's command box, because the token is not saved there."
+    },
+    "checkTokenTitle": "Open a new window and check",
+    "checkTokenLabel": "Check command",
+    "checkTokenHint": "Close the old window, open a new one, and run this command. A line starting with sgt_ means the token is saved. A blank line means you should repeat task 3. Keep this new window for step 3.",
+    "harnessActionTitles": {
+      "claudeCode": "Run the command that adds SpecGate",
+      "cursor": "Paste the configuration into mcp.json",
+      "codex": "Paste the configuration into config.toml",
+      "lobeHub": "Fill in the server details in LobeHub"
+    },
+    "harnessSnippetLabels": {
+      "claudeCode": "Command",
+      "cursor": "Configuration",
+      "codex": "Configuration",
+      "lobeHub": "Details"
+    },
+    "restartHints": {
+      "claudeCode": "If Claude Code is open, quit it. Then type claude in the new window from step 2 and press Enter.",
+      "cursor": "Quit Cursor completely and open it again. On macOS, open Cursor with the cursor command in the new window from step 2, because Cursor opened from the Dock cannot read the token.",
+      "codex": "If Codex is open, quit it. Then type codex in the new window from step 2 and press Enter.",
+      "lobeHub": "Select Save in LobeHub. No need to reopen it."
+    },
+    "verifyTitle": "Check that SpecGate is connected",
+    "verifyHints": {
+      "claudeCode": "In Claude Code, type /mcp and press Enter. specgate with the word connected means it worked. If it says failed, see Cannot connect in step 4.",
+      "cursor": "Open Cursor Settings and go to MCP. A green dot next to specgate means it is connected.",
+      "codex": "In Codex, type /mcp and press Enter. specgate in the list means it is connected.",
+      "lobeHub": "In LobeHub's MCP list, specgate shown as connected means it worked."
+    }
   },
   "privateHighlights": {
     "intro": "Passages you saved from conversations with your agent. Only you see them and the agent does not read them. Send them to a channel when you are sure.",

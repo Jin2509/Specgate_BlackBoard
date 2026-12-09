@@ -1,16 +1,15 @@
-// Renders the home page reached after sign-in and from the logo: the workspace rail, a greeting and the main entries.
-import { MessageSquare, Users } from "lucide-react";
+// Renders the home page reached after sign-in and from the logo: the workspace rail, a greeting, the agent entry and the shared workspace overview.
+import { MessageSquare } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 
 import { AccountSwitchGuard } from "@/components/AccountSwitchGuard";
 import { requireMe } from "@/features/auth/server";
-import { RobotIllustration } from "@/features/home";
+import { RobotIllustration, WorkspaceOverview } from "@/features/home";
 import { AccountMenu, ShellSkeleton, WorkspaceRail } from "@/features/workspace";
 import { format, t } from "@/lib/i18n";
-import { cn } from "@/utils/cn";
-import { toPersonalHomePath, toSharedHomePath } from "@/utils/route-paths";
+import { toPersonalHomePath } from "@/utils/route-paths";
 
 export const metadata: Metadata = { title: t.home.pageTitle };
 
@@ -28,9 +27,6 @@ async function Home() {
   const me = await requireMe("/");
   const personalWorkspaceId = me.personalWorkspaceId ?? "";
   const personalHome = toPersonalHomePath(personalWorkspaceId);
-  const teamPath = me.lastSharedPath ?? (me.workspaces[0] ? toSharedHomePath(me.workspaces[0].id) : null);
-  const teamWorkspace = me.workspaces.find((workspace) => teamPath?.startsWith(`/w/${workspace.id}/`));
-  const otherWorkspaces = me.workspaces.filter((workspace) => workspace.id !== teamWorkspace?.id);
   const firstName = me.user.displayName.split(" ").slice(-1)[0];
 
   return (
@@ -41,67 +37,36 @@ async function Home() {
         <header className="flex h-14 shrink-0 items-center justify-end px-4 sm:px-6">
           <AccountMenu user={me.user} settingsHref={`${personalHome}/key`} settingsLabel={t.workspace.keyAndModel} />
         </header>
-        <div className="flex flex-1 flex-col items-center justify-center overflow-y-auto px-4 pt-4 pb-16 text-center">
-          <RobotIllustration className="h-48 w-auto sm:h-56" />
-          <h1 className="mt-4 text-2xl font-bold text-sidebar-accent-foreground">
-            {format(t.home.greeting, { name: firstName })}
-          </h1>
-          <p className="mt-2 max-w-md text-[0.9375rem] leading-relaxed text-muted-foreground">{t.home.lead}</p>
-          <div className="mt-6 flex w-full max-w-xl flex-col gap-2.5 sm:flex-row">
-            <HomeButton href={me.key ? personalHome : `${personalHome}/key`} icon={<MessageSquare />}>
-              {me.key ? t.home.chatWithAgent : t.home.enterKey}
-            </HomeButton>
-            {teamPath ? (
-              <HomeButton href={teamPath} icon={<Users />} isSecondary>
-                {teamWorkspace ? format(t.home.workWithNamedTeam, { name: teamWorkspace.name }) : t.home.workWithTeam}
+        <div className="flex flex-1 flex-col items-center gap-10 overflow-y-auto px-4 pt-2 pb-16 sm:px-8">
+          <section className="flex w-full max-w-5xl flex-col items-center gap-5 rounded-2xl border border-border bg-card px-6 py-8 text-center sm:flex-row sm:text-left">
+            <RobotIllustration className="h-32 w-auto shrink-0 sm:h-36" />
+            <div className="flex min-w-0 flex-1 flex-col items-center sm:items-start">
+              <h1 className="text-2xl font-bold text-sidebar-accent-foreground">
+                {format(t.home.greeting, { name: firstName })}
+              </h1>
+              <p className="mt-2 text-[0.9375rem] leading-relaxed text-muted-foreground">{t.home.lead}</p>
+              <HomeButton href={me.key ? personalHome : `${personalHome}/key`} icon={<MessageSquare />}>
+                {me.key ? t.home.chatWithAgent : t.home.enterKey}
               </HomeButton>
-            ) : (
-              <HomeButton href={`/w/${personalWorkspaceId}/explore`} icon={<Users />} isSecondary>
-                {t.home.findTeam}
-              </HomeButton>
-            )}
-          </div>
-          {me.workspaces.length === 0 ? <p className="mt-3 text-[0.8125rem] text-subtle">{t.home.noTeamHint}</p> : null}
-          {teamPath && otherWorkspaces.length > 0 ? (
-            <nav aria-label={t.home.otherTeams} className="mt-4 flex max-w-xl flex-wrap items-center justify-center gap-2">
-              <span className="text-[0.8125rem] text-subtle">{t.home.otherTeams}</span>
-              {otherWorkspaces.map((workspace) => (
-                <Link
-                  key={workspace.id}
-                  href={toSharedHomePath(workspace.id)}
-                  className="rounded-full border border-border bg-card px-3 py-1 text-[0.8125rem] text-foreground hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                >
-                  {workspace.name}
-                </Link>
-              ))}
-            </nav>
-          ) : null}
+            </div>
+          </section>
+          <WorkspaceOverview
+            workspaces={me.workspaces}
+            pendingJoins={me.pendingJoins}
+            lastSharedPath={me.lastSharedPath}
+            explorePath={`/w/${personalWorkspaceId}/explore`}
+          />
         </div>
       </main>
     </>
   );
 }
 
-function HomeButton({
-  href,
-  icon,
-  isSecondary,
-  children,
-}: {
-  href: string;
-  icon: ReactNode;
-  isSecondary?: boolean;
-  children: ReactNode;
-}) {
+function HomeButton({ href, icon, children }: { href: string; icon: ReactNode; children: ReactNode }) {
   return (
     <Link
       href={href}
-      className={cn(
-        "inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-lg px-4 text-[0.9375rem] font-medium whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none [&_svg]:size-4.5",
-        isSecondary
-          ? "border border-border bg-card text-foreground hover:bg-hover"
-          : "bg-primary text-primary-foreground hover:bg-primary-strong",
-      )}
+      className="mt-5 inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-primary px-5 text-[0.9375rem] font-medium whitespace-nowrap text-primary-foreground transition-colors hover:bg-primary-strong focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none [&_svg]:size-4.5"
     >
       {icon}
       {children}

@@ -12,6 +12,7 @@ import { McpSaveTokenStep } from "./McpSaveTokenStep";
 import { McpSetupStepCard } from "./McpSetupStepCard";
 import { McpStepper } from "./McpStepper";
 import { McpTryStep } from "./McpTryStep";
+import type { TokenShell } from "../utils/mcp-config";
 import {
   MCP_SETUP_STEPS,
   toNextPosition,
@@ -22,9 +23,15 @@ import {
   type McpSetupStep,
 } from "../utils/mcp-setup-step";
 
+function toDefaultShell(): TokenShell {
+  if (typeof navigator === "undefined") return "unix";
+  return /windows/i.test(navigator.userAgent) ? "windows" : "unix";
+}
+
 export function McpSetupGuide({ serverUrl, hasLiveToken }: { serverUrl: string; hasLiveToken: boolean }) {
   const [position, setPosition] = useState<McpGuidePosition>(() => toStartStep(hasLiveToken));
   const [created, setCreated] = useState<CreatedTokenView | null>(null);
+  const [shell, setShell] = useState<TokenShell>(toDefaultShell);
 
   const handleCreated = (view: CreatedTokenView) => {
     setCreated(view);
@@ -36,9 +43,9 @@ export function McpSetupGuide({ serverUrl, hasLiveToken }: { serverUrl: string; 
       case "createToken":
         return <AccessTokenForm onCreated={handleCreated} />;
       case "saveToken":
-        return <McpSaveTokenStep created={created} />;
+        return <McpSaveTokenStep created={created} shell={shell} onShellChange={setShell} />;
       case "connectHarness":
-        return <McpHarnessStep serverUrl={serverUrl} token={created?.token ?? null} />;
+        return <McpHarnessStep serverUrl={serverUrl} token={created?.token ?? null} shell={shell} />;
       case "tryIt":
         return <McpTryStep />;
     }

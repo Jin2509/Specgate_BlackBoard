@@ -67,6 +67,16 @@ def revoke(session: Session, row: m.ApiToken) -> None:
         session.commit()
 
 
+def delete_revoked(session: Session, user_id: str) -> int:
+    """Drop the owner's revoked tokens for good, so the list keeps only tokens that still work. Returns the count."""
+    rows = session.scalars(select(m.ApiToken).where(m.ApiToken.user_id == user_id,
+                                                    m.ApiToken.revoked_at.is_not(None))).all()
+    for row in rows:
+        session.delete(row)
+    session.commit()
+    return len(rows)
+
+
 def has_scope(row: m.ApiToken, scope: str) -> bool:
     """True when the token carries that scope. Checked on every request that is not a plain read."""
     return scope in (row.scopes or "").split(",")

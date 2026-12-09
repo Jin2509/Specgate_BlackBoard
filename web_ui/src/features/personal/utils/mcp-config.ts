@@ -10,18 +10,14 @@ export type TokenShell = (typeof TOKEN_SHELLS)[number];
 
 const MCP_SERVER_NAME = "specgate";
 
-/** A project `.mcp.json` for Claude Code; the token stays in the environment so the file is safe to commit. */
-export function toClaudeCodeMcpConfig(serverUrl: string): string {
-  const config = {
-    mcpServers: {
-      [MCP_SERVER_NAME]: {
-        type: "http",
-        url: serverUrl,
-        headers: { Authorization: `Bearer \${${MCP_TOKEN_ENV_NAME}}` },
-      },
-    },
-  };
-  return JSON.stringify(config, null, 2);
+/** The shell's way of reading the token variable, so a pasted command never carries the token itself. */
+function toTokenVariable(shell: TokenShell): string {
+  return shell === "windows" ? `$env:${MCP_TOKEN_ENV_NAME}` : `$${MCP_TOKEN_ENV_NAME}`;
+}
+
+/** A one-line `claude mcp add` for every project on this computer; the shell fills in the token when it runs. */
+export function toClaudeCodeAddCommand(serverUrl: string, shell: TokenShell): string {
+  return `claude mcp add --transport http --scope user ${MCP_SERVER_NAME} ${serverUrl} --header "Authorization: Bearer ${toTokenVariable(shell)}"`;
 }
 
 /** A `~/.cursor/mcp.json` entry; Cursor reads environment variables through `${env:NAME}`. */
@@ -49,10 +45,18 @@ export function toLobeHubMcpFields(serverUrl: string, token: string | null): str
   return [`URL: ${serverUrl}`, `Authorization: Bearer ${token ?? MCP_TOKEN_PLACEHOLDER}`].join("\n");
 }
 
-export function toHarnessMcpConfig(harness: McpHarness, serverUrl: string, token: string | null): string {
+export interface HarnessSetupOptions {
+  harness: McpHarness;
+  serverUrl: string;
+  token: string | null;
+  shell: TokenShell;
+}
+
+/** The command or configuration a person copies to add SpecGate to the chosen harness. */
+export function toHarnessSetup({ harness, serverUrl, token, shell }: HarnessSetupOptions): string {
   switch (harness) {
     case "claudeCode":
-      return toClaudeCodeMcpConfig(serverUrl);
+      return toClaudeCodeAddCommand(serverUrl, shell);
     case "cursor":
       return toCursorMcpConfig(serverUrl);
     case "codex":
@@ -67,4 +71,9 @@ export function toTokenEnvCommand(shell: TokenShell, token: string | null): stri
   const value = token ?? MCP_TOKEN_PLACEHOLDER;
   if (shell === "windows") return `setx ${MCP_TOKEN_ENV_NAME} "${value}"`;
   return `echo 'export ${MCP_TOKEN_ENV_NAME}="${value}"' >> ~/.zshrc && source ~/.zshrc`;
+}
+
+/** Prints the saved token in a new terminal, so a blank line shows the save did not take. */
+export function toTokenCheckCommand(shell: TokenShell): string {
+  return `echo ${toTokenVariable(shell)}`;
 }

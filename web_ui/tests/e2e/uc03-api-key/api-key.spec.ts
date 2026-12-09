@@ -1,5 +1,5 @@
 // Covers UC03: saving, rejecting, replacing and deleting the API key, and choosing a model.
-import { format, t } from "@/lib/i18n";
+import { t } from "@/lib/i18n";
 
 import { INVALID_API_KEY, QUOTA_API_KEY, VALID_API_KEY } from "../fixtures/backend-api";
 import { expect, test } from "../fixtures/test";
@@ -110,5 +110,5 @@ test("should recognise the provider from the key prefix", { tag: "@TC-UC03-04" }
 
   await page.locator("#api-key").fill("sk-ant-e2e-detected-key-aaaaaaaa1234");
 
-  await expect(page.getByText(format(t.personal.keyDetected, { provider: "Anthropic" }))).toBeVisible();
+  await expect(page.getByText("Anthropic", { exact: true })).toBeVisible();
 });

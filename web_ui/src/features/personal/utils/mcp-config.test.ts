@@ -3,24 +3,26 @@ import { describe, expect, it } from "vitest";
 
 import {
   MCP_HARNESSES,
-  toClaudeCodeMcpConfig,
+  toClaudeCodeAddCommand,
   toCodexMcpConfig,
   toCursorMcpConfig,
-  toHarnessMcpConfig,
+  toHarnessSetup,
   toLobeHubMcpFields,
+  toTokenCheckCommand,
   toTokenEnvCommand,
 } from "./mcp-config";
 
 const SERVER_URL = "https://example.test/mcp";
 
-describe("toClaudeCodeMcpConfig", () => {
-  it("should point at the server and read the token from the environment", () => {
-    const config = JSON.parse(toClaudeCodeMcpConfig(SERVER_URL));
-    expect(config.mcpServers.specgate).toEqual({
-      type: "http",
-      url: SERVER_URL,
-      headers: { Authorization: "Bearer ${SPECGATE_TOKEN}" },
-    });
+describe("toClaudeCodeAddCommand", () => {
+  it("should add the server for every project and read the token from the unix shell", () => {
+    expect(toClaudeCodeAddCommand(SERVER_URL, "unix")).toBe(
+      `claude mcp add --transport http --scope user specgate ${SERVER_URL} --header "Authorization: Bearer $SPECGATE_TOKEN"`,
+    );
+  });
+
+  it("should read the token through the powershell env syntax on windows", () => {
+    expect(toClaudeCodeAddCommand(SERVER_URL, "windows")).toContain('"Authorization: Bearer $env:SPECGATE_TOKEN"');
   });
 });
 
@@ -52,15 +54,33 @@ describe("toLobeHubMcpFields", () => {
   });
 });
 
-describe("toHarnessMcpConfig", () => {
+describe("toHarnessSetup", () => {
   it("should include the server address for every harness", () => {
-    for (const harness of MCP_HARNESSES) expect(toHarnessMcpConfig(harness, SERVER_URL, null)).toContain(SERVER_URL);
+    for (const harness of MCP_HARNESSES) {
+      expect(toHarnessSetup({ harness, serverUrl: SERVER_URL, token: null, shell: "unix" })).toContain(SERVER_URL);
+    }
   });
 
-  it("should never put the token into a file-based configuration", () => {
+  it("should never put the token into a command or file-based configuration", () => {
     for (const harness of ["claudeCode", "cursor", "codex"] as const) {
-      expect(toHarnessMcpConfig(harness, SERVER_URL, "sgt_secret")).not.toContain("sgt_secret");
+      expect(toHarnessSetup({ harness, serverUrl: SERVER_URL, token: "sgt_secret", shell: "unix" })).not.toContain("sgt_secret");
     }
+  });
+
+  it("should follow the chosen shell for the claude code command", () => {
+    expect(toHarnessSetup({ harness: "claudeCode", serverUrl: SERVER_URL, token: null, shell: "windows" })).toContain(
+      "$env:SPECGATE_TOKEN",
+    );
+  });
+});
+
+describe("toTokenCheckCommand", () => {
+  it("should print the variable on unix", () => {
+    expect(toTokenCheckCommand("unix")).toBe("echo $SPECGATE_TOKEN");
+  });
+
+  it("should print the variable through the powershell env syntax on windows", () => {
+    expect(toTokenCheckCommand("windows")).toBe("echo $env:SPECGATE_TOKEN");
   });
 });
 

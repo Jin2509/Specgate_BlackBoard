@@ -1,5 +1,5 @@
 "use client";
-// Lets the person pick their coding tool and shows where to paste its ready-made MCP configuration.
+// Lets the person pick their coding tool, then shows how to add SpecGate to it, restart it and see that it connected.
 import { useState } from "react";
 
 import { CopyButton } from "@/components/CopyButton";
@@ -8,11 +8,11 @@ import { t } from "@/lib/i18n";
 
 import { CopyableSnippet } from "./CopyableSnippet";
 import { McpSubStep } from "./McpSubStep";
-import { MCP_HARNESSES, toHarnessMcpConfig, type McpHarness } from "../utils/mcp-config";
+import { MCP_HARNESSES, toHarnessSetup, type McpHarness, type TokenShell } from "../utils/mcp-config";
 
 const HARNESS_OPTIONS = MCP_HARNESSES.map((harness) => ({ value: harness, label: t.mcpGuide.harnesses[harness] }));
 
-export function McpHarnessStep({ serverUrl, token }: { serverUrl: string; token: string | null }) {
+export function McpHarnessStep({ serverUrl, token, shell }: { serverUrl: string; token: string | null; shell: TokenShell }) {
   const [harness, setHarness] = useState<McpHarness>("claudeCode");
 
   return (
@@ -27,15 +27,19 @@ export function McpHarnessStep({ serverUrl, token }: { serverUrl: string; token:
           itemClassName="px-3 py-1 text-[0.8125rem]"
         />
       </McpSubStep>
-      <McpSubStep number={2} title={t.mcpGuide.pasteTitle}>
+      <McpSubStep number={2} title={t.mcpGuide.harnessActionTitles[harness]}>
         <p className="text-[0.8125rem] leading-relaxed text-muted-foreground">{t.mcpGuide.harnessWhere[harness]}</p>
         <CopyableSnippet
-          label={`${t.mcpGuide.configLabel} · ${t.mcpGuide.harnesses[harness]}`}
-          code={toHarnessMcpConfig(harness, serverUrl, token)}
+          label={`${t.mcpGuide.harnessSnippetLabels[harness]} · ${t.mcpGuide.harnesses[harness]}`}
+          code={toHarnessSetup({ harness, serverUrl, token, shell })}
+          testId="mcp-harness-setup"
         />
       </McpSubStep>
       <McpSubStep number={3} title={t.mcpGuide.restartTitle}>
-        <p className="text-[0.8125rem] leading-relaxed text-muted-foreground">{t.mcpGuide.restartHint}</p>
+        <p className="text-[0.8125rem] leading-relaxed text-muted-foreground">{t.mcpGuide.restartHints[harness]}</p>
+      </McpSubStep>
+      <McpSubStep number={4} title={t.mcpGuide.verifyTitle}>
+        <p className="text-[0.8125rem] leading-relaxed text-muted-foreground">{t.mcpGuide.verifyHints[harness]}</p>
       </McpSubStep>
       <div className="grid gap-1.5 border-t border-border pt-4">
         <p className="text-xs font-semibold text-subtle">{t.accessTokens.serverAddress}</p>
