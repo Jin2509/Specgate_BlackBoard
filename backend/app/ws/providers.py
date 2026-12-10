@@ -1,12 +1,14 @@
 """LLM gateway: list models (key check), stream a chat, complete once. Two adapters (Anthropic, OpenAI-style).
 
 The API key is only a function argument: never logged, stored in plain text or put into an error message.
-Provider error bodies may echo the key, so errors map to fixed Vietnamese messages (NFR-08).
+Provider error bodies may echo the key, so errors map to fixed Vietnamese messages (NFR-08); the server log
+gets the status and the body with the key removed.
 With settings.llm_fake the gateway is a deterministic agent for dev and CI (no network).
 """
 
 import asyncio
 import ipaddress
+import logging
 import re
 import json
 import socket
@@ -64,12 +66,23 @@ OAUTH_ONLY_ENDPOINT = "expected oauth 2 access token"
 
 
 class ProviderError(Exception):
-    """`code`: invalid-key | quota | network | timeout | model | context | bad-url | provider. Message is safe to show."""
+    """`code`: invalid-key | quota | network | timeout | model | context | bad-url | provider | overloaded. Message is safe
+    to show; `transient` marks a failure worth retrying."""
 
     def __init__(self, code: str, message: str):
         super().__init__(message)
         self.code, self.message = code, message
+        self.transient = False
 
+
+logger = logging.getLogger(__name__)
+
+# Server-side failures that usually pass: worth asking again before any text has arrived.
+TRANSIENT_STATUSES = (500, 502, 503, 504, 529)
+OVERLOADED_STATUSES = (503, 529)
+RETRY_DELAYS_S = (1.0, 3.0)
+ERROR_LOG_MAX_CHARS = 500
+KEY_LIKE = re.compile(r"(AIza|AQ\.|sk-|gsk_|xai-)[A-Za-z0-9_\-.]+")
 
 MESSAGES = {
     "invalid-key": "Nhà cung cấp từ chối key này. Kiểm tra lại key.",
@@ -81,6 +94,7 @@ MESSAGES = {
                "có ngữ cảnh lớn hơn.",
     "bad-url": "Địa chỉ API không hợp lệ. Dùng dạng https://…/v1.",
     "provider": "Nhà cung cấp đang lỗi. Thử lại sau.",
+    "overloaded": "Mô hình đang quá tải ở phía nhà cung cấp. Thử lại sau ít phút hoặc đổi mô hình khác.",
 }
 
 
@@ -147,6 +161,11 @@ def _is_private(host: str) -> bool:
     return False
 
 
+def _log_error(status: object, body: str, api_key: str) -> None:
+    safe = KEY_LIKE.sub("<key>", body.replace(api_key, "<key>") if api_key else body)
+    logger.warning("provider error status=%s body=%s", status, " ".join(safe.split())[:ERROR_LOG_MAX_CHARS])
+
+
 def _status_error(status: int, body: str = "") -> ProviderError:
     low = body.lower()
     if status == 401 and OAUTH_ONLY_ENDPOINT in low:
@@ -164,7 +183,17 @@ def _status_error(status: int, body: str = "") -> ProviderError:
     if status in (400, 413) and ("context" in low or "too long" in low or "reduce the length" in low
                                  or "maximum" in low and "token" in low):
         return fail("context")
-    return fail("provider")
+    error = fail("overloaded" if status in OVERLOADED_STATUSES else "provider")
+    error.transient = status in TRANSIENT_STATUSES
+    return error
+
+
+def _inline_error(error: object, api_key: str) -> ProviderError:
+    """An error sent inside a stream that already answered 200."""
+    status = error.get("code") if isinstance(error, dict) else None
+    body = json.dumps(error, ensure_ascii=False)
+    _log_error(status, body, api_key)
+    return _status_error(status, body) if isinstance(status, int) else fail("provider")
 
 
 def _fake_check(api_key: str) -> None:
@@ -197,6 +226,7 @@ async def list_models(t: Target) -> list[str]:
     except httpx.HTTPError:
         raise fail("network") from None
     if r.status_code >= 400:
+        _log_error(r.status_code, r.text[:2000], t.api_key)
         raise _status_error(r.status_code, r.text[:2000])
     try:
         ids = [str(item["id"]).removeprefix(GEMINI_MODEL_PREFIX) for item in r.json()["data"]]
@@ -344,6 +374,7 @@ async def stream_chat(t: Target, model: str, system: str | list[str], messages: 
             try:
                 if r.status_code >= 400:
                     body = (await r.aread()).decode(errors="replace")[:2000]
+                    _log_error(r.status_code, body, t.api_key)
                     raise _status_error(r.status_code, body)
                 async for line in r.aiter_lines():
                     if not line.startswith("data:"):
@@ -355,6 +386,8 @@ async def stream_chat(t: Target, model: str, system: str | list[str], messages: 
                         event = json.loads(data)
                     except json.JSONDecodeError:
                         continue
+                    if t.provider != "anthropic" and isinstance(event, dict) and event.get("error"):
+                        raise _inline_error(event["error"], t.api_key)
                     if usage is not None:
                         read_usage(t.provider, event, usage)
                     delta = _delta(t.provider, event)
@@ -392,17 +425,26 @@ def to_shorter_histories(messages: list[dict]) -> list[list[dict]]:
 async def stream_chat_fitting(t: Target, model: str, system: str | list[str], messages: list[dict], *,
                               usage: Usage | None = None) -> AsyncIterator[str]:
     """Like stream_chat, but when the model's context window is full the oldest turns are dropped and the call is
-    retried, as chat apps do. The question is always sent; a retry happens only before any text arrived."""
+    retried, as chat apps do, and a transient server failure is retried after a short wait. The question is always
+    sent; a retry happens only before any text arrived."""
     attempts = [messages, *to_shorter_histories(messages)]
-    for index, attempt in enumerate(attempts):
+    delays = list(RETRY_DELAYS_S)
+    index = 0
+    while True:
         has_started = False
         try:
-            async for delta in stream_chat(t, model, system, attempt, usage=usage):
+            async for delta in stream_chat(t, model, system, attempts[index], usage=usage):
                 has_started = True
                 yield delta
             return
         except ProviderError as e:
-            if e.code != "context" or has_started or index == len(attempts) - 1:
+            if has_started:
+                raise
+            if e.code == "context" and index < len(attempts) - 1:
+                index += 1
+            elif e.transient and delays:
+                await asyncio.sleep(delays.pop(0))
+            else:
                 raise
 
 

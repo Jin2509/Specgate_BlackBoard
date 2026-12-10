@@ -74,6 +74,7 @@ async function ConversationPageContent({ params }: PageProps<"/w/[workspaceId]/c
           conversationId={conversation.id}
           turns={conversation.turns.map((turn) => ({ ...turn, at: toClock(turn.at) }))}
           model={me.key.model}
+          models={me.key.models}
           linkName={linkName}
           marks={conversation.highlights}
           documents={conversation.documents}

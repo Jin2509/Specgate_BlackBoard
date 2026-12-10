@@ -25,6 +25,7 @@ import { ChatSelectionBar, type SelectionTip } from "./ChatSelectionBar";
 import { ChatTurnRow } from "./ChatTurnRow";
 import { DirectSendDialog } from "./DirectSendDialog";
 import { DocumentChips } from "./DocumentChips";
+import { ModelPicker } from "./ModelPicker";
 import { NewChatContextSelect } from "./NewChatContextSelect";
 import { createConversation, type HighlightDisposal } from "../api/conversation-actions";
 import { uploadDocument } from "../api/document-upload";
@@ -58,6 +59,7 @@ export function ChatScreen({
   conversationId,
   turns: serverTurns,
   model,
+  models,
   linkName,
   linkOptions = [],
   marks = [],
@@ -69,6 +71,8 @@ export function ChatScreen({
   /** Saved turns, with `at` already formatted on the server. */
   turns: Turn[];
   model: string;
+  /** Models the key can use, for the picker in the composer. */
+  models: string[];
   /** Name of the shared workspace serving as this conversation's team context. */
   linkName?: string;
   /** For a new conversation: the shared workspaces to pick a team context from before the first question. */
@@ -417,6 +421,7 @@ export function ChatScreen({
               <NewChatContextSelect value={newLinkId} onChange={setNewLinkId} options={linkOptions} />
             ) : null}
             <p className="flex-1 truncate px-1 text-xs text-subtle">{toHintText()}</p>
+            <ModelPicker key={model} models={models} value={model} isDisabled={isBusy} />
             {isPending ? (
               <button
                 type="button"

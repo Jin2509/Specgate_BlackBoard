@@ -37,6 +37,7 @@ async function NewChatPageContent({ params }: PageProps<"/w/[workspaceId]/chat">
         home={home}
         turns={[]}
         model={me.key.model}
+        models={me.key.models}
         linkOptions={me.workspaces.map((shared) => ({ id: shared.id, name: shared.name }))}
       />
     </PageLayout>

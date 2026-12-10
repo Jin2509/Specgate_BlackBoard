@@ -1,5 +1,5 @@
 "use client";
-// Shows the personal agent (provider, key, model) and reveals the key form only when the user chooses to change it.
+// Shows the personal agent (provider, key) and reveals the key form only when the user chooses to change it.
 import { KeyRound, Trash2 } from "lucide-react";
 import { useState, useTransition } from "react";
 
@@ -11,7 +11,6 @@ import { showErrorToast } from "@/stores/toast-store";
 import type { ProviderKey, ProviderKind } from "@/types/agent";
 
 import { KeyForm } from "./KeyForm";
-import { ModelPicker } from "./ModelPicker";
 import { deleteKey } from "../api/key-actions";
 
 const PROVIDER_LABELS: Record<ProviderKind, string> = {
@@ -67,9 +66,6 @@ export function KeySettings({
                   <Trash2 />
                 </Button>
               </div>
-            </div>
-            <div className="border-t border-border px-4 py-3">
-              <ModelPicker models={providerKey.models} value={providerKey.model} />
             </div>
           </div>
         </SettingsSection>
