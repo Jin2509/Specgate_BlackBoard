@@ -16,7 +16,7 @@ import httpx
 from fastapi import APIRouter, Depends, Query, Response
 from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, Field
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.config import settings
@@ -74,6 +74,20 @@ def upsert_identity(s: Session, provider: str, subject: str, login: str, display
     s.add(m.Member(workspace_id=ws.id, user_id=user.id, role="owner"))
     s.commit()
     return user, True
+
+
+def link_email_identity(s: Session, email: str) -> bool:
+    """Whether the proven address has an account; one made with Google under it gains an email identity."""
+    if s.scalar(select(m.OAuthAccount).where(m.OAuthAccount.provider == EMAIL_PROVIDER,
+                                             m.OAuthAccount.subject == email)):
+        return True
+    google = s.scalar(select(m.OAuthAccount)
+                      .where(m.OAuthAccount.provider == "google", func.lower(m.OAuthAccount.login) == email)
+                      .order_by(m.OAuthAccount.id).limit(1))
+    if not google:
+        return False
+    s.add(m.OAuthAccount(provider=EMAIL_PROVIDER, subject=email, login=email, user_id=google.user_id))
+    return True
 
 
 def set_session_cookie(resp: Response, token: str) -> None:
@@ -213,8 +227,7 @@ def create_email_session(body: EmailSessionRequest, response: Response, s: Sessi
     display name answers 409 NAME_REQUIRED and keeps the code, so the user can add the name and send it again."""
     email = _to_email(body.email)
     row = email_codes.check(s, email, body.code)
-    known = s.scalar(select(m.OAuthAccount).where(m.OAuthAccount.provider == EMAIL_PROVIDER,
-                                                  m.OAuthAccount.subject == email))
+    known = link_email_identity(s, email)
     name = " ".join((body.displayName or "").split())
     if not known and not name:
         raise ApiError(409, "Email này chưa có tài khoản. Nhập tên hiển thị để tạo.", "NAME_REQUIRED")

@@ -21,7 +21,7 @@ import { BoardColumn } from "./BoardColumn";
 import { BoardFooter } from "./BoardFooter";
 import { DecideDialog } from "./DecideDialog";
 import { DecisionComposeDialog } from "./DecisionComposeDialog";
-import { updateIdeaDecision, updateIdeaToDiscussing } from "../api/board-actions";
+import { createIdeaComment, updateIdeaDecision, updateIdeaToDiscussing } from "../api/board-actions";
 
 /** Only the owner decides, rejects or moves ideas, and turns a decided idea into tasks. */
 export function BoardView({
@@ -96,6 +96,7 @@ export function BoardView({
               tasksHref={tasksHref}
               onSelect={isOwner ? setSelectedId : undefined}
               onCreateTask={isOwner ? setIdeaForTask : undefined}
+              onCreateComment={(number, text) => createIdeaComment(workspaceId, number, text)}
             />
           ))}
         </div>

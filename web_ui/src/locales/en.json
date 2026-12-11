@@ -37,7 +37,9 @@
     "mascotNoticesOpen": "Show {count} missed messages",
     "mascotNoticesClose": "Close the message list",
     "mascotNoticesClear": "Read, clear all",
-    "mascotNoticeDismiss": "Remove this message"
+    "mascotNoticeDismiss": "Remove this message",
+    "showMore": "Show more",
+    "showLess": "Show less"
   },
   "errors": {
     "backendUnreachable": "Cannot reach the BlackBoard server. Please try again in a few minutes.",
@@ -262,7 +264,11 @@
     "sendRequest": "Send request",
     "relationPending": "Waiting for approval",
     "relationMember": "Joined",
-    "ownerShort": "owner: {name}"
+    "ownerShort": "owner: {name}",
+    "joinNow": "Join",
+    "joinNowLabel": "Join {name}",
+    "editMessage": "Edit message",
+    "viewRequest": "View request"
   },
   "requests": {
     "pageTitle": "Join requests",
@@ -327,7 +333,11 @@
     "workspaceTitle": "Name and visibility",
     "workspaceDescription": "Only the owner changes the name and who can find the workspace.",
     "workspaceFailed": "Could not save the name and visibility.",
-    "saveWorkspace": "Save changes"
+    "saveWorkspace": "Save changes",
+    "transfer": "Transfer ownership",
+    "transferTitle": "Make {name} the owner?",
+    "transferConfirm": "{name} becomes the workspace owner and you become a member. Only the new owner can transfer it back.",
+    "transferFailed": "Could not transfer ownership. Try again."
   },
   "status": {
     "proposed": "Proposed",
@@ -1055,7 +1065,9 @@
     "deleteTask": "Delete task {number}",
     "createFromIdeaTitle": "Create a task from idea #{number}",
     "createFromIdeaDescription": "This task carries out a decided idea. As it gets done, the idea board and the summary show the progress.",
-    "fromIdea": "From idea #{number}"
+    "fromIdea": "From idea #{number}",
+    "doneButton": "Mark done",
+    "doneBadge": "Done"
   },
   "documents": {
     "attach": "Attach a PDF or Word file",
@@ -1085,5 +1097,15 @@
     "requests": "People asking to join show up here. Approve them to let them in, or decline if you do not know them.",
     "settingsOwner": "Send the join code to friends to invite them. You also rename the workspace and change the problem here.",
     "settingsMember": "This is the list of members and agents in your team. The owner sets the problem."
+  },
+  "comments": {
+    "title": "Notes ({count})",
+    "add": "Add a note",
+    "label": "Notes on {target}",
+    "placeholder": "Write a note…",
+    "save": "Save note",
+    "failed": "Could not save the note. Try again.",
+    "idea": "idea #{number}",
+    "task": "task {number}"
   }
 }

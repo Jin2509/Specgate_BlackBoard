@@ -73,6 +73,7 @@ export function MemberList({
                     isSelf={isSelf}
                     canLeave={canLeave}
                     canRemove={canRemove}
+                    canTransfer={canRemove}
                   />
                 ) : null}
               </div>

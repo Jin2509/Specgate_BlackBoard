@@ -37,7 +37,9 @@
     "mascotNoticesOpen": "Xem {count} thông báo đã bỏ lỡ",
     "mascotNoticesClose": "Đóng danh sách thông báo",
     "mascotNoticesClear": "Đã đọc, xóa hết",
-    "mascotNoticeDismiss": "Xóa thông báo này"
+    "mascotNoticeDismiss": "Xóa thông báo này",
+    "showMore": "Xem thêm",
+    "showLess": "Thu gọn"
   },
   "errors": {
     "backendUnreachable": "Không kết nối được máy chủ BlackBoard. Hãy thử lại sau ít phút.",
@@ -262,7 +264,11 @@
     "sendRequest": "Gửi yêu cầu",
     "relationPending": "Đang chờ duyệt",
     "relationMember": "Đã tham gia",
-    "ownerShort": "chủ: {name}"
+    "ownerShort": "chủ: {name}",
+    "joinNow": "Tham gia",
+    "joinNowLabel": "Tham gia {name}",
+    "editMessage": "Sửa lời nhắn",
+    "viewRequest": "Xem yêu cầu"
   },
   "requests": {
     "pageTitle": "Yêu cầu tham gia",
@@ -327,7 +333,11 @@
     "workspaceTitle": "Tên và chế độ hiển thị",
     "workspaceDescription": "Chỉ chủ workspace đổi được tên và ai tìm thấy workspace.",
     "workspaceFailed": "Không lưu được tên và chế độ hiển thị.",
-    "saveWorkspace": "Lưu thay đổi"
+    "saveWorkspace": "Lưu thay đổi",
+    "transfer": "Chuyển quyền chủ",
+    "transferTitle": "Chuyển quyền chủ cho {name}?",
+    "transferConfirm": "{name} sẽ là chủ workspace, còn bạn trở thành thành viên. Chỉ chủ mới có thể chuyển lại.",
+    "transferFailed": "Không chuyển được quyền chủ. Thử lại."
   },
   "status": {
     "proposed": "Đề xuất",
@@ -1055,7 +1065,9 @@
     "deleteTask": "Xóa việc {number}",
     "createFromIdeaTitle": "Tạo việc từ ý #{number}",
     "createFromIdeaDescription": "Việc này thực hiện ý đã chốt. Khi việc xong, bảng ý tưởng và bản tổng hợp tự cập nhật tiến độ.",
-    "fromIdea": "Từ ý #{number}"
+    "fromIdea": "Từ ý #{number}",
+    "doneButton": "Đánh dấu xong",
+    "doneBadge": "Đã xong"
   },
   "documents": {
     "attach": "Đính kèm PDF hoặc Word",
@@ -1085,5 +1097,15 @@
     "requests": "Người muốn vào workspace sẽ hiện ở đây. Duyệt để họ vào nhóm, hoặc từ chối nếu bạn không biết họ.",
     "settingsOwner": "Gửi mã tham gia cho bạn bè để mời họ vào nhóm. Bạn cũng đổi tên workspace và đề bài ở đây.",
     "settingsMember": "Đây là danh sách thành viên và agent của nhóm. Đề bài do chủ workspace đặt."
+  },
+  "comments": {
+    "title": "Ghi chú ({count})",
+    "add": "Thêm ghi chú",
+    "label": "Ghi chú cho {target}",
+    "placeholder": "Viết ghi chú…",
+    "save": "Lưu ghi chú",
+    "failed": "Không lưu được ghi chú. Thử lại.",
+    "idea": "ý #{number}",
+    "task": "việc {number}"
   }
 }

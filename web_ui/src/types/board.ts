@@ -1,4 +1,5 @@
 // Defines the idea board, its cards and the brief built from it.
+import type { Comment, CommentView } from "./comment";
 import type { Profile } from "./profile";
 import type { TaskStatus } from "./task";
 
@@ -37,12 +38,14 @@ export interface BoardItem {
   /** Decided ideas only: the tasks that carry the idea out and how many are done. */
   tasks?: IdeaTask[];
   progress?: IdeaProgress;
+  comments?: Comment[];
 }
 
 /** A board item whose times were formatted on the server, so client components never format dates. */
 export interface BoardCard extends BoardItem {
   atLabel: string;
   decidedAtLabel?: string;
+  comments?: CommentView[];
 }
 
 export interface Board {

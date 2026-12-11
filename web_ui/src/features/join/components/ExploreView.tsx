@@ -1,5 +1,5 @@
 "use client";
-// Lets a person find shared workspaces: enter a join code, search, and ask to join the selected one.
+// Lets a person find shared workspaces: enter a join code, search, and ask to join straight from a card.
 import { Compass, Search, TriangleAlert } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
@@ -9,12 +9,12 @@ import { PageLayout } from "@/components/PageLayout";
 import { format, t } from "@/lib/i18n";
 import type { ExploreCard } from "@/types/join";
 
+import { ExploreCardItem } from "./ExploreCardItem";
 import { JoinCodeForm } from "./JoinCodeForm";
 import { JoinRequestForm } from "./JoinRequestForm";
-import { WorkspaceCardButton } from "./WorkspaceCardButton";
 import { searchWorkspaces } from "../utils/search-workspaces";
 
-/** `preselected` is the workspace a non-member just tried to open; it is selected on the right. */
+/** `preselected` is the workspace a non-member just tried to open; its card is highlighted. */
 export function ExploreView({
   workspaces,
   preselected,
@@ -26,13 +26,12 @@ export function ExploreView({
   guide?: ReactNode;
 }) {
   const [query, setQuery] = useState("");
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [askingId, setAskingId] = useState<string | null>(null);
   const blockedWorkspace = preselected && preselected.relation !== "member" ? preselected : null;
   const allWorkspaces =
     preselected && !workspaces.some((workspace) => workspace.id === preselected.id) ? [preselected, ...workspaces] : workspaces;
-  const targetId = selectedId ?? blockedWorkspace?.id ?? allWorkspaces.find((workspace) => workspace.relation !== "member")?.id;
   const shownWorkspaces = searchWorkspaces(allWorkspaces, query);
-  const targetWorkspace = allWorkspaces.find((workspace) => workspace.id === targetId);
+  const askingWorkspace = allWorkspaces.find((workspace) => workspace.id === askingId);
 
   return (
     <PageLayout>
@@ -41,7 +40,7 @@ export function ExploreView({
         title={t.join.explorePageTitle}
         meta={format(t.join.exploreMeta, { count: workspaces.length })}
       />
-      <PageBody className="grid content-start gap-6 @4xl:grid-cols-[minmax(0,1fr)_380px]">
+      <PageBody className="flex flex-col gap-6">
         {guide}
         <div className="@container flex min-w-0 flex-col gap-4">
           {blockedWorkspace ? (
@@ -69,11 +68,11 @@ export function ExploreView({
           </div>
           <div className="grid gap-4 @lg:grid-cols-2 @4xl:grid-cols-3">
             {shownWorkspaces.map((workspace) => (
-              <WorkspaceCardButton
+              <ExploreCardItem
                 key={workspace.id}
                 workspace={workspace}
-                isSelected={workspace.id === targetId}
-                onSelect={() => setSelectedId(workspace.id)}
+                isHighlighted={workspace.id === blockedWorkspace?.id}
+                onAsk={() => setAskingId(workspace.id)}
               />
             ))}
           </div>
@@ -84,7 +83,7 @@ export function ExploreView({
           ) : null}
         </div>
 
-        {targetWorkspace ? <JoinRequestForm key={targetWorkspace.id} target={targetWorkspace} /> : null}
+        {askingWorkspace ? <JoinRequestForm target={askingWorkspace} onClose={() => setAskingId(null)} /> : null}
       </PageBody>
     </PageLayout>
   );

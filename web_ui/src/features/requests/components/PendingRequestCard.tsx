@@ -2,6 +2,7 @@
 import { Check, Compass, KeyRound, X } from "lucide-react";
 
 import { ActorAvatar } from "@/components/ActorAvatar";
+import { ExpandableText } from "@/components/ExpandableText";
 import { Button } from "@/components/ui/Button";
 import { t } from "@/lib/i18n";
 import type { JoinRequest } from "@/types/join";
@@ -15,7 +16,7 @@ export function PendingRequestCard({ joinRequest }: { joinRequest: JoinRequest }
     <section className="rounded-lg bg-card p-4">
       <div className="flex flex-wrap items-center gap-3">
         <ActorAvatar kind="human" initial={requester?.initial} />
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1 basis-64">
           <p className="text-sm">
             <span className="font-semibold text-sidebar-accent-foreground">{requester?.displayName ?? joinRequest.userId}</span>{" "}
             {t.requests.asksToJoin} <span className="text-xs text-subtle">{toDayClock(joinRequest.at)}</span>
@@ -32,7 +33,7 @@ export function PendingRequestCard({ joinRequest }: { joinRequest: JoinRequest }
             )}
           </p>
           {joinRequest.message ? (
-            <p className="text-[0.8125rem] text-muted-foreground italic">&ldquo;{joinRequest.message}&rdquo;</p>
+            <ExpandableText text={joinRequest.message} className="text-[0.8125rem] text-muted-foreground italic" />
           ) : null}
         </div>
         <form action={updateJoinRequest} className="ml-auto flex gap-2">

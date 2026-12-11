@@ -133,6 +133,11 @@ export async function updateTaskStatus(workspaceId: string, number: number, stat
   return runAction(() => callApi<Task>(`${toTasksPath(workspaceId)}/${number}/status`, { method: "PUT", body: { status } }));
 }
 
+/** Any member notes a subtask. */
+export async function createTaskComment(workspaceId: string, number: number, text: string): Promise<TaskOutcome> {
+  return runAction(() => callApi(`${toTasksPath(workspaceId)}/${number}/comments`, { method: "POST", body: { text } }));
+}
+
 export async function deleteTask(workspaceId: string, number: number): Promise<TaskOutcome> {
   return runAction(() => callApi(`${toTasksPath(workspaceId)}/${number}`, { method: "DELETE" }));
 }

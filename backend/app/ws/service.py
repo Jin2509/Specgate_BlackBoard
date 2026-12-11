@@ -709,6 +709,7 @@ def add_message(s: Session, ws: m.Workspace, ch: m.Channel, *, kind: str, sender
 EVENT_CHANNEL_ACTIVITY = "workspace.channel.updated"
 EVENT_JOIN_REQUEST = "join.request.changed"
 EVENT_MEMBERSHIP = "workspace.membership.changed"
+EVENT_BOARD = "workspace.board.changed"
 
 
 def publish(s: Session, msgs: list[m.Message]) -> None:
@@ -717,6 +718,11 @@ def publish(s: Session, msgs: list[m.Message]) -> None:
         broker.publish(channel_topic(msg.channel_id), {"type": "message", "message": message_out(s, msg)})
         broker.publish(workspace_topic(msg.workspace_id), {"type": EVENT_CHANNEL_ACTIVITY, "workspaceId": msg.workspace_id,
                                                            "channelId": msg.channel_id})
+
+
+def publish_board_change(workspace_id: str) -> None:
+    """Call after commit, so open idea and task boards of the workspace reload."""
+    broker.publish(workspace_topic(workspace_id), {"type": EVENT_BOARD, "workspaceId": workspace_id})
 
 
 def publish_join_request(s: Session, req: m.JoinRequest) -> None:

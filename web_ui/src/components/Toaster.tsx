@@ -42,15 +42,15 @@ export function Toaster() {
           }}
           onSwipeEnd={() => closedByPersonIds.current.add(toast.id)}
           className={cn(
-            "pointer-events-auto flex w-full items-end gap-2",
-            "data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-bottom-2",
+            "pointer-events-auto flex w-full items-start gap-2",
+            "data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-top-2",
             "data-[swipe=end]:animate-out data-[swipe=move]:translate-x-(--radix-toast-swipe-move-x)",
           )}
         >
           <MascotAvatar mood={toast.tone === "error" ? "worried" : "happy"} className="size-9 shrink-0" />
           <div
             className={cn(
-              "relative flex min-w-0 flex-1 items-start gap-1.5 rounded-2xl rounded-bl-sm border bg-popover py-2 pr-1.5 pl-3 text-[0.8125rem] text-popover-foreground shadow-lg",
+              "relative flex min-w-0 flex-1 items-start gap-1.5 rounded-2xl rounded-tl-sm border bg-popover py-2 pr-1.5 pl-3 text-[0.8125rem] text-popover-foreground shadow-lg",
               BORDER_CLASS_BY_TONE[toast.tone],
             )}
           >
@@ -78,8 +78,11 @@ export function Toaster() {
           </div>
         </Toast.Root>
       ))}
-      <MascotNoticeDock />
-      <Toast.Viewport className="pointer-events-none fixed right-0 bottom-0 z-[100] flex w-full max-w-sm flex-col gap-2 p-4 outline-none" />
+      {/* One column, so new toasts stack under the kept errors instead of covering them. */}
+      <div className="pointer-events-none fixed top-0 right-0 z-[100] flex max-h-dvh w-full max-w-sm flex-col items-end gap-2 p-4">
+        <MascotNoticeDock />
+        <Toast.Viewport className="flex w-full flex-col gap-2 outline-none" />
+      </div>
     </Toast.Provider>
   );
 }

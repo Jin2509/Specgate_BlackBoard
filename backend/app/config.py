@@ -1,5 +1,8 @@
 # Loads typed backend settings from the environment and .env file.
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+DEFAULT_SECRET_KEY = "dev-secret-change-me"
 
 
 class Settings(BaseSettings):
@@ -22,7 +25,7 @@ class Settings(BaseSettings):
     cors_origins: list[str] = ["http://localhost:3000"]
 
     # Signs session tokens and derives the key that encrypts stored API keys. MUST be set in production.
-    secret_key: str = "dev-secret-change-me"
+    secret_key: str = DEFAULT_SECRET_KEY
     # Fernet key (urlsafe base64, 32 bytes) for stored API keys; derived from secret_key when empty.
     key_encryption_key: str = ""
     session_ttl_days: int = 30
@@ -35,8 +38,8 @@ class Settings(BaseSettings):
     google_client_secret: str = ""
     github_client_id: str = ""
     github_client_secret: str = ""
-    # Dev/test only: POST /api/auth/dev-login stands in for the provider step (same as the UI's mock form).
-    auth_dev_login: bool = True
+    # Dev/test only: signs in to any registered account without proof of ownership, so it is off unless asked for.
+    auth_dev_login: bool = False
 
     # Email one-time codes, needed to sign in by email and to create accounts on the simulated provider screen.
     # Without smtp_host and smtp_from_address both are off. Port 465 uses implicit TLS, any other port STARTTLS.
@@ -75,6 +78,13 @@ class Settings(BaseSettings):
     document_size_max_bytes: int = 10 * 1024 * 1024
     document_chars_max: int = 60_000       # text kept per file, about 15k tokens
     documents_per_conversation_max: int = 5
+
+    @model_validator(mode="after")
+    def reject_public_default_secret(self) -> "Settings":
+        """Refuse to serve an https site with the published secret, which lets anyone forge a session."""
+        if self.frontend_url.startswith("https://") and self.secret_key == DEFAULT_SECRET_KEY:
+            raise ValueError("SECRET_KEY must be set when FRONTEND_URL is https.")
+        return self
 
 
 settings = Settings()

@@ -2,6 +2,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
+import { AutoRefresh } from "@/components/AutoRefresh";
 import { MascotTip } from "@/components/MascotTip";
 import { requireMe } from "@/features/auth/server";
 import { TaskBoardView } from "@/features/tasks";
@@ -27,20 +28,23 @@ async function TasksPageContent({ params }: PageProps<"/w/[workspaceId]/tasks">)
   const [workspace, me] = await Promise.all([requireSharedWorkspace(params), requireMe()]);
   const board = await pendingBoard;
   return (
-    <TaskBoardView
-      workspaceId={workspace.id}
-      board={{ locked: board.locked, tasks: toTaskViews(board.tasks, new Date()) }}
-      members={workspace.members}
-      viewerId={me.user.id}
-      isOwner={isOwner(workspace)}
-      joinCode={workspace.joinCode ?? null}
-      guide={
-        isOwner(workspace) ? (
-          <MascotTip id="tasksOwner" text={t.guide.tasksOwner} className="mb-6" />
-        ) : (
-          <MascotTip id="tasksMember" text={t.guide.tasksMember} className="mb-6" />
-        )
-      }
-    />
+    <>
+      <AutoRefresh eventType="workspace.board.changed" match={{ workspaceId: workspace.id }} />
+      <TaskBoardView
+        workspaceId={workspace.id}
+        board={{ locked: board.locked, tasks: toTaskViews(board.tasks, new Date()) }}
+        members={workspace.members}
+        viewerId={me.user.id}
+        isOwner={isOwner(workspace)}
+        joinCode={workspace.joinCode ?? null}
+        guide={
+          isOwner(workspace) ? (
+            <MascotTip id="tasksOwner" text={t.guide.tasksOwner} className="mb-6" />
+          ) : (
+            <MascotTip id="tasksMember" text={t.guide.tasksMember} className="mb-6" />
+          )
+        }
+      />
+    </>
   );
 }

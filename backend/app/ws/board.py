@@ -4,6 +4,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.errors import ApiError
+from app.ws import comments as cm
 from app.ws import models as m
 from app.ws import service as sv
 
@@ -101,6 +102,13 @@ def move_to_discussing(item: m.BoardItem, role: str) -> m.BoardItem:
     return item
 
 
+def comment_on_idea(s: Session, item: m.BoardItem, author: m.User, body: str) -> None:
+    """Any member writes under an idea in discussion; once decided or rejected its notes are kept as they are."""
+    if item.kind != "idea" or item.status != "discussing":
+        raise ApiError(409, f"Chỉ thêm ghi chú khi ý đang bàn; #{item.number} không ở cột đó.", "IDEA_NOT_DISCUSSING")
+    cm.create_comment(s, item.workspace_id, item.id, author.id, body)
+
+
 def require_decided_idea(s: Session, ws: m.Workspace, number: int) -> m.BoardItem:
     """A task carries out an idea only once the owner has decided it."""
     item = item_by_number(s, ws, number)
@@ -133,9 +141,11 @@ def board(s: Session, ws: m.Workspace) -> dict:
     items = list(s.scalars(select(m.BoardItem).where(m.BoardItem.workspace_id == ws.id).order_by(m.BoardItem.number)))
     ideas = [i for i in items if i.kind == "idea"]
     linked = tasks_by_idea(s, ws)
+    comments = cm.list_comments_by_target(s, ws.id)
 
     def item_out(i: m.BoardItem) -> dict:
-        return _with_tasks(sv.board_item_out(s, i), linked.get(i.number, []) if i.status == "decided" else None)
+        out = {**sv.board_item_out(s, i), "comments": comments.get(i.id, [])}
+        return _with_tasks(out, linked.get(i.number, []) if i.status == "decided" else None)
 
     return {
         # FR-50: four columns, the rejected one stays visible.

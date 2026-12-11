@@ -1,5 +1,5 @@
 "use client";
-// Docks the SpecGate robot in the corner holding the errors whose toast timed out, until the person reads them.
+// Docks the SpecGate robot in the top corner holding the errors whose toast timed out, until the person reads them.
 import { X } from "lucide-react";
 import { useState, useSyncExternalStore } from "react";
 
@@ -15,7 +15,7 @@ import {
 import { cn } from "@/utils/cn";
 
 const BUBBLE_CLASS_NAME =
-  "rounded-2xl rounded-br-sm border border-rejected-line bg-popover text-[0.8125rem] text-popover-foreground shadow-lg";
+  "rounded-2xl rounded-tr-sm border border-rejected-line bg-popover text-[0.8125rem] text-popover-foreground shadow-lg";
 const FOCUS_RING_CLASS_NAME = "focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
 
 export function MascotNoticeDock() {
@@ -35,7 +35,7 @@ export function MascotNoticeDock() {
       onKeyDown={(event) => {
         if (event.key === "Escape") setIsOpen(false);
       }}
-      className="fixed right-4 bottom-4 z-[90] flex max-w-sm items-end gap-2"
+      className="pointer-events-auto flex max-w-full items-start gap-2"
     >
       {isOpen ? (
         <div className={cn(BUBBLE_CLASS_NAME, "w-80 p-3")}>

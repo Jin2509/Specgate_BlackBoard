@@ -57,7 +57,7 @@ function renderBoard(tasks: TaskView[], isOwner: boolean) {
 }
 
 function rowOf(number: number) {
-  return screen.getByRole("checkbox", { name: format(t.tasks.markDone, { number }) }).closest("li")!;
+  return screen.getByText(format(t.tasks.number, { number }), { selector: "li p > span" }).closest("li")!;
 }
 
 function sectionOf(title: string) {

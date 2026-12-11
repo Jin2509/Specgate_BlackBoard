@@ -50,6 +50,13 @@ export async function updateIdeaDecision(input: {
   );
 }
 
+/** Any member notes an idea that is being discussed. */
+export async function createIdeaComment(workspaceId: string, number: number, text: string): Promise<BoardOutcome<null>> {
+  return runAction(t.comments.failed, () =>
+    callApi<null>(`${toBoardPath(workspaceId)}/${number}/comments`, { method: "POST", body: { text } }),
+  );
+}
+
 export async function updateIdeaToDiscussing(workspaceId: string, number: number): Promise<BoardOutcome<BoardItem>> {
   return runAction(t.board.discussFailed, () =>
     callApi<BoardItem>(`${toBoardPath(workspaceId)}/${number}/status`, { method: "PUT", body: { status: "discussing" } }),

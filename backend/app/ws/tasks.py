@@ -23,6 +23,7 @@ from sqlalchemy.orm import Session
 
 from app.errors import ApiError
 from app.ws import board as bd
+from app.ws import comments as cm
 from app.ws import models as m
 from app.ws import service as sv
 
@@ -75,12 +76,15 @@ def _clean_due(due_at: datetime | None) -> datetime | None:
     return due
 
 
-def task_out(s: Session, t: m.Task, numbers_by_id: dict[str, int] | None = None) -> dict:
+def task_out(s: Session, t: m.Task, numbers_by_id: dict[str, int] | None = None,
+             comments: dict[str, list[dict]] | None = None) -> dict:
     holder = sv.member_row(s, t.workspace_id, t.assignee_id) if t.assignee_id else None
     if t.parent_id and numbers_by_id is None:
         numbers_by_id = _numbers_by_id(s, t.workspace_id)
     parent_number = numbers_by_id.get(t.parent_id) if t.parent_id and numbers_by_id else None
-    return {"id": t.id, "number": t.number, "parentNumber": parent_number, "body": t.body, "status": t.status,
+    if comments is None:
+        comments = cm.list_comments_by_target(s, t.workspace_id) if t.parent_id else {}
+    return {"id": t.id, "number": t.number, "comments": comments.get(t.id, []), "parentNumber": parent_number, "body": t.body, "status": t.status,
             "locked": bool(t.locked), "dueAt": sv.iso(_aware(t.due_at)), "isOverdue": is_overdue(t),
             "assignee": sv.member_user_out(s, holder) if holder else None,
             "createdBy": sv.name_of(s, t.created_by, t.workspace_id),
@@ -90,7 +94,9 @@ def task_out(s: Session, t: m.Task, numbers_by_id: dict[str, int] | None = None)
 
 def board_out(s: Session, ws: m.Workspace) -> dict:
     numbers_by_id = _numbers_by_id(s, ws.id)
-    return {"locked": bool(ws.tasks_locked), "tasks": [task_out(s, t, numbers_by_id) for t in list_tasks(s, ws)]}
+    comments = cm.list_comments_by_target(s, ws.id)
+    return {"locked": bool(ws.tasks_locked),
+            "tasks": [task_out(s, t, numbers_by_id, comments) for t in list_tasks(s, ws)]}
 
 
 def get_task(s: Session, ws: m.Workspace, number: int) -> m.Task:
@@ -270,8 +276,16 @@ def delete_task(s: Session, ws: m.Workspace, actor: m.Member, task: m.Task) -> N
         _require_task_unlocked(current)
         doomed.append(current)
         pending.extend(children_by_parent.get(current.id, []))
+    cm.delete_comments(s, [current.id for current in doomed])
     for current in doomed:
         s.delete(current)
+
+
+def comment_on_subtask(s: Session, actor: m.Member, task: m.Task, body: str) -> None:
+    """Any member writes under a subtask; notes report progress, so neither lock freezes them."""
+    if not task.parent_id:
+        raise ApiError(409, "Chỉ thêm ghi chú cho việc con.", "NOT_A_SUBTASK")
+    cm.create_comment(s, task.workspace_id, task.id, actor.user_id, body)
 
 
 def update_task_lock(actor: m.Member, task: m.Task, locked: bool) -> bool:
