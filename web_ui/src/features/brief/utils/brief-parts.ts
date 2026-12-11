@@ -5,6 +5,20 @@ import type { Tone } from "@/utils/tone";
 
 export type BriefPartTone = Extract<Tone, "decided" | "discussing" | "rejected" | "neutral">;
 
+export const PART_HEADING_CLASS_NAME: Record<BriefPartTone, string> = {
+  decided: "border-decided-line bg-decided-soft text-decided",
+  discussing: "border-border bg-card text-foreground",
+  rejected: "border-rejected-line bg-rejected-soft text-rejected",
+  neutral: "border-border bg-card text-foreground",
+};
+
+export const PART_FILL_CLASS_NAME: Record<BriefPartTone, string> = {
+  decided: "bg-decided",
+  discussing: "bg-foreground/40",
+  rejected: "bg-rejected",
+  neutral: "bg-foreground/15",
+};
+
 export interface BriefPart {
   id: string;
   title: string;

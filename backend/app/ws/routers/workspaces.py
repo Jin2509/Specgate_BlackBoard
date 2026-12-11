@@ -237,6 +237,39 @@ def remove_member(ws_id: str, user_id: str, user: m.User = Depends(current_user)
     sv.publish_membership(ws.id, user_id)
 
 
+# ---------- ownership ----------
+
+
+class NewOwner(BaseModel):
+    userId: str
+
+
+@router.put("/{ws_id}/owner")
+def update_owner(ws_id: str, body: NewOwner, user: m.User = Depends(current_user), s: Session = Depends(db)) -> dict:
+    """The owner hands the workspace to another current member and stays on as a member."""
+    ws = require_owner(s, ws_id, user, "chuyển quyền chủ workspace")
+    successor = sv.membership_of(s, ws.id, body.userId)
+    if not successor:
+        raise ApiError(404, "Người này không còn là thành viên của workspace.", "NOT_FOUND")
+    if successor.role == "owner":
+        raise ApiError(409, "Người này đã là chủ workspace.", "ALREADY_OWNER")
+    owned = list(s.scalars(select(m.Workspace).where(m.Workspace.kind == "shared",
+                                                     m.Workspace.owner_id == successor.user_id)))
+    if len(owned) >= settings.owned_workspaces_max:
+        raise ApiError(409, f"Người này đã làm chủ {settings.owned_workspaces_max} workspace chung.", "OWNED_LIMIT")
+    if any(other.name.casefold() == ws.name.casefold() for other in owned):
+        raise ApiError(409, f"Người này đã làm chủ một workspace tên \"{ws.name}\". Đổi tên rồi chuyển.", "NAME_TAKEN")
+    former = sv.membership_of(s, ws.id, user.id)
+    former.role, successor.role, ws.owner_id = "member", "owner", successor.user_id
+    notice = tk.post_notice(s, ws, f"{sv.name_of(s, user.id, ws.id)} đã chuyển quyền chủ workspace cho "
+                                   f"{sv.name_of(s, successor.user_id, ws.id)}.")
+    s.commit()
+    sv.publish(s, [notice] if notice else [])
+    for user_id in (user.id, successor.user_id):
+        sv.publish_membership(ws.id, user_id)
+    return sv.workspace_out(s, ws, former)
+
+
 # ---------- join code ----------
 
 
@@ -323,6 +356,20 @@ def create_decision(ws_id: str, body: NewDecision, user: m.User = Depends(curren
     s.commit()
     sv.publish(s, [notice] if notice else [])
     return sv.board_item_out(s, item)
+
+
+class NewComment(BaseModel):
+    text: str = Field(max_length=2000)
+
+
+@router.post("/{ws_id}/board/{number}/comments", status_code=201)
+def create_idea_comment(ws_id: str, number: int, body: NewComment, user: m.User = Depends(current_user),
+                        s: Session = Depends(db)) -> None:
+    """Any member adds a note to an idea in discussion."""
+    ws, _ = require_member(s, ws_id, user)
+    bd.comment_on_idea(s, bd.item_by_number(s, ws, number), user, body.text)
+    s.commit()
+    sv.publish_board_change(ws.id)
 
 
 class StatusChange(BaseModel):

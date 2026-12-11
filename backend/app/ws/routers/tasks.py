@@ -99,6 +99,20 @@ def update_task_lock(ws_id: str, number: int, body: TaskLock, user: m.User = Dep
     return tk.task_out(s, task)
 
 
+class NewComment(BaseModel):
+    text: str = Field(max_length=2000)
+
+
+@router.post("/{number}/comments", status_code=201)
+def create_task_comment(ws_id: str, number: int, body: NewComment, user: m.User = Depends(current_user),
+                        s: Session = Depends(db)) -> None:
+    """Any member adds a note to a subtask."""
+    ws, mem = require_member(s, ws_id, user)
+    tk.comment_on_subtask(s, mem, tk.get_task(s, ws, number), body.text)
+    s.commit()
+    sv.publish_board_change(ws.id)
+
+
 class StatusChange(BaseModel):
     status: Literal["todo", "doing", "done"]
 

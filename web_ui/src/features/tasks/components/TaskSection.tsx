@@ -1,32 +1,44 @@
-// Renders one section of the task board (to do, in progress or done) with its icon, count, hint and big tasks.
-import { Circle, CircleCheck, CircleDot, type LucideIcon } from "lucide-react";
+// Renders one section of the task board (to do, in progress or done) with its count, hint and big tasks.
 import type { ReactNode } from "react";
 
 import { t } from "@/lib/i18n";
 import type { TaskStatus } from "@/types/task";
+import { cn } from "@/utils/cn";
 
-const SECTION_META: Record<TaskStatus, { icon: LucideIcon; title: string; hint: string; emptyText: string }> = {
-  todo: { icon: Circle, title: t.tasks.statusTodo, hint: t.tasks.sectionTodoHint, emptyText: t.tasks.sectionTodoEmpty },
-  doing: { icon: CircleDot, title: t.tasks.statusDoing, hint: t.tasks.sectionDoingHint, emptyText: t.tasks.sectionDoingEmpty },
-  done: { icon: CircleCheck, title: t.tasks.statusDone, hint: t.tasks.sectionDoneHint, emptyText: t.tasks.sectionDoneEmpty },
+const NEUTRAL_HEADING = "border-border bg-card text-foreground";
+
+const SECTION_META: Record<TaskStatus, { title: string; hint: string; emptyText: string; headingClassName: string }> = {
+  todo: {
+    title: t.tasks.statusTodo,
+    hint: t.tasks.sectionTodoHint,
+    emptyText: t.tasks.sectionTodoEmpty,
+    headingClassName: NEUTRAL_HEADING,
+  },
+  doing: {
+    title: t.tasks.statusDoing,
+    hint: t.tasks.sectionDoingHint,
+    emptyText: t.tasks.sectionDoingEmpty,
+    headingClassName: NEUTRAL_HEADING,
+  },
+  done: {
+    title: t.tasks.statusDone,
+    hint: t.tasks.sectionDoneHint,
+    emptyText: t.tasks.sectionDoneEmpty,
+    headingClassName: "border-decided-line bg-decided-soft text-decided",
+  },
 };
 
 export function TaskSection({ status, count, children }: { status: TaskStatus; count: number; children: ReactNode }) {
-  const { icon: Icon, title, hint, emptyText } = SECTION_META[status];
+  const { title, hint, emptyText, headingClassName } = SECTION_META[status];
   const titleId = `task-section-${status}`;
   return (
     <section aria-labelledby={titleId} className="grid gap-3">
-      <header className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-border pb-2.5">
-        <span className="inline-flex size-7 items-center justify-center rounded-md border border-border bg-card">
-          <Icon aria-hidden className="size-4 text-muted-foreground" />
-        </span>
-        <h2 id={titleId} className="text-base font-semibold text-foreground">
+      <header className={cn("flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border px-4 py-2.5", headingClassName)}>
+        <h2 id={titleId} className="text-base font-bold">
           {title}
         </h2>
-        <span className="tabular inline-flex h-5 min-w-6 items-center justify-center rounded-full bg-muted px-2 text-xs font-semibold text-muted-foreground">
-          {count}
-        </span>
-        <p className="w-full text-xs text-subtle sm:w-auto sm:flex-1 sm:text-right">{hint}</p>
+        <span className="tabular text-base font-bold">{count}</span>
+        <p className="w-full text-xs text-muted-foreground sm:w-auto sm:flex-1 sm:text-right">{hint}</p>
       </header>
       {count > 0 ? (
         <ul className="grid gap-3">{children}</ul>

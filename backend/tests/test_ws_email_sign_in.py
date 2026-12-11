@@ -3,13 +3,14 @@
 import json
 from datetime import timedelta
 
+import pytest
 from sqlalchemy import update
 
-from app.config import settings
+from app.config import DEFAULT_SECRET_KEY, Settings, settings
 from app.db import SessionLocal
 from app.ws import mailer
 from app.ws import models as m
-from test_ws import SENT_CODES, api  # noqa: F401
+from test_ws import SENT_CODES, api, dev_session  # noqa: F401
 
 EMAIL = "lan@example.edu"
 
@@ -220,3 +221,30 @@ def test_outbox_should_be_ignored_when_dev_login_is_off(monkeypatch, tmp_path):
 
     assert mailer.is_configured() is False
     assert mailer.uses_outbox() is False
+
+
+def test_should_sign_in_to_the_google_account_that_owns_the_email(api):
+    owner = dev_session(api, EMAIL, name="Lan", provider="google").json()["user"]
+    allow_resend()
+    r = sign_in(api, emailed_code(api))
+    assert r.status_code == 201, r.text
+    assert r.json()["created"] is False
+    assert r.json()["user"]["id"] == owner["id"]
+
+
+def test_should_refuse_simulated_sign_in_when_it_is_off(api, monkeypatch):
+    dev_session(api, EMAIL, name="Lan", provider="google")
+    monkeypatch.setattr(settings, "auth_dev_login", False)
+    r = api.post("/api/v1/auth/dev-sessions", json={"provider": "google", "login": EMAIL})
+    assert r.status_code == 404
+    assert api.get("/api/v1/auth/dev-accounts?provider=google").status_code == 404
+
+
+def test_should_keep_simulated_sign_in_off_by_default(monkeypatch):
+    monkeypatch.delenv("AUTH_DEV_LOGIN", raising=False)
+    assert Settings(_env_file=None).auth_dev_login is False
+
+
+def test_should_refuse_the_default_secret_on_an_https_site():
+    with pytest.raises(ValueError):
+        Settings(_env_file=None, frontend_url="https://specgate.example.com", secret_key=DEFAULT_SECRET_KEY)

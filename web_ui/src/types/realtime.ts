@@ -10,6 +10,7 @@ export type RealtimeEvent =
   | { type: "channel.subscription.refused"; channelId: string }
   | { type: "workspace.channel.updated"; workspaceId: string; channelId: string }
   | { type: "join.request.changed"; workspaceId: string; requestId: string; status: string }
-  | { type: "workspace.membership.changed"; workspaceId: string };
+  | { type: "workspace.membership.changed"; workspaceId: string }
+  | { type: "workspace.board.changed"; workspaceId: string };
 
 export type RealtimeEventType = RealtimeEvent["type"];

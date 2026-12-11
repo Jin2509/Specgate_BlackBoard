@@ -126,7 +126,7 @@ test.describe("UC10 join a shared workspace", () => {
       await page.goto(`/w/${applicant.personalWorkspaceId}/explore`);
 
       await page.getByLabel(t.join.searchLabel).fill(`Open team ${uniqueId}`);
-      await page.getByText(`Open team ${uniqueId}`).first().click();
+      await page.getByRole("button", { name: format(t.join.joinNowLabel, { name: `Open team ${uniqueId}` }) }).click();
       await page.locator("#join-message").fill("I can run the benchmarks");
       await page.getByRole("button", { name: t.join.sendRequest }).click();
 

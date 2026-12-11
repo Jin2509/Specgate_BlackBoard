@@ -27,11 +27,5 @@ async function ExplorePageContent({ params, searchParams }: PageProps<"/w/[works
   );
   await requireWorkspace(params);
   const { workspaces, selected } = await pendingExplore;
-  return (
-    <ExploreView
-      workspaces={workspaces}
-      preselected={selected}
-      guide={<MascotTip id="explore" text={t.guide.explore} className="@4xl:col-span-2" />}
-    />
-  );
+  return <ExploreView workspaces={workspaces} preselected={selected} guide={<MascotTip id="explore" text={t.guide.explore} />} />;
 }

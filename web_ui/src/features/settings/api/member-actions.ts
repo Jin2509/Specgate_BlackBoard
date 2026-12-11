@@ -84,6 +84,18 @@ export async function deleteMyMembership(workspaceId: string): Promise<ActionOut
   redirect("/");
 }
 
+/** Owner only: make another member the owner; the caller stays on as a member. */
+export async function updateOwner(workspaceId: string, userId: string): Promise<ActionOutcome> {
+  await requireSession();
+  try {
+    await callApi(`${toWorkspacePath(workspaceId)}/owner`, { method: "PUT", body: { userId } });
+  } catch (error) {
+    return { ok: false, error: toErrorMessage(error, t.settings.transferFailed) };
+  }
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
 export async function deleteMember(workspaceId: string, userId: string): Promise<ActionOutcome> {
   await requireSession();
   try {

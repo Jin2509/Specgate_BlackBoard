@@ -354,6 +354,19 @@ class Task(Base):
     idea_number: Mapped[int | None] = mapped_column(Integer, nullable=True)
 
 
+class Comment(Base):
+    """A member's note under an idea in discussion or under a subtask."""
+
+    __tablename__ = "ws_comments"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    workspace_id: Mapped[str] = mapped_column(ForeignKey("ws_workspaces.id"), index=True)
+    target_id: Mapped[str] = mapped_column(String, index=True)   # BoardItem.id or Task.id
+    author_id: Mapped[str] = mapped_column(String)
+    body: Mapped[str] = mapped_column(Text)
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
 class ApiToken(Base):
     """A personal access token for the MCP server (flow §15). Only a hash is stored, so the token itself is
     shown once at creation and cannot be recovered; revoking the row cuts the token off immediately."""

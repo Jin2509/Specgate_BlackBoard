@@ -2,6 +2,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
+import { AutoRefresh } from "@/components/AutoRefresh";
 import { MascotTip } from "@/components/MascotTip";
 import { requireMe } from "@/features/auth/server";
 import { BoardView, toBoardCards } from "@/features/board";
@@ -28,19 +29,22 @@ async function BoardPageContent({ params }: PageProps<"/w/[workspaceId]/board">)
   const board = await pendingBoard;
   const isViewerOwner = isOwner(workspace);
   return (
-    <BoardView
-      workspaceId={workspace.id}
-      cards={toBoardCards(board)}
-      isOwner={isViewerOwner}
-      members={workspace.members}
-      viewerId={me.user.id}
-      guide={
-        isViewerOwner ? (
-          <MascotTip id="boardOwner" text={t.guide.boardOwner} />
-        ) : (
-          <MascotTip id="boardMember" text={t.guide.boardMember} />
-        )
-      }
-    />
+    <>
+      <AutoRefresh eventType="workspace.board.changed" match={{ workspaceId: workspace.id }} />
+      <BoardView
+        workspaceId={workspace.id}
+        cards={toBoardCards(board)}
+        isOwner={isViewerOwner}
+        members={workspace.members}
+        viewerId={me.user.id}
+        guide={
+          isViewerOwner ? (
+            <MascotTip id="boardOwner" text={t.guide.boardOwner} />
+          ) : (
+            <MascotTip id="boardMember" text={t.guide.boardMember} />
+          )
+        }
+      />
+    </>
   );
 }

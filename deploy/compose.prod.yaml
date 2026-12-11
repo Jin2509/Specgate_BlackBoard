@@ -6,6 +6,8 @@ services:
     restart: unless-stopped
     environment:
       CORS_ORIGINS: '["https://${DOMAIN}"]'
+      # Overrides backend/.env: the simulated sign-in lets anyone into any account.
+      AUTH_DEV_LOGIN: "false"
   web:
     ports: !reset []
     restart: unless-stopped

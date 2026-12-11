@@ -9,6 +9,8 @@ services:
     restart: unless-stopped
     environment:
       CORS_ORIGINS: '["https://${DOMAIN}"]'
+      # Overrides backend/.env: the simulated sign-in lets anyone into any account.
+      AUTH_DEV_LOGIN: "false"
     networks:
       default: {}
       proxy-net:
@@ -18,6 +20,9 @@ services:
   web:
     ports: !reset []
     restart: unless-stopped
+    environment:
+      # Shown on the access token page; without it the guide falls back to a localhost address.
+      SPECGATE_MCP_URL: https://${DOMAIN}/mcp
     networks:
       default: {}
       proxy-net:

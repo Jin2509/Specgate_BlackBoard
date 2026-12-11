@@ -1,6 +1,6 @@
 "use client";
-// Opens a member's actions: rename yourself, leave the workspace, or (owner) remove someone, each with a confirmation.
-import { Ellipsis, LogOut, Pencil, UserMinus } from "lucide-react";
+// Opens a member's actions: rename, leave, or (owner) remove someone or hand over ownership, each confirmed.
+import { Crown, Ellipsis, LogOut, Pencil, UserMinus } from "lucide-react";
 import { useState, useTransition } from "react";
 
 import { ConfirmDialog } from "@/components/ConfirmDialog";
@@ -9,7 +9,7 @@ import { format, t } from "@/lib/i18n";
 import { showErrorToast } from "@/stores/toast-store";
 
 import { RenameDialog } from "./RenameDialog";
-import { deleteMember, deleteMyMembership } from "../api/member-actions";
+import { deleteMember, deleteMyMembership, updateOwner } from "../api/member-actions";
 
 export function MemberActionsMenu({
   workspaceId,
@@ -18,6 +18,7 @@ export function MemberActionsMenu({
   isSelf,
   canLeave,
   canRemove,
+  canTransfer,
 }: {
   workspaceId: string;
   userId: string;
@@ -27,9 +28,12 @@ export function MemberActionsMenu({
   canLeave: boolean;
   /** The owner may remove members; nobody may remove the owner. */
   canRemove: boolean;
+  /** The owner may hand the workspace to another member. */
+  canTransfer: boolean;
 }) {
   const [isRenameOpen, setIsRenameOpen] = useState(false);
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
+  const [isTransferOpen, setIsTransferOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
 
   function handleConfirm() {
@@ -37,6 +41,14 @@ export function MemberActionsMenu({
       const outcome = isSelf ? await deleteMyMembership(workspaceId) : await deleteMember(workspaceId, userId);
       if (!outcome.ok) return showErrorToast(outcome.error);
       setIsConfirmOpen(false);
+    });
+  }
+
+  function handleTransfer() {
+    startTransition(async () => {
+      const outcome = await updateOwner(workspaceId, userId);
+      if (!outcome.ok) return showErrorToast(outcome.error);
+      setIsTransferOpen(false);
     });
   }
 
@@ -55,6 +67,11 @@ export function MemberActionsMenu({
               <Pencil /> {t.settings.renameInWorkspace}
             </DropdownMenuItem>
           ) : null}
+          {canTransfer ? (
+            <DropdownMenuItem onSelect={() => setIsTransferOpen(true)}>
+              <Crown /> {t.settings.transfer}
+            </DropdownMenuItem>
+          ) : null}
           {canLeave || canRemove ? (
             <DropdownMenuItem variant="destructive" onSelect={() => setIsConfirmOpen(true)}>
               {isSelf ? <LogOut /> : <UserMinus />} {isSelf ? t.settings.leave : t.settings.removeMember}
@@ -65,6 +82,15 @@ export function MemberActionsMenu({
       {isSelf ? (
         <RenameDialog workspaceId={workspaceId} currentName={memberName} isOpen={isRenameOpen} onOpenChange={setIsRenameOpen} />
       ) : null}
+      <ConfirmDialog
+        isOpen={isTransferOpen}
+        onOpenChange={setIsTransferOpen}
+        title={format(t.settings.transferTitle, { name: memberName })}
+        description={format(t.settings.transferConfirm, { name: memberName })}
+        confirmLabel={t.settings.transfer}
+        isPending={isPending}
+        onConfirm={handleTransfer}
+      />
       <ConfirmDialog
         isOpen={isConfirmOpen}
         onOpenChange={setIsConfirmOpen}

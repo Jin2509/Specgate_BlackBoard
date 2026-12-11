@@ -23,6 +23,7 @@ import { TaskNode, type TaskNodeActions, type TaskTreeControls } from "./TaskNod
 import { TaskSection } from "./TaskSection";
 import {
   claimTask,
+  createTaskComment,
   deleteTask,
   releaseTask,
   updateTask,
@@ -121,6 +122,7 @@ export function TaskBoardView({
   const controls: TaskTreeControls = {
     toActions,
     isPending,
+    onCreateComment: (taskNumber, text) => createTaskComment(workspaceId, taskNumber, text),
     assigneeOptions: toAssigneeOptions(members, viewerId),
     isCollapsed: (taskNumber) => collapsedNumbers.has(taskNumber),
     onToggleCollapsed: (taskNumber) =>

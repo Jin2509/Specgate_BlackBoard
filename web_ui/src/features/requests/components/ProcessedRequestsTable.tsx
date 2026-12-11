@@ -1,6 +1,7 @@
 // Lists the join requests already approved, declined or cancelled.
 import { History } from "lucide-react";
 
+import { ExpandableText } from "@/components/ExpandableText";
 import { Panel } from "@/components/Panel";
 import { ToneBadge } from "@/components/ToneBadge";
 import { format, t } from "@/lib/i18n";
@@ -30,7 +31,9 @@ export function ProcessedRequestsTable({ joinRequests }: { joinRequests: JoinReq
                   ? format(t.requests.viaCodeShort, { code: joinRequest.code ?? "" })
                   : t.requests.viaExploreShort}
               </td>
-              <td className="py-2.5 text-muted-foreground">{joinRequest.message || t.requests.noMessage}</td>
+              <td className="max-w-80 py-2.5 pr-3 text-muted-foreground">
+                <ExpandableText text={joinRequest.message || t.requests.noMessage} />
+              </td>
               <td className="py-2.5">
                 <StatusBadge status={joinRequest.status} />
               </td>

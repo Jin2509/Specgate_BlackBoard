@@ -37,7 +37,7 @@ Ba dòng cần đúng trong `backend/.env`:
 
 ```bash
 LLM_FAKE=true          # agent giả tất định: không gọi mạng, không tốn tiền
-AUTH_DEV_LOGIN=true    # đăng nhập giả lập để thử; TẮT khi mở ra ngoài internet
+AUTH_DEV_LOGIN=true    # chỉ trên máy riêng: đăng nhập giả lập, vào được mọi tài khoản không cần mã
 DATABASE_URL=sqlite:///./specgate.db
 ```
 
