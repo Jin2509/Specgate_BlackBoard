@@ -16,7 +16,8 @@
     "pinBoth": "Ghim cả hai"
   },
   "board": {
-    "rewrittenFrom": "{owner} viết lại từ tin của {source}"
+    "rewrittenFrom": "{owner} viết lại từ tin của {source}",
+    "markdownProgress": "(việc: xong {done}/{total})"
   },
   "members": {
     "departed": "{name} (đã rời)",

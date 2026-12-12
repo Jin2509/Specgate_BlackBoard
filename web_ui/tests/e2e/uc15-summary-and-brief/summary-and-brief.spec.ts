@@ -96,7 +96,7 @@ test.describe("UC15 channel summary and brief", () => {
       await page.getByRole("button", { name: t.brief.download }).click();
       const markdown = await readFile(await (await downloading).path(), "utf8");
       expect(markdown).toContain(idea);
-      expect(markdown).toContain("(việc: xong 1/1)");
+      expect(markdown).toContain(format(backendMessages.board.markdownProgress, { done: 1, total: 1 }));
     },
   );
 });
