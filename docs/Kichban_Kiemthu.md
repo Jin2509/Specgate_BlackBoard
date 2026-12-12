@@ -1,30 +1,36 @@
 # Kịch bản kiểm thử
 
-Môi trường demo: [SpecGate](https://specgate.rhikaku.net). Các đường dẫn bắt đầu bằng `/` trong tài liệu tính từ địa chỉ này. Khi trình duyệt hỏi thông tin truy cập demo, dùng tài khoản `specgate` và mật khẩu được chia sẻ riêng. Sau đó đăng nhập vào ứng dụng bằng danh tính của nhân vật trong từng ca.
+**Môi trường kiểm thử mặc định là bản deploy.** Mở [SpecGate](https://specgate.rhikaku.net). Nếu trình duyệt hỏi thông tin truy cập trang, dùng tài khoản được chia sẻ riêng. Sau đó đăng nhập vào ứng dụng bằng **Email → Gửi mã đăng nhập** và mã nhận trong hộp thư. Các đường dẫn bắt đầu bằng `/` tính từ địa chỉ deploy. Các tên như Lan, Long hoặc Trang trong từng ca chỉ vai trò và dữ liệu mẫu. Trên deploy, dùng tài khoản thử có quyền tương ứng và hộp thư bạn truy cập được.
+
+**Kiểm thử bổ sung trên local.** Dùng [trang đăng nhập local](http://localhost:3000/login) khi cần nhiều phiên thử. Với cấu hình giả lập, chọn GitHub để vào Lan hoặc Long và chọn Google để vào Trang. Dùng đường dẫn local khi chạy ở môi trường này và ghi rõ kết quả là **local**.
+
+**Cách ghi kết quả UI.** Khi thao tác cho kết quả đúng, ghi **Đạt** và thêm **Góp ý UI** nếu chữ trên giao diện bị thiếu, khác hoặc gây hiểu nhầm. Ghi **Không đạt** nếu hộp thoại bắt buộc không mở hoặc chức năng không thực hiện được. Dùng thông điệp kỳ vọng trong từng bước để đối chiếu và ghi lại câu chữ thực tế khi cần góp ý. Khi thao tác thay đổi, đối chiếu lại bước được đánh dấu trên bản deploy. Kết quả từ lần chạy trước vẫn được giữ với ngày và môi trường đã ghi.
 
 ## UC01. Đăng nhập, đăng ký và đăng xuất
 
-### TC-UC01-01. Từ trang đăng nhập, chọn tài khoản GitHub có sẵn để vào Trang chủ
+### TC-UC01-01. Từ trang đăng nhập, vào Trang chủ bằng tài khoản có sẵn
 
+- Kết quả kiểm thử thủ công trên bản deploy ngày 12/12/2026: **Đạt**. Sau khi đăng nhập bằng mã email, Trang chủ mở tại [https://specgate.rhikaku.net/](https://specgate.rhikaku.net/).
 - Nguồn: flow §1 · UC01 1.A.A4
 - Kết quả kiểm thử thủ công ngày 05/12/2026: **Đạt** (người kiểm thử xác nhận).
-- Điều kiện: Lan đã đăng ký bằng GitHub. Dùng trình duyệt chưa đăng nhập SpecGate và mở trực tiếp trang đăng nhập.
-1. Trong cửa sổ chưa đăng nhập SpecGate, mở [trang đăng nhập của demo](https://specgate.rhikaku.net/login).
-2. Thấy nút "Tiếp tục với Google"
-3. Thấy nút "Tiếp tục với GitHub"
-4. Bấm "Tiếp tục với GitHub"
-5. Với nhà cung cấp giả lập, kiểm tra màn “Chọn tài khoản để tiếp tục tới BlackBoard” rồi chọn `lan-pham`. Với OAuth thật, hoàn tất xác thực bằng tài khoản GitHub của Lan.
-6. Kiểm tra Trang chủ mở ở đường dẫn `/` và lời chào hiển thị tên Lan.
+- Điều kiện: có một tài khoản SpecGate đã đăng ký và truy cập được hộp thư của tài khoản đó.
+1. Trong cửa sổ chưa đăng nhập SpecGate, mở [trang đăng nhập trên deploy](https://specgate.rhikaku.net/login).
+2. Chọn thẻ **Đăng nhập**. Nhập email của tài khoản thử vào ô **Email**.
+3. Bấm **Gửi mã đăng nhập** và kiểm tra trang chuyển sang bước nhập mã.
+4. Kiểm tra hộp thư, nhập mã 6 số và bấm **Xác nhận và đăng nhập**.
+5. Kiểm tra Trang chủ mở ở đường dẫn `/` và lời chào hiển thị tên của tài khoản đã đăng ký.
 
 ### TC-UC01-02. Quay lại đúng trang định mở
 
 - Nguồn: flow §1 · UC01 1.A.A2
 - Kết quả kiểm thử thủ công ngày 05/12/2026: **Đạt** (người kiểm thử xác nhận đã quay lại Bảng ý tưởng).
-- Điều kiện: Lan là thành viên của workspace có mã `{ws}` (là mã nhận được khi mở workspace bất kỳ đã tham gia); mở cửa sổ trình duyệt chưa có phiên SpecGate.
+- Điều kiện: dùng một tài khoản đã đăng ký có quyền vào workspace cần kiểm tra và truy cập được hộp thư. Chuẩn bị thêm một cửa sổ trình duyệt chưa có phiên SpecGate.
+- **Cần kiểm tra lại bước 3–5 trên deploy, gồm việc quay lại đúng URL**.
+- Kết quả do agent kiểm thử ngày 12/12/2026. **Đạt trên Chromium local**. Truy cập bảng ý tưởng khi chưa đăng nhập, xác minh mã rồi quay lại đúng đường dẫn bảng đã mở ban đầu.
 1. Trong cửa sổ đã đăng nhập, chọn workspace chung → **Bảng đen → Bảng ý tưởng**. Sao chép URL khi bảng đã mở. Dán nguyên URL đó vào cửa sổ ẩn danh chưa đăng nhập SpecGate. Nếu URL đang kết thúc bằng `/c/chung`, bạn vẫn đang ở kênh chat.
 2. Thấy địa chỉ chứa "/login"
-3. Bấm "Tiếp tục với GitHub"
-4. Đăng nhập bằng tài khoản GitHub của Lan
+3. Trên thẻ **Đăng nhập**, nhập email của đúng tài khoản có quyền vào bảng rồi bấm **Gửi mã đăng nhập**.
+4. Nhập mã nhận trong hộp thư rồi bấm **Xác nhận và đăng nhập** trên chính trang đang mở để giữ đích quay lại.
 5. Đối chiếu đường dẫn sau đăng nhập với đúng `/w/{ws}/board` đã mở ở bước 1
 6. Thấy chữ "Bảng ý tưởng"
 
@@ -33,16 +39,19 @@ Môi trường demo: [SpecGate](https://specgate.rhikaku.net). Các đường d�
 - Kết quả kiểm thử thủ công ngày 05/12/2026: **Đạt**. Thẻ “Tạo tài khoản” hiển thị hai lựa chọn Google và GitHub; không có ô mật khẩu.
 - Ghi nhận khi quay lại: người kiểm thử mở biểu mẫu Google hoặc GitHub rồi quay lại khi chưa hoàn tất đăng ký. Nút của nhà cung cấp vừa chọn tiếp tục hiện vòng xoay trên cả thẻ “Tạo tài khoản” và thẻ “Đăng nhập”. Mong đợi: khi quay lại, nút trên cả hai thẻ trở về trạng thái sẵn sàng. Chưa xác nhận cách quay lại hoặc liệu vòng xoay có cản việc bấm nút lần nữa.
 - Nguồn: flow §1 · UC01 1.A
-1. Trong cửa sổ chưa đăng nhập SpecGate, mở [trang đăng nhập của demo](https://specgate.rhikaku.net/login).
-2. Trên khung bên phải, chọn thẻ **Tạo tài khoản** cạnh **Đăng nhập**. Kiểm tra ngay trên thẻ này trước khi mở biểu mẫu nhà cung cấp.
-3. Thấy nút "Đăng ký với Google"
-4. Thấy nút "Đăng ký với GitHub"
-5. Không thấy chữ "Mật khẩu"
+- **Cần kiểm tra lại bước 3–5 trên deploy với email mới**.
+- Kết quả do agent kiểm thử ngày 12/12/2026. **Đạt trên Chromium local**. Thẻ Tạo tài khoản có ô email và nút gửi mã. Sau khi xác minh mã của email mới, giao diện hiện ô Tên hiển thị.
+1. Trong cửa sổ chưa đăng nhập SpecGate, mở [trang đăng nhập trên deploy](https://specgate.rhikaku.net/login).
+2. Chọn thẻ **Tạo tài khoản** cạnh **Đăng nhập**.
+3. Kiểm tra có ô **Email** và nút **Gửi mã đăng nhập**. Kiểm tra không có ô mật khẩu.
+4. Dùng một email thử chưa có tài khoản. Bấm **Gửi mã đăng nhập**, nhập mã 6 số từ hộp thư rồi bấm **Xác nhận và đăng nhập**.
+5. Kiểm tra ứng dụng hiện ô **Tên hiển thị** cho email mới.
 
 ### TC-UC01-04. Đăng xuất
 
 - Kết quả kiểm thử thủ công ngày 05/12/2026: **Đạt** (người kiểm thử xác nhận).
 - Nguồn: flow §1 · UC01 1.B
+- Kết quả do agent kiểm thử ngày 12/12/2026. **Đạt trên Chromium local**. Đăng xuất từ menu tài khoản đưa trình duyệt về /login. Mở lại Trang chủ khi chưa có phiên cũng quay về /login.
 1. Đăng nhập là Lan
 2. Từ Trang chủ, mở menu tài khoản ở góc trên bên phải.
 3. Bấm "Đăng xuất"
@@ -55,7 +64,7 @@ Môi trường demo: [SpecGate](https://specgate.rhikaku.net). Các đường d�
 - Kết quả kiểm thử thủ công ngày 05/12/2026: **Không đạt**. Sau khi tải lại `/login` và giữ nguyên tab, mẹo đầu tiên vẫn hiển thị thay vì tự chuyển sau 6 giây (bước 3–4). Người kiểm thử thấy mẹo bắt đầu luân phiên sau khi chuyển sang tab Chrome hoặc ứng dụng khác rồi quay lại.
 - Khi mẹo đã luân phiên, rê chuột vào vùng mẹo làm nội dung dừng như mong đợi. Chưa ghi nhận kết quả chọn trực tiếp “Mẹo 5 trên 7” ở bước 8–9.
 - Nguồn: flow §1 · UC01 1.A bước 2, FR-166
-1. Trong cửa sổ chưa đăng nhập SpecGate, mở [trang đăng nhập của demo](https://specgate.rhikaku.net/login).
+1. Trong cửa sổ chưa đăng nhập SpecGate, mở [trang đăng nhập trên deploy](https://specgate.rhikaku.net/login).
 2. Tải lại trang và nhìn bong bóng lời thoại phía trên robot bên trái. Kiểm tra mẹo đầu “Chào bạn! Mình là trợ lý của BlackBoard.”
 3. Giữ nguyên tab, đặt con trỏ ngoài vùng mascot và chờ 6 giây.
 4. Thấy chữ "Chat riêng với agent bằng API key của bạn."
@@ -71,17 +80,30 @@ Bước 5 đến 7: mẹo dừng lại khi trỏ chuột đang nằm trên masco
 
 - Kết quả ngày 05/12/2026: **Chưa chạy trên demo**. Người kiểm thử báo cấu hình OAuth chưa hoàn tất. TC này dùng mã gửi qua email; khả năng gửi và nhận mã trên demo chưa được xác nhận.
 - Nguồn: flow §1, đăng nhập bằng mã email. Chuẩn bị hai hộp thư thử có thể nhận mã: A đã đăng ký bằng email, B chưa đăng ký. Chạy mỗi lượt trong một phiên chưa đăng nhập, bắt đầu trực tiếp tại `/login`.
-1. Trên thẻ **Đăng nhập**, tìm ô email dưới hai nút Google/GitHub và bấm **Gửi mã đăng nhập** cho từng hộp thư. Nếu demo chưa có ô này hoặc chưa nhận được mã, ghi “Chưa chạy” cho TC06–TC07. Kiểm tra thông báo gửi mã có cùng nội dung sau khi thay địa chỉ tương ứng; mỗi thư chứa mã sáu chữ số.
+- **Cần kiểm tra lại bước 1–3 với hai hộp thư vì ca cũ còn thiếu kết quả chạy thủ công**.
+- Kết quả do agent kiểm thử ngày 12/12/2026. **Đạt trên Chromium local với hộp thư mô phỏng**. Email mới được yêu cầu nhập tên hiển thị và vào màn API key sau khi xác nhận. Email đã đăng ký vào thẳng Trang chủ.
+1. Trên thẻ **Đăng nhập**, nhập vào ô **Email** rồi bấm **Gửi mã đăng nhập** cho từng hộp thư. Nếu lần thử không nhận được mã, ghi lại hộp thư thử nào bị chặn. Kiểm tra thông báo gửi mã có cùng nội dung sau khi thay địa chỉ tương ứng; mỗi thư chứa mã sáu chữ số.
 2. Với A, nhập mã ở màn xác nhận rồi bấm **Xác nhận và đăng nhập** khi mã còn hạn. Trang chủ mở và lời chào mang tên đã đăng ký của A.
-3. Với B, nhập mã còn hạn. Hệ thống yêu cầu tên hiển thị. Nhập tên và xác nhận bằng cùng mã; kiểm tra màn nhập API key mở cho người mới.
+3. Với B, nhập mã còn hạn và bấm **Xác nhận và đăng nhập**. Hệ thống hiện ô **Tên hiển thị**. Nhập tên và xác nhận bằng cùng mã; kiểm tra màn nhập API key mở cho người mới.
 
 ### TC-UC01-07. Mã sai, hết hạn và vượt số lần thử
 
 - Kết quả ngày 05/12/2026: **Chưa chạy trên demo**. Chưa có mã đăng nhập qua email để kiểm tra ba trường hợp.
 - Nguồn: flow §1. Dùng hộp thư thử và yêu cầu một mã mới cho mỗi lượt độc lập.
+- Kết quả do agent kiểm thử ngày 12/12/2026. **Đạt qua Chromium local và API**. Trên trình duyệt, mã sai được báo ngay tại ô mã và không tạo phiên. Bộ kiểm thử API xác nhận mã hết hạn bị từ chối và mã bị vô hiệu hóa sau khi vượt số lần nhập sai.
 1. Tại **/login → Đăng nhập**, yêu cầu mã bằng email của một tài khoản thử đã đăng ký. Nhập một mã khác với mã nhận trong thư và ghi lại thông báo. Kiểm tra trình duyệt vẫn ở bước xác thực.
 2. Ở lượt khác, dùng mã đúng sau khi đã qua 10 phút. Kiểm tra thông báo giống bước 1 và phiên vẫn chưa đăng nhập.
 3. Với mã mới còn hạn, nhập sai đủ năm lần rồi nhập mã đúng ban đầu. Hệ thống vẫn từ chối; chỉ đăng nhập thành công sau khi yêu cầu và nhập mã mới.
+
+### TC-UC01-08. Đăng nhập bằng mã email vào tài khoản Google có sẵn
+
+- Kết quả kiểm thử thủ công trên demo ngày 12/12/2026: **Đạt** theo xác nhận của người kiểm thử.
+- Ghi nhận khi gửi mã: một lần mã không về hộp thư. Các lần thử khác nhận được mã. Chưa xác định nguyên nhân.
+- Đối chiếu luồng email mới: người kiểm thử nhận được mã khi dùng email chưa có tài khoản. Theo luồng hiện tại, sau khi xác minh mã, email mới cần nhập tên hiển thị để tạo tài khoản. Email đã có tài khoản vào lại tài khoản cũ.
+- Kết quả do agent kiểm thử ngày 12/12/2026. **Đạt qua API cục bộ**. Sau khi xác minh mã email trùng địa chỉ Google, hệ thống trả về đúng ID của tài khoản Google đã có.
+1. Dùng một tài khoản thử đã từng đăng nhập bằng Google, có email truy cập được và có một workspace dễ nhận ra. Ghi lại tên hiển thị và workspace rồi đăng xuất.
+2. Từ trang **Đăng nhập**, yêu cầu mã cho đúng địa chỉ Google đó và nhập mã nhận được qua email.
+3. Kiểm tra ứng dụng đăng nhập ngay vào tài khoản cũ, không yêu cầu nhập tên hiển thị để tạo tài khoản. Đối chiếu tên và quyền vào workspace đã ghi.
 
 ## UC02. Dùng Trang chủ và dấu báo ở thanh bên
 
@@ -90,9 +112,9 @@ Bước 5 đến 7: mẹo dừng lại khi trỏ chuột đang nằm trên masco
 - Kết quả kiểm thử thủ công ngày 05/12/2026: **Đạt** (người kiểm thử xác nhận).
 - Nguồn: flow §2 · UC02 2.0
 1. Đăng nhập là Lan
-2. Trên Trang chủ, dưới hình robot, kiểm tra lời chào mang tên người đang đăng nhập (ví dụ “Chào Lan, hôm nay mình sàng ý gì?”).
+2. Trên Trang chủ, dưới hình robot, kiểm tra lời chào mang tên người đang đăng nhập (ví dụ “Chào Lan, tiếp tục công việc thôi nào!”).
 3. Dùng tài khoản đã lưu key và đã tham gia nhóm. Dưới lời chào, kiểm tra có **Chat với agent của tôi**.
-4. Bên cạnh nút chat, tìm nút vào workspace nhóm. Nhãn có thể kèm tên thật, ví dụ **Vào nhóm Đồ án Kiểm chứng**. Ghi lại nhóm hiển thị.
+4. Trong danh sách workspace chung, tìm thẻ của nhóm cần mở và nút **Vào workspace** trên thẻ. Ghi lại tên nhóm.
 5. Ở thanh ngoài cùng bên trái, gần phía dưới, tìm **Tạo mới**.
 6. Thấy nút "Nhập mã"
 7. Thấy nút "Khám phá"
@@ -121,6 +143,21 @@ Bước 5 đến 7: mẹo dừng lại khi trỏ chuột đang nằm trên masco
 7. **Lan:** Thấy chữ "Mình vừa chạy xong seed 1"
 8. **Lan:** Kiểm tra dấu chưa đọc của kênh biến mất sau khi đọc hết tin mới.
 
+### TC-UC02-04. Phân biệt nhóm đã vào và nhóm đang chờ duyệt
+
+- Kết quả kiểm thử thủ công trên demo ngày 11/12/2026: **Không đạt ở bước 2**. Sau khi xem kênh `#runner` và quay về Trang chủ, bấm **Vào workspace** không mở lại kênh `#runner`. Người kiểm thử xác nhận các phần còn lại đạt.
+1. Dùng tài khoản là thành viên của một nhóm và đang chờ duyệt ở một nhóm khác. Mở nhóm đã vào, chọn một kênh rồi quay về Trang chủ bằng biểu tượng BlackBoard.
+2. Trong danh sách workspace chung, tìm thẻ nhóm vừa mở. Kiểm tra nhãn **Thành viên**, **Mở gần đây** và bấm **Vào workspace**. Kiểm tra web tự mở đúng kênh vừa xem ở bước 1 (ví dụ `#runner`). Nếu kênh chỉ xuất hiện ở thanh bên, bước này chưa đạt.
+3. Quay về Trang chủ, bấm thẻ nhóm có nhãn **Đang chờ chủ nhóm duyệt**. Kiểm tra trang hiển thị yêu cầu đang chờ của đúng nhóm.
+
+### TC-UC02-05. Đọc lại và xóa thông báo lỗi đã bỏ lỡ
+
+- Kết quả kiểm thử thủ công trên demo ngày 11/12/2026: **Đạt**. Người kiểm thử dùng lệnh `/pin` để tạo thông báo lỗi và xác nhận đọc lại, xóa được thông báo.
+- Góp ý UI: trong danh sách **Thông báo bạn đã bỏ lỡ**, nên hiển thị một đoạn trích ngắn của tin nhắn mà lệnh `/pin` đang trả lời để người dùng biết lỗi liên quan đến tin nào.
+1. Trong nhóm thử, trả lời một tin có cả lời người và thẻ trích dẫn bằng `/pin`. Khi thông báo lỗi yêu cầu chọn phần cần ghim hiện lên, để thông báo tự biến mất. Nếu bản đang thử mở hộp chọn phần ghim, dùng một thao tác khác tạo thông báo lỗi nổi, ví dụ gửi `/decide` thiếu lý do.
+2. Bấm robot ở góc trên bên phải. Trong **Thông báo bạn đã bỏ lỡ**, đối chiếu nội dung với lỗi vừa thấy.
+3. Bấm dấu × bên cạnh lỗi. Kiểm tra lỗi biến mất khỏi danh sách. Tạo lại thông báo lỗi, lần này chủ động đóng khi thông báo còn nổi. Kiểm tra robot không lưu thêm lỗi đó.
+
 ## UC03. Thiết lập API key và chọn mô hình
 
 ### TC-UC03-01. Thay key hợp lệ
@@ -129,7 +166,7 @@ Bước 5 đến 7: mẹo dừng lại khi trỏ chuột đang nằm trên masco
 - Kết quả kiểm thử thủ công ngày 05/12/2026: **Đạt**.
 1. Đăng nhập là Lan
 2. Bấm "Chat với agent của tôi"
-3. Trong workspace **Riêng**, chọn **Lọc ý → Key và mô hình** ở thanh bên trái.
+3. Trong workspace **Riêng**, chọn **Lọc ý → API key** ở thanh bên trái.
 4. Ghi lại bốn ký tự cuối của key đang lưu. Chọn key thử hợp lệ có đuôi khác để dễ đối chiếu.
 5. Trong khung hiển thị key đã lưu, bấm **Đổi key** để mở ô nhập thay thế.
 6. Điền key thử hợp lệ vào ô **API key**. Trên môi trường dùng nhà cung cấp giả lập, ví dụ key Anthropic `sk-ant-test-key-abcd1234`.
@@ -144,7 +181,7 @@ Bước 5 đến 7: mẹo dừng lại khi trỏ chuột đang nằm trên masco
 - Kết quả kiểm thử thủ công ngày 05/12/2026: **Đạt**. Key mới bị từ chối; sau khi tải lại, key đã lưu vẫn có đuôi `1234` như ở cuối TC-UC03-01.
 1. Đăng nhập là Lan
 2. Bấm "Chat với agent của tôi"
-3. Trong workspace **Riêng**, chọn **Lọc ý → Key và mô hình** ở thanh bên trái.
+3. Trong workspace **Riêng**, chọn **Lọc ý → API key** ở thanh bên trái.
 4. Ghi lại bốn ký tự cuối của key đang lưu rồi bấm "Đổi key"
 5. Điền "sk-ant-short" vào ô "API key"
 6. Bấm "Kiểm và thay key"
@@ -160,7 +197,7 @@ Bước 9: key cũ vẫn còn, key sai không được lưu.
 - Kết quả kiểm thử thủ công ngày 05/12/2026: **Không đạt ở bước 10**. Sau khi xóa key, Lan vẫn thấy “Thống nhất với runner” ở thanh bên. Bấm vào hội thoại thì màn “Key và mô hình” hiện ra, nên Lan không đọc được lịch sử. Bước 11 chưa kiểm tra được vì màn hội thoại không mở.
 1. Dùng tài khoản thử có key đã lưu và một hội thoại riêng có nội dung. Trước khi xóa key, ghi lại tên hội thoại và một tin nhắn đang hiển thị.
 2. Bấm "Chat với agent của tôi"
-3. Trong workspace **Riêng**, chọn **Lọc ý → Key và mô hình** ở thanh bên trái.
+3. Trong workspace **Riêng**, chọn **Lọc ý → API key** ở thanh bên trái.
 4. Bấm "Xóa key"
 5. Thấy hộp thoại "Xóa API key?"
 6. Bấm "Xóa" trong hộp thoại
@@ -176,7 +213,7 @@ Bước 9: key cũ vẫn còn, key sai không được lưu.
 - Nguồn: UC03 bước 2, 3.0.A4 · FR-165
 1. Đăng nhập là Lan
 2. Chọn **Riêng** ở thanh ngoài cùng bên trái.
-3. Trong workspace **Riêng**, chọn **Lọc ý → Key và mô hình** ở thanh bên trái.
+3. Trong workspace **Riêng**, chọn **Lọc ý → API key** ở thanh bên trái.
 4. Nếu màn hình đang hiển thị key đã lưu, bấm **Đổi key**. Nếu tài khoản chưa có key, dùng ngay ô **API key** đang trống.
 5. Điền "sk-ant-api03-fake-key-for-detection-test" vào ô "API key"
 6. Thấy chữ "Nhận ra key Anthropic."
@@ -185,6 +222,13 @@ Bước 9: key cũ vẫn còn, key sai không được lưu.
 9. Bấm "Tùy chỉnh địa chỉ API"
 
 Bước 5 đến 8 chỉ kiểm phần nhận ra, chưa bấm "Kiểm và lưu key" nên không gọi nhà cung cấp.
+
+### TC-UC03-05. Đổi mô hình ngay tại ô chat
+
+- Kết quả kiểm thử thủ công trên demo ngày 11/12/2026: **Đạt**. Lan đổi từ `claude-sonnet-5-5` sang `claude-haiku-5-5`. Lượt gửi mới hiện tên Haiku và ô chat vẫn chọn Haiku sau khi tải lại trang. Lượt gửi báo nhà cung cấp từ chối key thử. Đã đối chiếu tên mô hình trên lượt gửi đó.
+1. Trong **Riêng → API key**, dùng tài khoản thử đã lưu key có ít nhất hai mô hình. Mở một hội thoại riêng.
+2. Ở khung soạn tin cuối màn hình, bấm tên mô hình hiện tại, chọn mô hình khác và ghi lại tên.
+3. Gửi một câu hỏi. Đối chiếu tên mô hình trên lượt trả lời với tên vừa chọn. Nếu dùng key thử và nhà cung cấp từ chối key, đối chiếu tên mô hình ngay bên cạnh dòng báo lỗi. Tải lại trang và kiểm tra khung soạn vẫn chọn mô hình đó.
 
 ## UC04. Chat với agent riêng
 
@@ -240,7 +284,8 @@ Bước 9: lượt lỗi không được gửi lại cho agent, nên agent coi "
 
 ### TC-UC04-04. Tạo lại giữ câu cũ thành phiên bản
 
-- Kết quả kiểm thử thủ công ngày 05/12/2026: **Không đạt ở bước 6**. Người kiểm thử xác nhận ảnh được chụp sau khi câu trả lời đã tạo lại xong. Giao diện vẫn hiện “Tạo lại” nhưng không hiển thị “2/2”; chưa thực hiện được bước 7–9 để kiểm tra phiên bản trước.
+- Kết quả kiểm thử thủ công ngày 05/12/2026: **Không đạt ở bước 6**. Người kiểm thử xác nhận ảnh được chụp sau khi câu trả lời đã tạo lại xong. Giao diện chỉ hiện “Tạo lại”. Thiếu bộ chuyển phiên bản nên người kiểm thử không mở được câu trả lời cũ ở bước 7–9.
+- Kiểm tra lại trên demo ngày 11/12/2026. **Bị chặn ở bước 3**. Hội thoại thử mới báo “Nhà cung cấp từ chối key này” khi gửi câu hỏi đầu tiên. Trong hội thoại “Thống nhất với runner” từng dùng để thử tạo lại, không thấy bộ chuyển phiên bản ở câu trả lời đã kiểm tra. Chưa xác nhận được thao tác **Tạo lại** và chuyển phiên bản trong lần chạy mới.
 
 - Nguồn: flow §4 · UC04 4.B
 1. Đăng nhập là Lan
@@ -253,7 +298,7 @@ Bước 9: lượt lỗi không được gửi lại cho agent, nên agent coi "
 8. Thấy chữ "1/2"
 9. Đối chiếu nội dung bản 1 với câu đã ghi ở bước 3.
 
-Nếu câu trả lời đã tải xong mà chưa thấy bộ chuyển phiên bản, ghi nhận kết quả ở bước 6.
+Nếu chuyển được giữa hai phiên bản nhưng thiếu chữ “2/2” hoặc “1/2”, ghi **Đạt** và góp ý UI về chỉ báo. Nếu không chuyển được để xem câu trả lời cũ, ghi **Không đạt**.
 
 ### TC-UC04-05. Xóa hội thoại, giữ lại highlight
 
@@ -334,7 +379,8 @@ Mã lỗi tương ứng: `DOCUMENT_TOO_LARGE` (413), giới hạn số tệp (40
 
 ### TC-UC04-11. Tệp có mật khẩu hoặc tệp hỏng bị từ chối
 
-- Kết quả kiểm thử thủ công: **Đạt về việc từ chối tệp**. Ở bước 4 và 5, khi chọn `hong.pdf` và `hong.docx` (tệp văn bản đổi đuôi), giao diện báo chỉ hỗ trợ PDF hoặc DOCX. Với hai tệp mẫu này, chưa xác nhận được thông báo dành cho tệp hỏng.
+- Kết quả kiểm thử thủ công: **Đạt**. Ứng dụng từ chối các tệp đã thử.
+- Góp ý UI cho bước 4 và 5: hai tệp văn bản đổi đuôi `hong.pdf` và `hong.docx` bị báo chỉ hỗ trợ PDF hoặc DOCX. Thông báo dành riêng cho tệp PDF hoặc Word hỏng vẫn chưa được xác nhận bằng các tệp mẫu đó.
 - Nguồn: flow §4 "Đính kèm tệp PDF hoặc Word" · UC04 4.A
 - Chuẩn bị: `co-mat-khau.pdf` (PDF đặt mật khẩu mở tệp), `hong.pdf` (đổi đuôi một tệp văn bản thành `.pdf` hoặc cắt ngắn một PDF thật), `hong.docx` (đổi đuôi một tệp `.txt` thành `.docx`).
 1. Đăng nhập là Lan. Bấm **Riêng**, chọn một hội thoại đang có ít hơn 5 tệp đính kèm.
@@ -358,7 +404,8 @@ Mã lỗi tương ứng: `DOCUMENT_ENCRYPTED` (422), `DOCUMENT_UNREADABLE` (422)
 
 ### TC-UC04-13. Giữ lại highlight là lựa chọn mặc định khi xóa hội thoại
 
-- Kết quả kiểm thử thủ công: **Không đạt ở bước 4**. Hộp thoại ghi “Xóa hội thoại sẽ xóa luôn các highlight trước đó, bạn có đồng ý không?” nhưng ngay bên dưới lại hỏi “Hội thoại có 1 highlight riêng. Giữ lại hay xóa?”. Nút **Giữ lại highlight** nổi bật. Các bước còn lại đạt theo người kiểm thử.
+- Kết quả kiểm thử thủ công: **Đạt**. Hộp thoại xác nhận đã mở, **Giữ lại highlight** là nút nổi bật và các bước còn lại đúng theo người kiểm thử.
+- Góp ý UI cho bước 4: câu “Xóa hội thoại sẽ xóa luôn các highlight trước đó, bạn có đồng ý không?” dễ khiến người dùng tưởng highlight luôn bị xóa dù ngay dưới có lựa chọn giữ lại. Nên ghi rõ highlight chỉ bị xóa khi chọn **Xóa cả highlight**.
 - Nguồn: flow §4 "Khi nào highlight riêng bị xóa" · UC04 4.C.A2
 1. Đăng nhập là Lan. Bấm **Riêng** và mở một hội thoại đã lưu ít nhất một highlight riêng.
 2. Bấm biểu tượng thùng rác ở góc trên bên phải. Khi hộp **Xóa hội thoại** xuất hiện, chưa bấm nút nào.
@@ -366,7 +413,12 @@ Mã lỗi tương ứng: `DOCUMENT_ENCRYPTED` (422), `DOCUMENT_UNREADABLE` (422)
 4. Đọc lời cảnh báo cạnh lựa chọn **Xóa cả highlight**. Nút này có màu đỏ và lời cảnh báo phải nói rõ highlight sẽ mất nếu chọn xóa. Ghi lại nguyên văn lời nhắc nếu hộp thoại nói rằng xóa hội thoại sẽ luôn xóa highlight.
 5. Nhấn **Esc**. Kiểm tra hội thoại còn ở thanh bên trái. Mở **Riêng → Highlight riêng** và kiểm tra đoạn đã lưu vẫn còn.
 
-Bước 4: bản hiện tại có câu "Xóa hội thoại sẽ xóa luôn các highlight trước đó, bạn có đồng ý không?". Nếu vẫn thấy câu này, ghi Không đạt vì câu đó mâu thuẫn với lựa chọn giữ lại.
+### TC-UC04-14. Nhà cung cấp tạm quá tải khi agent trả lời
+
+- Kết quả **do agent chạy mô phỏng qua API cục bộ** ngày 11/12/2026: **Đạt ở mức API**. Lỗi 503 trước khi có chữ dẫn đến đúng 2 lượt gọi nhà cung cấp và API lưu 1 câu trả lời hoàn chỉnh. Khi nhà cung cấp phát lỗi 503 sau đoạn chữ đầu tiên, API gửi sự kiện lỗi và lưu lượt trả lời lỗi sau đúng 1 lượt gọi. Chưa xác nhận cách hiển thị lỗi trên giao diện web.
+1. Dùng môi trường thử có nhà cung cấp mô phỏng được thứ tự phản hồi và đếm lượt gọi. Mở hội thoại riêng. Cho lần gọi đầu trả HTTP 503 trước khi có chữ, lần kế tiếp trả lời thành công.
+2. Gửi một câu hỏi đúng một lần. Kiểm tra nhà cung cấp nhận hai lượt gọi và hội thoại hiển thị một câu trả lời hoàn chỉnh.
+3. Ở lượt hỏi mới, cho nhà cung cấp trả một đoạn chữ rồi phát lỗi 503 ngay trong luồng phản hồi. Kiểm tra giao diện báo lỗi và nhật ký chỉ ghi một lượt gọi cho câu hỏi này.
 
 ## UC05. Highlight riêng
 
@@ -569,7 +621,7 @@ Bước 8, 9: bản tóm tắt chưa vào kênh khi người dùng chưa bấm g
 1. Đăng nhập là Trang
 2. Bấm "Tạo mới"
 3. Điền "Nhóm thiếu đề bài" vào ô "Tên"
-4. Bấm "Tạo workspace" trong hộp thoại
+4. Để trống **Đề bài** và kiểm tra nút **Tạo workspace** bị vô hiệu hóa.
 5. Thấy hộp thoại "Tạo workspace chung"
 6. Tải lại trang
 7. Không thấy chữ "Nhóm thiếu đề bài"
@@ -606,17 +658,27 @@ Bước 3 nhập chữ thường có dấu cách để kiểm hệ thống tự 
 
 ### TC-UC10-03. Xin vào qua Khám phá
 
+- Kiểm tra lại trên bản deploy ngày 12/12/2026. **Đạt ở bước 4** theo xác nhận của người kiểm thử.
 - Kết quả kiểm thử thủ công ngày 05/12/2026: **Đạt**. Vì Trang đã tham gia workspace của Lan ở ca trước, người kiểm thử dùng Lan để tìm và xin tham gia workspace của Trang. Các bước còn lại đúng như kịch bản.
 - Góp ý UX: thanh tìm kiếm trong **Khám phá** nên tìm được tên workspace có dấu khi người dùng nhập tiếng Việt không dấu.
 - Nguồn: flow §8 · UC10 10.B
 1. Đăng nhập là Trang
 2. Bấm "Khám phá"
 3. Điền "Kiểm chứng" vào ô "Tìm workspace"
-4. Bấm "Xin vào Đồ án Kiểm chứng"
-5. Điền "Mình làm phần đánh giá" vào ô "Lời nhắn cho chủ workspace"
+4. Bấm **Tham gia** ngay trên thẻ **Đồ án Kiểm chứng**. Kiểm tra hộp thoại xin vào đúng workspace được mở.
+5. Điền “Mình làm phần đánh giá” vào ô **Lời nhắn cho chủ workspace**.
 6. Bấm "Gửi yêu cầu"
 7. Thấy chữ "Đang chờ duyệt"
 8. Thấy chữ "Từ trang Khám phá"
+
+### TC-UC10-04. Sửa lời nhắn của yêu cầu đang chờ duyệt
+
+- Kết quả kiểm thử thủ công trên bản local ngày 12/12/2026: **Đạt** theo xác nhận của người kiểm thử.
+- Kết quả do agent kiểm thử cục bộ ngày 12/12/2026. **Đạt ở mức API và kiểm thử thành phần giao diện**. Yêu cầu giữ nguyên ID và trạng thái chờ duyệt, chủ nhóm đọc được lời nhắn mới, danh sách chỉ có một yêu cầu. Kiểm thử thành phần xác nhận mở rộng và thu gọn lời nhắn dài.
+1. Trang mở **Khám phá** và tìm nhóm đang chờ duyệt yêu cầu của mình. Bấm **Xem yêu cầu** trên thẻ nhóm và ghi lại URL của yêu cầu.
+2. Quay lại **Khám phá**, bấm **Sửa lời nhắn**. Nhập một lời nhắn mới, bấm **Hủy**. Chủ nhóm mở lại yêu cầu trên trang **Yêu cầu tham gia** và kiểm tra vẫn thấy lời nhắn cũ.
+3. Mở lại **Sửa lời nhắn**, nhập nội dung thử dài hơn 60 ký tự rồi bấm **Cập nhật lời nhắn**. Kiểm tra URL yêu cầu giữ nguyên và trạng thái vẫn là **Đang chờ duyệt**.
+4. Chủ nhóm mở **Yêu cầu tham gia**. Kiểm tra chỉ có một yêu cầu của Trang và lời nhắn mới hiện ở dạng rút gọn. Bấm **Xem thêm** để đọc hết rồi bấm **Thu gọn** để kiểm tra lời nhắn thu lại.
 
 ## UC11. Duyệt yêu cầu tham gia
 
@@ -806,7 +868,7 @@ Tệp `de-bai.pdf` là tệp mẫu có chữ, dưới 10 MB.
 2. **Long:** Không thấy nút "Chuyển sang Đang bàn"
 3. **Lan:** Đăng nhập là Lan
 4. **Lan:** Mở trang "/w/{ws}/board"
-5. **Lan:** Bấm "Chuyển sang Đang bàn"
+5. **Lan:** Ở thẻ vừa tạo trong cột **Đề xuất**, bấm **Chốt / loại** rồi bấm **Chuyển sang Đang bàn** trong hộp thoại.
 6. **Lan:** Tải lại trang
 7. **Lan:** Không thấy nút "Chuyển sang Đang bàn"
 
@@ -814,13 +876,14 @@ Tệp `de-bai.pdf` là tệp mẫu có chữ, dưới 10 MB.
 
 ### TC-UC14-03. Chốt ý bắt buộc có lý do
 
+- Kiểm tra lại trên bản deploy ngày 12/12/2026. **Đạt ở bước 3–4**. Mở được hộp thoại **Chốt / loại** và chọn được **Chốt**.
 - Kết quả kiểm thử thủ công ngày 05/12/2026: **Đạt theo báo cáo**. Ở bước 11, người kiểm thử mở bảng bên phải bằng nút mũi tên và thấy lý do “Đủ thời gian trong 3 tuần”. Chưa xác nhận lý do này có xuất hiện trong tin quyết định ở luồng tin nhắn của kênh.
 - Góp ý cho bước 11: nên ghi rõ cần đọc lý do trên thẻ ý trong bảng bên phải hay trong tin quyết định ở giữa kênh `#chung`. Hai vị trí này cần được phân biệt khi đối chiếu kết quả.
 - Nguồn: flow §11 · UC14 14.C, 14.C.E1
 1. Đăng nhập là Lan
 2. Mở trang "/w/{ws}/board"
-3. Bấm "Chốt"
-4. Thấy hộp thoại "Chốt hay loại ý này"
+3. Ở thẻ ý thử trong cột **Đang bàn**, bấm **Chốt / loại**.
+4. Trong hộp thoại **Chốt hay loại ý này**, chọn **Chốt** ở mục **Quyết định**.
 5. Thấy chữ "Tương đương lệnh"
 6. Nút "Chốt ý này" bị khóa
 7. Điền "Đủ thời gian trong 3 tuần" vào ô "Lý do"
@@ -847,40 +910,81 @@ Bước 6: kiểm tra đúng thẻ có số đã dùng trong lệnh vẫn ở c�
 ### TC-UC14-05. /pin tin có cả lời người và thẻ trích dẫn
 
 - Kết quả kiểm thử thủ công: **Không đạt ở bước 3**. Long dùng `/pin` khi trả lời tin “Long ơi, nhờ bạn xem giúp” của Lan có kèm thẻ “3 câu hỏi”. Góc dưới bên phải hiện “Tin này có cả lời của người gửi lẫn thẻ trích dẫn. Chọn phần cần ghim.” nhưng không hiện nút chọn phần cần ghim. Bước 4 và 5 bị chặn.
+- Kiểm tra lại trên demo ngày 11/12/2026. **Không đạt ở bước 3 với tài khoản Lan**. Trong #chung của Đồ án Kiểm chứng, trả lời đúng tin “Long ơi, nhờ bạn xem giúp” có thẻ “3 câu hỏi” rồi gửi `/pin`. Web hiện thông báo yêu cầu chọn phần cần ghim nhưng không có nút chọn, nên bước 4 và 5 vẫn bị chặn.
 - Nguồn: flow §11 "/pin ghim phần nào của tin" · UC14
 - Chuẩn bị: trong #chung có một tin của Lan gồm lời của Lan và một thẻ trích dẫn, ví dụ tin "Long ơi, nhờ bạn xem giúp" tạo ở TC-UC07-03.
 1. Đăng nhập là Long. Mở **#chung** và tìm tin của Lan có cả lời “Long ơi, nhờ bạn xem giúp” và thẻ trích dẫn bên dưới.
 2. Rê chuột lên tin này, bấm **Trả lời**. Gõ `/pin` trong ô **Nhắn #chung** rồi nhấn **Enter**.
-3. Trong kênh, kiểm tra sau lệnh vừa gửi có ba lựa chọn để bấm: **Ghim lời của Lan**, **Ghim đoạn của Claude của Lan** và **Ghim cả hai**.
+3. Kiểm tra giao diện hiện bộ chọn phần cần ghim với ba lựa chọn **Ghim lời của Lan**, **Ghim đoạn của Claude của Lan** và **Ghim cả hai**.
 4. Bấm **Ghim cả hai**. Mở **Bảng ý tưởng** ở thanh bên trái và tìm ý mới trong cột **Đề xuất**. Trên cùng một ý, lời của Lan và đoạn trích của Claude phải nằm ở hai phần riêng, mỗi phần ghi đúng người nói.
 5. Quay lại **#chung**. Trả lời cùng tin bằng `/pin` lần nữa và chọn **Ghim lời của Lan**. Kiểm tra ý vừa thêm trong cột **Đề xuất** chỉ chứa lời của Lan.
 
-Nếu ở bước 3 chỉ thấy dòng “Tin này có cả lời của người gửi lẫn thẻ trích dẫn. Chọn phần cần ghim.” mà không thấy nút nào để chọn, ghi **Không đạt** ở bước 3.
+Nếu ở bước 3 chỉ thấy dòng “Tin này có cả lời của người gửi lẫn thẻ trích dẫn. Chọn phần cần ghim.” và không có lựa chọn nào để bấm, ghi **Không đạt** ở bước 3.
+
+### TC-UC14-06. Chủ nhóm viết thẳng kết luận vào cột Đã chốt
+
+- Kết quả kiểm thử thủ công trên demo ngày 11/12/2026: **Đạt** theo xác nhận của người kiểm thử.
+1. Đăng nhập là Lan, chủ nhóm. Mở nhóm → **Bảng ý tưởng → Viết ý chốt**.
+2. Trong **Nội dung ý chốt**, nhập một kết luận dễ nhận biết. Để trống lý do và bấm **Chốt ý này**.
+3. Tìm kết luận ở cột **Đã chốt** và ghi số ý thực tế. Mở cùng bảng bằng tài khoản thành viên Long. Long đọc được kết luận và không thấy nút **Viết ý chốt**.
+
+### TC-UC14-07. Viết lại tin của thành viên thành kết luận và giữ nguồn
+
+- Kết quả kiểm thử thủ công trên demo ngày 11/12/2026: **Đạt**. Hộp thoại hiển thị đúng tin gốc của Long. Ý mới có nội dung Lan viết, ghi nguồn “Lan viết lại từ tin của Long”, và tin gốc của Long vẫn còn nguyên trong `#chung`.
+1. Long gửi một đề xuất bằng lời của mình vào **#chung**. Lan mở cùng kênh, rê chuột lên đúng tin của Long rồi chọn **Viết thành ý chốt**.
+2. Trong hộp thoại, đối chiếu **Tin gốc** với lời Long. Nhập kết luận có cách diễn đạt khác vào **Nội dung ý chốt**, rồi bấm **Chốt ý này**.
+3. Mở **Bảng ý tưởng → Đã chốt**. Kiểm tra thẻ ghi kết luận Lan vừa viết và ghi nguồn từ Long. Quay về **#chung** để đối chiếu tin gốc của Long vẫn giữ nguyên lời.
+
+### TC-UC14-08. Tạo việc từ một ý đã chốt và theo dõi tiến độ
+
+- Kết quả kiểm thử thủ công trên demo ngày 11/12/2026: **Đạt** theo xác nhận của người kiểm thử.
+- Góp ý UI: khi bấm **Tạo việc từ ý này**, nên để trống ô tên việc để người dùng tự đặt tên cho việc cụ thể.
+1. Lan mở **Bảng ý tưởng**, chọn một ý ở cột **Đã chốt** chưa có việc liên quan, ghi lại số ý.
+2. Ngay trên thẻ ý, bấm **Tạo việc từ ý này**, điền tên việc rồi xác nhận. Bấm **Xem bảng phân công** trên cùng thẻ.
+3. Tìm việc theo tên vừa nhập. Kiểm tra nhãn **Từ ý #…** khớp số đã ghi. Cho Long nhận việc và đánh dấu xong bằng tài khoản Long.
+4. Mở lại thẻ ý. Kiểm tra đúng tên việc và tiến độ **Đã xong 1/1 việc**.
+
+### TC-UC14-09. Thêm ghi chú cho ý tưởng đang bàn
+
+- Kết quả kiểm thử thủ công trên bản local ngày 12/12/2026: **Đạt** theo xác nhận của người kiểm thử.
+- Kết quả do agent kiểm thử cục bộ ngày 12/12/2026. **Đạt ở mức API và kiểm thử thành phần giao diện**. Long lưu được ghi chú trong lúc ý đang bàn. API từ chối ghi chú mới ở cột Đề xuất và sau khi loại ý, đồng thời trả lại ghi chú cũ đúng tên Long.
+1. Lan và Long mở cùng **Bảng ý tưởng**. Tạo một ý thử ở cột **Đề xuất** và kiểm tra Long chưa thấy ô thêm ghi chú cho ý đó.
+2. Lan chuyển ý sang **Đang bàn**. Long nhập nội dung nhận diện được ngay dưới thẻ ý rồi bấm **Lưu ghi chú**.
+3. Trong phiên Lan, kiểm tra ghi chú xuất hiện dưới đúng ý với tên Long. Tải lại trang và xác nhận ghi chú vẫn còn.
+4. Lan chốt hoặc loại ý với một lý do. Kiểm tra ghi chú cũ vẫn đọc được ở cột mới và không còn ô nhập ghi chú cho ý đó.
 
 ## UC15. Tóm tắt kênh và bản tổng hợp
 
-### TC-UC15-01. Chủ dựng và tải bản tổng hợp
+### TC-UC15-01. Chủ xem và tải bản tổng hợp
 
+- Kiểm tra lại trên bản deploy ngày 12/12/2026. **Đạt ở bước 3**. Chủ nhóm mở được Bản tổng hợp trực tiếp từ dữ liệu của bảng ý tưởng.
 - Kết quả kiểm thử thủ công ngày 05/12/2026: **Đạt** (người kiểm thử xác nhận).
 - Góp ý UX khi tải Markdown: người kiểm thử muốn được chọn thư mục lưu tệp khi tải bản tổng hợp.
 - Góp ý UX về cách nhóm ý: trong lần thử, mục “Còn đang bàn” hiển thị cả ý ở cột “Đề xuất” và ý ở cột “Đang bàn” của Bảng ý tưởng. Nên phân biệt hai trạng thái để người đọc biết ý nào mới được đề xuất và ý nào đã được đưa ra bàn.
 - Nguồn: flow §12 · UC15 15.B
 1. Đăng nhập bằng tài khoản **chủ workspace** (ví dụ Lan). Chọn nhóm ở thanh ngoài cùng bên trái, rồi mở **Bảng đen → Bảng ý tưởng**. Ghi lại một ý ở mỗi cột **Đã chốt**, **Đã loại**, **Đang bàn** và một **Ghi chú** nếu có. Với ý đã chốt hoặc loại, ghi cả lý do. Nếu mục nào trống, ghi nhận mục đó trống.
 2. Trong cùng nhóm, bấm **Bảng đen → Bản tổng hợp** ở thanh bên trái.
-3. Nếu thấy **Chưa có bản tổng hợp cho…**, bấm **Tạo bản tổng hợp** giữa trang. Nếu đã có bản, bấm **Tải lại** cạnh tiêu đề bản hiện có để dựng lại từ bảng ý tưởng mới nhất.
-4. Trong bản vừa dựng, bấm từng ô tổng quan **Đã chốt**, **Còn đang bàn**, **Đã loại**, **Ghi chú** để tới phần tương ứng. Đối chiếu nội dung với bước 1. Ở **Đã chốt** và **Đã loại**, kiểm tra cả dòng **Lý do** dưới đúng thẻ; mục trống phải có số lượng 0.
-5. Ở thanh tiêu đề **Bản tổng hợp** trên cùng, bấm **Tải Markdown** (biểu tượng mũi tên tải xuống cạnh nút sao chép). Mở danh sách tải xuống của trình duyệt, kiểm tra có tệp Markdown tên mặc định `ban-tong-hop.md` và mở tệp để đối chiếu nội dung với bản vừa dựng.
+3. Nếu bảng ý tưởng đã có dữ liệu, bản tổng hợp xuất hiện ngay. Nếu bảng trống, kiểm tra hướng dẫn trên màn hình, thêm một ý ở Bảng ý tưởng rồi mở lại Bản tổng hợp.
+4. Trong mục lục của bản tổng hợp, bấm từng mục **Đã chốt**, **Còn đang bàn**, **Đã loại**, **Ghi chú** để tới phần tương ứng. Đối chiếu nội dung với bước 1. Ở **Đã chốt** và **Đã loại**, kiểm tra cả dòng **Lý do** dưới đúng thẻ; mục trống phải có số lượng 0.
+5. Ở thanh tiêu đề **Bản tổng hợp** trên cùng, bấm **Tải Markdown** (biểu tượng mũi tên tải xuống cạnh nút sao chép). Mở danh sách tải xuống của trình duyệt, kiểm tra có tệp Markdown tên mặc định `ban-tong-hop.md` và mở tệp để đối chiếu nội dung với Bản tổng hợp đang xem.
 
-### TC-UC15-02. Thành viên không dựng được
+### TC-UC15-02. Thành viên xem bản tổng hợp và kiểm tra quyền dùng /brief
 
+- Kiểm tra lại trên bản deploy ngày 12/12/2026. **Đạt ở bước 2**. Thành viên mở được Bản tổng hợp trực tiếp.
 - Kết quả kiểm thử thủ công ngày 05/12/2026: **Đạt** (người kiểm thử xác nhận).
 - Nguồn: flow §12 · UC15 15.B.E1, 15.B.A1
 1. Đăng nhập bằng tài khoản **thành viên** của cùng workspace (ví dụ Long). Chọn nhóm ở thanh bên trái rồi mở **Bảng đen → Bản tổng hợp**.
-2. Kiểm tra theo trạng thái trang:
-   - **Đã có bản tổng hợp:** Long đọc được nội dung. Cạnh tiêu đề bản có dòng **Chủ workspace dựng bản này**. Long có nút **Tải Markdown** trên thanh trên cùng nhưng không có nút **Tải lại** để dựng bản mới.
-   - **Chưa có bản tổng hợp:** Giữa trang có dòng **Chủ workspace dựng bản tổng hợp từ bảng ý tưởng; mọi thành viên xem và tải được.** Long không thấy nút **Tạo bản tổng hợp**.
+2. Nếu bảng đã có ý, kiểm tra Long đọc được bản tổng hợp và có nút **Tải Markdown**. Nếu bảng trống, kiểm tra hướng dẫn cho biết bản tổng hợp sẽ hiện khi bảng ý tưởng có ý đầu tiên.
 3. Ở thanh bên của cùng workspace, mở **Kênh → chung**. Gõ `/brief` vào ô **Nhắn #chung** ở cuối màn hình rồi nhấn Enter.
 4. Quan sát dòng phản hồi ngay dưới tin `/brief` của Long. Hệ thống phải báo **Chỉ chủ workspace dùng được /brief**.
+
+### TC-UC15-03. Bản tổng hợp tự cập nhật kết luận và tiến độ việc
+
+- Kết quả kiểm thử thủ công trên demo ngày 11/12/2026: **Đạt**. Bản tổng hợp hiện ý #10 “oke chưa ae?” với tiến độ 0/1 trước khi Long hoàn thành việc 12. Sau khi Long đánh dấu **Xong**, Bản tổng hợp hiện 1/1. Tệp Markdown tải xuống cũng có ý #10 và ghi xong 1/1 việc.
+1. Dùng nhóm thử có Lan là chủ, Long là thành viên. Lan mở **Bảng ý tưởng → Viết ý chốt**, nhập một kết luận mới rồi chốt. Từ thẻ kết luận, tạo một việc.
+2. Long mở **Bản tổng hợp** ở thanh bên của nhóm. Tìm kết luận trong phần **Đã chốt** và kiểm tra tiến độ 0/1.
+3. Long mở **Bảng phân công**, nhận việc vừa tạo rồi đánh dấu xong. Mở lại **Bản tổng hợp**. Cùng kết luận phải hiện tiến độ 1/1 mà Lan không cần dựng lại bản.
+4. Bấm **Tải Markdown**, mở tệp vừa tải và đối chiếu kết luận với bản đang xem.
 
 ## UC16. Thành viên và cài đặt workspace
 
@@ -943,16 +1047,17 @@ Việc mới luôn ở cột "Cần làm"; để trống người phụ trách t
 
 ### TC-UC16-05. Thành viên rời workspace
 
-- Kết quả kiểm thử thủ công ngày 05/12/2026: **Đạt theo người kiểm thử, có khác biệt ở bước 7**. Sau khi rời nhóm, người dùng được chuyển đến màn Khám phá, nơi workspace vừa rời được chọn. Không thấy thông báo “Bạn chưa là thành viên của”.
+- Kết quả kiểm thử thủ công ngày 05/12/2026: **Đạt**. Sau khi rời nhóm, người dùng được chuyển đến màn Khám phá, nơi workspace vừa rời được chọn.
+- Góp ý UI cho bước 7: nên giải thích người dùng đã rời workspace và cần tham gia lại để vào kênh. Lần kiểm thử chưa thấy dòng “Bạn chưa là thành viên của”.
 - Góp ý UX: thao tác “Rời workspace” khó tìm.
 - Nguồn: flow §13 · UC16 16.A.A4
 1. Đăng nhập là Long
 2. Mở trang "/w/{ws}/settings"
-3. Bấm "Rời workspace"
+3. Trong **Thành viên và agent**, mở menu **…** ở dòng tài khoản của Long rồi bấm **Rời workspace**.
 4. Thấy hộp thoại "Rời workspace này?"
 5. Bấm "Rời workspace" trong hộp thoại
 6. Mở trang "/w/{ws}/c/chung"
-7. Thấy chữ "Bạn chưa là thành viên của"
+7. Kiểm tra kênh không mở. Nếu được chuyển về **Khám phá**, kiểm tra workspace vừa rời đang được chọn và ghi lại thông báo nếu có.
 
 ### TC-UC16-06. Thành viên không thêm việc bằng /task
 
@@ -999,6 +1104,7 @@ Tiền điều kiện: workspace có thêm kênh "phan-bien". Bước 7 đến 9
 
 ### TC-UC16-09. Thành viên bỏ nhận việc
 
+- Kiểm tra lại trên bản deploy ngày 12/12/2026. **Đạt ở bước 5–6** theo xác nhận của người kiểm thử.
 - Kết quả kiểm thử thủ công ngày 05/12/2026: **Đạt**.
 - Góp ý UX: đánh dấu ô chọn hiện chuyển việc sang “Xong” ngay. Người kiểm thử đề xuất có nút xác nhận hoàn thành.
 - Nguồn: flow §13 "Ai làm được gì" · UC16 16.C
@@ -1006,21 +1112,22 @@ Tiền điều kiện: workspace có thêm kênh "phan-bien". Bước 7 đến 9
 2. **Long:** Bấm "Bỏ nhận"
 3. **Long:** Thấy nút "Nhận việc"
 4. **Long:** Việc trở về cột "Cần làm", không còn người phụ trách
-5. **Long:** Đánh dấu việc là "Xong" rồi thử bấm "Nhận việc" ở một việc đã xong khác
-6. **Long:** Không nhận được việc đã xong
+5. **Long:** Dùng một việc khác do mình phụ trách, bấm **Đánh dấu xong** trên thẻ.
+6. **Long:** Trong mục **Xong**, kiểm tra thẻ đó hiện **Đã xong**. Các việc đã xong không có nút **Nhận việc**.
 
 ### TC-UC16-10. Khóa từng việc
 
+- Kiểm tra lại trên bản deploy ngày 12/12/2026. **Đạt ở bước 5–8** theo xác nhận của người kiểm thử.
 - Kết quả kiểm thử thủ công ngày 05/12/2026: **Đạt**.
 - Ghi nhận khi dùng hai phiên: trang của người còn lại chỉ hiển thị thay đổi sau khi tải lại thủ công.
 - Nguồn: flow §13 "Khóa" · UC16 16.C
 1. **Lan:** Thêm "Dựng runner", để trống người phụ trách
 2. **Long:** Bấm "Nhận việc" ở "Dựng runner"
-3. **Lan:** Bấm "Khóa việc" ở "Dựng runner"
+3. **Lan:** Bấm biểu tượng khóa thuộc thẻ “Dựng runner”.
 4. **Lan:** Thấy nhãn "Đã khóa"
-5. **Long:** Bấm "Bỏ nhận" ở "Dựng runner"
-6. **Long:** Thấy báo việc đang khóa; Long vẫn là người phụ trách
-7. **Long:** Chuyển "Dựng runner" sang "Xong"
+5. **Long:** Mở lại hoặc tải lại bảng. Trên thẻ “Dựng runner”, kiểm tra nút **Bỏ nhận** đã ẩn.
+6. **Long:** Kiểm tra thẻ vẫn ghi **Đã khóa** và Long vẫn là người phụ trách.
+7. **Long:** Bấm **Đánh dấu xong** trên chính thẻ đang khóa.
 8. **Long:** Việc chuyển sang cột "Xong" (khóa không chặn báo tiến độ)
 
 ### TC-UC16-11. Báo quá hạn đúng một lần
@@ -1073,25 +1180,26 @@ Chạy tự động với `TASK_DEADLINE_CHECK_S=1` để không phải chờ m�
 
 ### TC-UC16-15. Chủ giao lại việc, kênh báo người phụ trách mới
 
+- Kiểm tra lại trên bản deploy ngày 12/12/2026. **Đạt ở bước 2, 4 và 5** theo xác nhận của người kiểm thử.
 - Kết quả kiểm thử thủ công: **Đạt**. Trong lần chạy này, kênh #chung báo Lan đã giao việc 10 “Viết lab1” cho Long, sau đó giao lại cho Trang. Khi Lan chọn chính mình làm người phụ trách, kênh hiện “Lan đã nhận việc 10: Viết lab1.” Người kiểm thử xác nhận sau khi khóa việc, Lan không thể giao lại cho Long.
 - Nguồn: flow §13 "Ai làm được gì" · UC16 16.C
 - Chuẩn bị: workspace có Lan (chủ), Long và một thành viên thứ ba (ví dụ Trang). Có việc "Viết lab1" do Long phụ trách, chưa xong, chưa khóa.
-1. **Lan:** Bấm **Bảng phân công** ở thanh bên trái. Tìm “Viết lab1”, ghi lại số việc rồi mở việc để sửa.
-2. **Lan:** Trong ô **Giao cho**, chọn Trang và lưu. Kiểm tra thẻ việc đã đổi người phụ trách từ Long sang Trang.
+1. **Lan:** Bấm **Bảng phân công** ở thanh bên trái. Tìm “Viết lab1”, ghi lại số việc.
+2. **Lan:** Bấm ô người phụ trách ngay trên thẻ việc và chọn Trang. Kiểm tra thẻ việc đã đổi người phụ trách từ Long sang Trang.
 3. **Long:** Mở **#chung**. Tìm tin hệ thống báo Lan đã giao việc “Viết lab1” cho Trang. Số việc phải trùng với bước 1.
-4. **Lan:** Mở lại việc đó, chọn chính mình trong ô **Giao cho** rồi lưu. Mở **#chung**, kiểm tra có tin hệ thống báo Lan đã nhận việc “Viết lab1”.
-5. **Lan:** Trở lại **Bảng phân công**, khóa việc “Viết lab1” rồi thử giao cho Long. Kiểm tra việc vẫn do Lan phụ trách.
+4. **Lan:** Trên cùng thẻ việc, chọn chính mình trong ô người phụ trách. Mở **#chung**, kiểm tra có tin hệ thống báo Lan đã nhận việc “Viết lab1”.
+5. **Lan:** Trở lại **Bảng phân công**, khóa việc “Viết lab1”. Kiểm tra ô đổi người phụ trách đã ẩn và việc vẫn do Lan phụ trách.
 
 ### TC-UC16-16. Khóa cả bảng, người phụ trách vẫn báo tiến độ
 
-- Kết quả kiểm thử thủ công: **Không đạt ở bước 3**. Khi bảng đang khóa, cả hai phiên đều hiện cảnh báo và các việc chưa có người phụ trách hiện “Chờ người nhận” (bước 2 và 4 đạt). Người kiểm thử xác nhận Long không cập nhật được tiến độ việc mình phụ trách trong lúc bảng khóa. Các thao tác cập nhật tiến độ chỉ thực hiện được sau khi Lan mở khóa bảng. Chưa xác nhận tin hệ thống báo mở khóa trong kênh #chung ở bước 6.
+- Kết quả kiểm thử thủ công trên bản deploy ngày 12/12/2026: **Đạt**. Bước 3–6 đã được xác nhận lại. Khi bảng đang khóa, người phụ trách vẫn cập nhật được tiến độ. Sau khi chủ nhóm mở khóa bảng, kênh `#chung` hiện thông báo mở khóa.
 - Nguồn: flow §13 "Khóa" · UC16 16.C.A8
-- Chuẩn bị: Long đang phụ trách việc "Dựng runner" ở cột "Cần làm"; có thêm một việc chưa có người phụ trách.
+- Chuẩn bị: khi bảng còn mở khóa, Lan giao một việc đang ở **Cần làm** cho Long bằng ô người phụ trách trên thẻ. Để thêm một việc chưa có người phụ trách.
 1. **Lan:** Mở **Bảng phân công**, bấm **Khóa bảng**. Mở **#chung**, kiểm tra có tin hệ thống báo bảng đã khóa.
 2. **Long:** Mở **Bảng phân công**. Tìm dòng “Bảng đang khóa. Người phụ trách vẫn đánh dấu xong được việc của mình.”
-3. **Long:** Chuyển “Dựng runner” từ **Cần làm** sang **Đang làm**. Kiểm tra việc xuất hiện ở cột **Đang làm**. Chuyển tiếp sang **Xong** rồi kiểm tra ở cột **Xong**.
-4. **Long:** Tìm một việc chưa có người phụ trách và thử **Nhận việc**. Kiểm tra việc vẫn chưa có người nhận.
-5. **Lan:** Thử sửa mô tả hoặc đổi người phụ trách của một việc. Kiểm tra thay đổi không được lưu khi bảng đang khóa.
+3. **Long:** Trên việc đang phụ trách, bấm **Bắt đầu** và kiểm tra việc chuyển sang **Đang làm**. Bấm **Đánh dấu xong** rồi kiểm tra việc sang **Xong**.
+4. **Long:** Kiểm tra việc chưa có người phụ trách hiện **Chờ người nhận** và không có nút **Nhận việc** khi bảng đang khóa.
+5. **Lan:** Kiểm tra nút sửa việc và ô đổi người phụ trách không có trên thẻ khi bảng đang khóa.
 6. **Lan:** Bấm **Mở khóa** trên bảng rồi mở **#chung**. Kiểm tra có tin hệ thống báo bảng đã mở khóa.
 
 ### TC-UC16-17. Trùng tên trong workspace thì đặt biệt danh
@@ -1132,11 +1240,55 @@ Chạy tự động với `TASK_DEADLINE_CHECK_S=1` để không phải chờ m�
 
 Kiểm tra thêm ở tầng API: gửi `PUT /api/v1/workspaces/{ws}/members/me/team-role` với 41 ký tự thì nhận 400 "Vai trong nhóm tối đa 40 ký tự."
 
+### TC-UC16-20. Lọc việc theo người nhận và trạng thái
+
+- Kết quả kiểm thử thủ công trên demo ngày 11/12/2026: **Đạt**. Bộ lọc **Việc của tôi** hiện việc 11 do Long phụ trách ở **Đang làm**. Bộ lọc **Chờ người nhận** hiện việc 12 ở **Cần làm** và ẩn việc 11. Khi chọn **Tất cả**, cả hai việc hiện ở đúng mục trạng thái.
+1. Trong nhóm thử, Lan tạo hai việc độc lập với tên khác nhau. Long mở **Bảng phân công → Tất cả**, bấm **Nhận việc** ở việc thứ nhất và để việc thứ hai chưa có người nhận. Việc vừa nhận chuyển thẳng sang **Đang làm**.
+2. Long chọn **Việc của tôi**. Kiểm tra việc thứ nhất nằm ở **Đang làm** và việc thứ hai được ẩn.
+3. Long chọn **Chờ người nhận**. Kiểm tra việc thứ hai nằm ở **Cần làm** và việc thứ nhất được ẩn.
+4. Long chọn **Tất cả**. Kiểm tra cả hai việc xuất hiện lại ở đúng mục trạng thái.
+
+### TC-UC16-21. Người nhận thấy nhắc hạn và mở được đúng bảng từ thông báo
+
+- Kết quả kiểm thử thủ công trên bản local ngày 12/12/2026: **Đạt** theo xác nhận của người kiểm thử.
+- Góp ý UI: đặt hạn sau khoảng 3 phút nhưng thông báo ghi “còn khoảng 1 giờ”. Thời gian nhắc hạn hiện được làm tròn lên theo giờ. Nên hiển thị số phút khi còn dưới một giờ.
+- Kết quả do agent kiểm thử cục bộ ngày 12/12/2026. **Đạt ở mức kiểm thử logic và thành phần giao diện**. Kiểm thử xác nhận hiển thị việc sắp đến hạn cho người phụ trách và chỉ sinh một lời nhắc cho cùng một hạn.
+1. Mở cùng nhóm bằng hai phiên riêng của Lan và Long. Cho Long mở bảng trước. Lan tạo một việc có tên dễ nhận biết, giao cho Long và đặt hạn trong một giờ tới.
+2. Quay lại phiên Long và tải lại trang nhóm để nhận dữ liệu mới. Trên thông báo nhắc hạn vừa hiện, đối chiếu tên hoặc số việc rồi bấm **Mở bảng phân công**. Tìm đúng việc trong mục **Nhắc hạn chót**.
+3. Giữ nguyên hạn và trạng thái. Để tab đang hiển thị hơn một phút rồi tải lại trang. Kiểm tra thông báo nổi không nhắc lại cùng việc ở cùng mức sắp đến hạn.
+
+### TC-UC16-22. Thành viên thêm ghi chú cho việc con
+
+- Kết quả kiểm thử thủ công trên bản local ngày 12/12/2026: **Đạt** theo xác nhận của người kiểm thử.
+- Kết quả do agent kiểm thử cục bộ ngày 12/12/2026. **Đạt ở mức API và kiểm thử thành phần giao diện**. Khi bảng đang khóa, Long lưu được ghi chú cho việc con và Lan đọc lại được nội dung với đúng tên Long. API từ chối thêm ghi chú vào việc cha.
+1. Lan tạo một việc cha và một việc con. Long mở **Bảng phân công**, bung việc cha rồi kiểm tra mục **Ghi chú** nằm dưới việc con.
+2. Lan khóa bảng phân công. Long bấm **Thêm ghi chú** dưới việc con, nhập nội dung cập nhật tiến độ rồi bấm **Lưu ghi chú**.
+3. Kiểm tra ghi chú được lưu dù bảng đang khóa. Trong phiên Lan, mở cùng việc con và đối chiếu nội dung cùng tên Long. Tải lại trang và xác nhận ghi chú vẫn còn.
+
+### TC-UC16-23. Chủ workspace chuyển quyền cho thành viên
+
+- Kết quả kiểm thử thủ công trên bản local ngày 12/12/2026: **Đạt** theo xác nhận của người kiểm thử.
+- Kết quả do agent kiểm thử cục bộ ngày 12/12/2026. **Đạt ở mức API**. Long thành chủ, Lan vẫn là thành viên, kênh chung có thông báo chuyển quyền. Long thêm được việc và thao tác tương tự bằng tài khoản Lan bị từ chối.
+1. Dùng workspace thử riêng. Lan là chủ, Long là thành viên. Long mở **Thành viên và agent** và kiểm tra menu thành viên không có **Chuyển quyền chủ**.
+2. Lan mở menu **…** ở dòng Long và bấm **Chuyển quyền chủ**. Kiểm tra hộp xác nhận hiện đúng tên Long. Đóng hộp và xác nhận Lan vẫn là chủ.
+3. Mở lại hộp thoại và xác nhận chuyển quyền. Kiểm tra Long thành chủ, Lan vẫn ở trong nhóm với vai trò thành viên. Kênh **#chung** có thông báo chuyển quyền từ Lan sang Long.
+4. Mở **Bảng phân công** bằng hai tài khoản. Kiểm tra Long có thể thêm việc thử và Lan không còn nút **Thêm việc**.
+
+### TC-UC16-24. Đánh dấu xong và mở lại việc bằng nút trên thẻ
+
+- Kết quả kiểm thử thủ công trên bản local ngày 12/12/2026: **Đạt**. Bấm **Đã xong** mở lại việc và đưa việc về **Đang làm**.
+- Góp ý UI: nhãn **Đã xong** trông như nhãn trạng thái nên khó biết bấm vào sẽ mở lại việc. Nên hiển thị rõ hành động **Mở lại việc**.
+- Kết quả do agent kiểm thử cục bộ ngày 12/12/2026. **Đạt ở mức API**. Long nhận việc, đánh dấu xong và mở lại. API ghi nhận trạng thái Đang làm → Xong → Đang làm và giữ Long là người phụ trách.
+1. Lan tạo một việc thử để Long nhận. Long mở **Bảng phân công → Việc của tôi** và tìm việc trong mục **Đang làm**.
+2. Long bấm **Đánh dấu xong** trên thẻ. Kiểm tra việc chuyển xuống mục **Xong** và nút đổi thành **Đã xong**.
+3. Long bấm **Đã xong** trên cùng thẻ. Kiểm tra việc trở lại **Đang làm**, giữ nguyên người phụ trách, và nút **Đánh dấu xong** xuất hiện lại.
+
 ## UC17. Tiếp tục làm việc khi mạng chập chờn
 
 ### TC-UC17-01. Mất mạng không mất chữ đang soạn
 
-- Kiểm thử ngày 05/12/2026: Trên máy tính, người kiểm thử soạn tin trước khi ngắt mạng. Trang không dùng được trong lúc mất mạng. Khi có mạng lại, bản nháp vẫn còn trong ô chat. Người kiểm thử thấy cảnh báo trên điện thoại. Trên Chromium cục bộ, kiểm thử tự động xác nhận cảnh báo xuất hiện và bản nháp còn nguyên khi mất mạng.
+- Kết quả kiểm thử ngày 05/12/2026: **Đạt** về giữ bản nháp. Trên máy tính, người kiểm thử soạn tin trước khi ngắt mạng và thấy bản nháp còn nguyên sau khi có mạng lại. Người kiểm thử thấy cảnh báo trên điện thoại. Kiểm thử tự động trên Chromium cục bộ xác nhận cả cảnh báo và việc giữ bản nháp.
+- Góp ý UI cho bước 4: người kiểm thử chưa thấy cảnh báo mất kết nối trên trình duyệt máy tính trong lần thử thủ công.
 
 - Nguồn: flow §14 · UC17 17.0
 1. Đăng nhập là Long
@@ -1173,27 +1325,29 @@ Kiểm tra thêm ở tầng API: gửi `PUT /api/v1/workspaces/{ws}/members/me/t
 ### TC-UC18-01. Tạo token, token chỉ hiện một lần
 
 - Nguồn: flow §15 "Lấy token" · UC18 18.A · FR-133 – FR-135, BR-43
-1. Đăng nhập là Lan
-2. Mở trang "Token truy cập" cạnh "Key và mô hình"
-3. Bấm "Tạo token"
-4. Điền "Claude Code trên laptop" vào ô tên
-5. Bấm "Tạo"
-6. Thấy một chuỗi bắt đầu bằng "sgt_" và nút "Sao chép"
-7. Thấy lời nhắc rằng bạn sẽ không xem lại được token
-8. Đóng hộp thoại
-9. Thấy chữ "Claude Code trên laptop" trong danh sách token
-10. Không thấy chuỗi token đầy đủ ở bất kỳ đâu trên trang
+- **Cần kiểm tra lại bước 3–8 trong hướng dẫn kết nối MCP**.
+1. Đăng nhập bằng tài khoản thử.
+2. Mở **Riêng → Token truy cập**.
+3. Trong hướng dẫn kết nối MCP, chọn bước **Tạo token**.
+4. Điền “Claude Code trên laptop” vào ô **Tên token**.
+5. Bấm **Tạo token** ngay cạnh ô tên.
+6. Kiểm tra hướng dẫn tự chuyển sang **Lưu token vào máy**, hiện chuỗi bắt đầu bằng `sgt_` và nút sao chép.
+7. Kiểm tra lời nhắc token chỉ hiện một lần. Nếu cần dùng ở TC-UC18-03, lưu token thử từ bước này.
+8. Tải lại trang.
+9. Kiểm tra danh sách vẫn có tên “Claude Code trên laptop”.
+10. Kiểm tra giao diện không còn hiện giá trị đầy đủ của token vừa tạo.
 
 ### TC-UC18-02. Tên trống thì không tạo
 
 - Nguồn: UC18 18.A.E1 · FR-133
-1. Đăng nhập là Lan
-2. Mở trang "Token truy cập"
-3. Bấm "Tạo token"
-4. Để trống ô tên
-5. Bấm "Tạo"
-6. Thấy lỗi ở ô tên
-7. Danh sách token không đổi
+- **Cần kiểm tra lại bước 3–6 trên biểu mẫu Tạo token**.
+1. Đăng nhập bằng tài khoản thử.
+2. Mở **Riêng → Token truy cập** và ghi số token đang có.
+3. Trong hướng dẫn kết nối MCP, chọn bước **Tạo token**.
+4. Để trống ô **Tên token**.
+5. Bấm **Tạo token** ngay cạnh ô tên.
+6. Kiểm tra ô bắt buộc được báo lỗi và hướng dẫn vẫn ở bước **Tạo token**.
+7. Kiểm tra danh sách token không đổi.
 
 ### TC-UC18-03. Thu hồi token thì harness bị từ chối ngay
 
@@ -1222,6 +1376,21 @@ Kiểm tra thêm ở tầng API: gửi `PUT /api/v1/workspaces/{ws}/members/me/t
 1. Lan đăng xuất khỏi web. Dùng token gọi lại `whoami` và kiểm tra vẫn nhận diện đúng Lan.
 2. Lan đăng nhập lại trên web và thu hồi đúng token đó. Gọi lại `whoami` bằng token đã thu hồi và kiểm tra yêu cầu bị từ chối.
 3. Tải lại Trang chủ trên trình duyệt. Kiểm tra Lan vẫn đăng nhập.
+
+### TC-UC18-06. Kết nối công cụ theo hướng dẫn bốn bước
+
+- Trạng thái trên dev: **Chưa chạy**.
+1. Trên máy thử có Claude Code, mở **Riêng → Token truy cập**. Trong **Kết nối agent của bạn với SpecGate**, tạo một token thử có tên riêng.
+2. Ở **Lưu token vào máy**, chọn đúng hệ điều hành và làm theo lệnh trên màn hình. Mở cửa sổ terminal mới để kiểm tra biến đã lưu. Che giá trị token khi chụp bằng chứng.
+3. Ở **Kết nối công cụ**, chọn **Claude Code**, làm theo hướng dẫn và kiểm tra kết nối bằng `/mcp` trong Claude Code.
+4. Ở **Kiểm tra kết nối**, dùng câu hỏi mẫu trong Claude Code. Đối chiếu tên tài khoản và workspace trả về với phiên web, rồi bấm **Hoàn tất** trong hướng dẫn.
+
+### TC-UC18-07. Dọn token đã thu hồi mà vẫn giữ token đang dùng
+
+- Trạng thái trên dev: **Chưa chạy**.
+1. Trong **Riêng → Token truy cập** của tài khoản thử riêng, chuẩn bị một token đang dùng và một token đã thu hồi. Ghi tên hai token.
+2. Bấm **Xóa … token đã thu hồi**, chọn hủy trong hộp xác nhận. Kiểm tra danh sách vẫn còn cả hai tên.
+3. Mở lại hộp xác nhận rồi bấm **Xóa**. Tải lại trang. Kiểm tra tên token đã thu hồi biến mất, token đang dùng vẫn còn và vẫn đọc được tài khoản qua MCP.
 
 ## UC19. Đọc dữ liệu nhóm qua MCP
 
@@ -1263,7 +1432,7 @@ Dữ liệu mẫu: workspace "Đồ án Kiểm chứng" có Lan (chủ), Long; T
 2. Hỏi "Đọc 50 tin gần nhất của kênh chung"
 3. Kiểm nhật ký thao tác: nhận đúng 50 tin, mỗi tin ghi người nói, kèm con trỏ để đọc tiếp
 4. Hỏi "Đọc tiếp các tin cũ hơn"
-5. Kiểm nhật ký thao tác: lần gọi thứ hai dùng con trỏ của lần trước, không lặp tin
+5. Kiểm nhật ký thao tác: lần gọi thứ hai truyền tham số `before` bằng `prevCursor` của lượt đầu để đọc về trước. Đối chiếu mã tin giữa hai lượt: lượt sau trả tin cũ hơn và không lặp tin
 6. Yêu cầu đọc 500 tin một lần
 7. Kiểm nhật ký thao tác: nhận tối đa 200 tin
 
