@@ -1,5 +1,5 @@
 // Checks deadlines, assignment history and task-tree rules across the board and channel.
-import { format } from "@/lib/i18n";
+import { format, t } from "@/lib/i18n";
 
 import backendMessages from "../fixtures/backend-messages.json";
 import { expect, test } from "../fixtures/test";
@@ -88,7 +88,7 @@ test("should preserve the task tree while a descendant is locked", { tag: "@TC-U
 test(
   "should record reassignment and reject assignment changes to a locked task",
   { tag: "@TC-UC16-15" },
-  async ({ backendApi, team, createUser }) => {
+  async ({ page, backendApi, team, createUser, signIn }) => {
     const next = await createUser("Trang");
     await backendApi.addMember(team.owner, team.workspace, next);
     const ws = `/workspaces/${team.workspace.id}`;
@@ -99,6 +99,10 @@ test(
       body: { body: title, assigneeId: team.member.id },
     });
     const path = `${ws}/tasks/${task.number}`;
+    await signIn(page, team.owner);
+    await page.goto(`/w/${team.workspace.id}/tasks`);
+    const assignee = page.getByRole("combobox", { name: format(t.tasks.assignTask, { number: task.number }) });
+    await expect(assignee).toHaveText(team.member.displayName);
     for (const [user, notice] of [
       [
         next,
@@ -111,18 +115,48 @@ test(
       ],
       [team.owner, format(backendMessages.tasks.claimed, { name: team.owner.displayName, number: task.number, title })],
     ] as const) {
-      const updated = await backendApi.callJson<{ assignee: { id: string } }>("PATCH", path, {
-        token,
-        body: { assigneeId: user.id, changeAssignee: true },
-      });
-      expect(updated.assignee.id).toBe(user.id);
-      const channel = await backendApi.callJson<{ messages: Array<{ text: string }> }>("GET", `${ws}/channels/chung/messages`, {
-        token: team.member.token,
-      });
-      expect(channel.messages.at(-1)?.text).toBe(notice);
+      const label = user.id === team.owner.id ? format(t.tasks.assigneeMe, { name: user.displayName }) : user.displayName;
+      await assignee.click();
+      await page.getByRole("option", { name: label, exact: true }).click();
+      await expect(assignee).toHaveText(label);
+      await page.goto(`/w/${team.workspace.id}/c/chung`);
+      await expect(page.getByText(notice, { exact: true })).toBeVisible();
+      await page.goto(`/w/${team.workspace.id}/tasks`);
     }
     await backendApi.callJson("PUT", `${path}/lock`, { token, body: { locked: true } });
+    await page.reload();
+    await expect(assignee).toBeHidden();
     const refused = await backendApi.call("PATCH", path, { token, body: { assigneeId: team.member.id, changeAssignee: true } });
     expect((await refused.json()).error.code).toBe("TASK_LOCKED");
+  },
+);
+
+test(
+  "should let members add a note to a subtask while the board is locked",
+  { tag: "@TC-UC16-22" },
+  async ({ page, team, backendApi, signIn }) => {
+    const workspace = `/w/${team.workspace.id}`;
+    const tasks = `/workspaces/${team.workspace.id}/tasks`;
+    const parent = await backendApi.createTask(team.owner, team.workspace, "Verify the implementation", { unassigned: true });
+    const child = await backendApi.callJson<{ number: number }>("POST", tasks, {
+      token: team.owner.token,
+      body: { body: "Run smoke checks", parentNumber: parent.number },
+    });
+    await backendApi.callJson("PUT", `${tasks}/lock`, { token: team.owner.token, body: { locked: true } });
+    const note = "The first smoke check passes.";
+    const thread = page.getByRole("group", {
+      name: format(t.comments.label, { target: format(t.comments.task, { number: child.number }) }),
+    });
+    await signIn(page, team.member);
+    await page.goto(`${workspace}/tasks`);
+    await expect(page.getByText(t.tasks.lockedNotice)).toBeVisible();
+    await thread.getByRole("button", { name: t.comments.add }).click();
+    await thread.getByRole("textbox").fill(note);
+    await thread.getByRole("button", { name: t.comments.save }).click();
+    await expect(thread.getByText(note)).toBeVisible();
+
+    await signIn(page, team.owner);
+    await page.goto(`${workspace}/tasks`);
+    await expect(thread.getByRole("listitem").filter({ hasText: note })).toContainText(team.member.displayName);
   },
 );

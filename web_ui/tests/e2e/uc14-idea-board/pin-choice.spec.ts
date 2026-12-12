@@ -1,5 +1,7 @@
 // Verifies the choice of quoted and human-authored content when pinning a mixed channel message.
-import { t } from "@/lib/i18n";
+import type { Page } from "@playwright/test";
+
+import { format, t } from "@/lib/i18n";
 
 import type { BackendApi, TestUser, TestWorkspace } from "../fixtures/backend-api";
 import backendMessages from "../fixtures/backend-messages.json";
@@ -27,18 +29,49 @@ test(
     const id = await postMixedMessage(backendApi, team.owner, team.workspace);
     await signIn(page, team.member);
     await page.goto(`/w/${team.workspace.id}/c/chung`);
-    const original = page.locator(`article[data-message-id="${id}"]`);
-    await original.hover();
-    await original.getByRole("button", { name: t.channel.replyAction }).click();
-    const composer = page.getByLabel(t.channel.messageLabel);
-    await composer.fill("/pin");
-    await composer.press("Escape");
-    await composer.press("Enter");
+    await submitPin(page, id);
     await expect(page.getByText(backendMessages.pin.choiceNotice).first()).toBeVisible();
     test.fail(true, "The web client shows a notice without the pin-choice buttons.");
     await expect(page.getByRole("button", { name: backendMessages.pin.pinBoth })).toBeVisible({ timeout: 3000 });
   },
 );
+
+test(
+  "should let the mascot show and clear a missed error",
+  { tag: "@TC-UC02-05" },
+  async ({ page, team, backendApi, signIn }) => {
+    const id = await postMixedMessage(backendApi, team.owner, team.workspace);
+    await signIn(page, team.member);
+    await page.goto(`/w/${team.workspace.id}/c/chung`);
+    const toast = page
+      .getByRole("listitem")
+      .filter({ hasText: backendMessages.pin.choiceNotice })
+      .filter({ has: page.getByRole("button", { name: t.common.close, exact: true }) });
+    const missed = page.getByRole("region", { name: t.common.mascotNoticesTitle });
+
+    await submitPin(page, id);
+    await expect(toast).toBeVisible();
+    await missed.getByRole("button", { name: format(t.common.mascotNoticesOpen, { count: 1 }) }).click();
+    const notice = missed.getByRole("listitem").filter({ hasText: backendMessages.pin.choiceNotice });
+    await notice.getByRole("button", { name: t.common.mascotNoticeDismiss }).click();
+    await expect(missed).toBeHidden();
+
+    await submitPin(page, id);
+    await toast.getByRole("button", { name: t.common.close, exact: true }).click();
+    await expect(toast).toBeHidden();
+    await expect(missed).toBeHidden();
+  },
+);
+
+async function submitPin(page: Page, id: string): Promise<void> {
+  const original = page.locator(`article[data-message-id="${id}"]`);
+  await original.hover();
+  await original.getByRole("button", { name: t.channel.replyAction }).click();
+  const composer = page.getByLabel(t.channel.messageLabel);
+  await composer.fill("/pin");
+  await composer.press("Escape");
+  await composer.press("Enter");
+}
 
 test(
   "should retain the selected speakers when a pin choice is submitted",

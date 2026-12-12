@@ -127,8 +127,9 @@ test.describe("UC10 join a shared workspace", () => {
 
       await page.getByLabel(t.join.searchLabel).fill(`Open team ${uniqueId}`);
       await page.getByRole("button", { name: format(t.join.joinNowLabel, { name: `Open team ${uniqueId}` }) }).click();
-      await page.locator("#join-message").fill("I can run the benchmarks");
-      await page.getByRole("button", { name: t.join.sendRequest }).click();
+      const dialog = page.getByRole("dialog", { name: format(t.join.askToJoin, { name: open.name }) });
+      await dialog.getByLabel(t.join.messageLabel).fill("I can run the benchmarks");
+      await dialog.getByRole("button", { name: t.join.sendRequest }).click();
 
       await expect(page).toHaveURL(/\/join\//);
       const pending = await backendApi.callJson<{ pending: Array<{ message: string }> }>(
@@ -140,6 +141,61 @@ test.describe("UC10 join a shared workspace", () => {
       );
       expect(pending.pending).toHaveLength(1);
       expect(pending.pending[0].message).toBe("I can run the benchmarks");
+    },
+  );
+
+  test(
+    "should update one pending request and let the owner read the full message",
+    { tag: "@TC-UC10-04" },
+    async ({ page, backendApi, createUser, signIn, uniqueId }) => {
+      const owner = await createUser("Host");
+      const applicant = await createUser("Editor");
+      const workspace = await backendApi.createWorkspace(owner, { name: `Open team ${uniqueId}`, visibility: "discoverable" });
+      const original = "I can help with the report.";
+      const updated = "I can help check the whole report and run the regression tests. ".repeat(5) + "I can start on Friday.";
+      const request = await backendApi.callJson<{ id: string }>("POST", "/join-requests", {
+        token: applicant.token,
+        body: { workspaceId: workspace.id, message: original },
+      });
+      const explore = `/w/${applicant.personalWorkspaceId}/explore`;
+
+      await signIn(page, applicant);
+      await page.goto(explore);
+      await page.getByLabel(t.join.searchLabel).fill(workspace.name);
+      const card = page.getByRole("article", { name: workspace.name });
+      await card.getByRole("link", { name: t.join.viewRequest }).click();
+      await expect(page).toHaveURL(new RegExp(`/join/${request.id}$`));
+      await expect(page.getByText(t.join.statusPendingTitle).first()).toBeVisible();
+
+      await page.goto(explore);
+      await page.getByLabel(t.join.searchLabel).fill(workspace.name);
+      await card.getByRole("button", { name: t.join.editMessage }).click();
+      const dialog = page.getByRole("dialog");
+      await dialog.getByLabel(t.join.messageLabel).fill("Discard this update");
+      await dialog.getByRole("button", { name: t.common.cancel }).click();
+      await expect(dialog).toBeHidden();
+      const listRequests = () =>
+        backendApi.callJson<{ pending: Array<{ id: string; message: string }> }>(
+          "GET",
+          `/workspaces/${workspace.id}/join-requests`,
+          { token: owner.token },
+        );
+      expect((await listRequests()).pending).toMatchObject([{ id: request.id, message: original }]);
+
+      await card.getByRole("button", { name: t.join.editMessage }).click();
+      await dialog.getByLabel(t.join.messageLabel).fill(updated);
+      await dialog.getByRole("button", { name: t.join.updateMessage }).click();
+      await expect(page).toHaveURL(new RegExp(`/join/${request.id}$`));
+      expect((await listRequests()).pending).toMatchObject([{ id: request.id, message: updated }]);
+
+      await signIn(page, owner);
+      await page.goto(`/w/${workspace.id}/requests`);
+      await page.waitForLoadState("networkidle");
+      await page.getByRole("button", { name: t.common.showMore, exact: true }).click();
+      const ending = page.getByText("I can start on Friday.");
+      await expect(ending).toBeVisible();
+      await page.getByRole("button", { name: t.common.showLess, exact: true }).click();
+      await expect(ending).toBeHidden();
     },
   );
 

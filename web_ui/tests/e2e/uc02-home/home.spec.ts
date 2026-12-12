@@ -37,6 +37,36 @@ test.describe("UC02 home page and badges", () => {
     await expect(page).toHaveURL(new RegExp(`/w/${team.workspace.id}/c/chung`));
   });
 
+  test(
+    "should distinguish the recently opened workspace from a pending request",
+    { tag: "@TC-UC02-04" },
+    async ({ page, team, teamChannel, backendApi, createUser, signIn, uniqueId }) => {
+      const host = await createUser("Host");
+      const pending = await backendApi.createWorkspace(host, { name: `Pending team ${uniqueId}` });
+      const request = await backendApi.createJoinRequest(team.member, pending.joinCode);
+      const channelPath = `/w/${team.workspace.id}/c/${teamChannel.name}`;
+      await signIn(page, team.member);
+      await page.goto(`/w/${team.workspace.id}/c/chung`);
+      await page.getByRole("link", { name: teamChannel.name }).click();
+      await expect(page).toHaveURL(new RegExp(`${channelPath}$`));
+      const home = page.getByRole("link", { name: t.workspace.homeLink });
+      await home.click();
+      const joined = page.getByRole("link", { name: format(t.home.workWithNamedTeam, { name: team.workspace.name }) });
+      await expect(joined).toContainText(t.home.roleMember);
+      await expect(joined).toContainText(t.home.lastOpened);
+      const pendingCard = page.getByRole("link", { name: format(t.home.pendingJoinLink, { name: pending.name }) });
+      await expect(pendingCard).toContainText(t.home.pendingJoinStatus);
+      await pendingCard.click();
+      await expect(page).toHaveURL(new RegExp(`/join/${request.id}$`));
+      await expect(page.getByText(t.join.statusPendingTitle).first()).toBeVisible();
+
+      await page.goto("/");
+      await joined.click();
+      test.fail(true, "The home card opens the default channel after a different channel was last viewed.");
+      await expect(page).toHaveURL(new RegExp(`${channelPath}$`), { timeout: 5_000 });
+    },
+  );
+
   test("should show the owner how many join requests are waiting", async ({ page, team, backendApi, createUser, signIn }) => {
     const applicant = await createUser("Applicant");
     await backendApi.createJoinRequest(applicant, team.workspace.joinCode);

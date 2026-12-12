@@ -1,7 +1,8 @@
 {
   "agent": {
     "remembersPreviousQuestion": "Mình vẫn giữ 1 câu hỏi trước của bạn trong hội thoại này.",
-    "readGroupContext": "đã đọc ngữ cảnh nhóm"
+    "readGroupContext": "đã đọc ngữ cảnh nhóm",
+    "overloaded": "Mô hình đang quá tải ở phía nhà cung cấp. Thử lại sau ít phút hoặc đổi mô hình khác."
   },
   "commands": {
     "ownerOnly": "Chỉ chủ workspace dùng được {command}",
@@ -14,13 +15,18 @@
     "choiceNotice": "Chọn phần cần ghim",
     "pinBoth": "Ghim cả hai"
   },
+  "board": {
+    "rewrittenFrom": "{owner} viết lại từ tin của {source}"
+  },
   "members": {
-    "departed": "{name} (đã rời)"
+    "departed": "{name} (đã rời)",
+    "transferred": "{previous} đã chuyển quyền chủ workspace cho {next}"
   },
   "tasks": {
     "claimed": "{name} đã nhận việc {number}: {title}.",
     "released": "{name} đã bỏ nhận việc {number}:",
     "assigned": "{owner} đã giao việc {number} cho {name}: {title}.",
+    "boardUnlocked": "{owner} đã mở khóa bảng phân công.",
     "overdue": "Việc {number} đã quá hạn chót mà chưa xong: {title}"
   }
 }

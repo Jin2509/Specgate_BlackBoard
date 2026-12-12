@@ -7,6 +7,45 @@ import { expect, test } from "../fixtures/test";
 const FAKE_PROVIDER_ERROR = "[fake-error]";
 
 test(
+  "should show a provider overload error reported after an answer fragment",
+  { tag: "@TC-UC04-14" },
+  async ({ page, team, backendApi, signIn }) => {
+    const conversation = await backendApi.createConversation(team.member);
+    const question = "Review the verification plan";
+    const at = new Date().toISOString();
+    const user = { id: "test-question", role: "user", text: question, at };
+    const error = {
+      id: "test-answer",
+      role: "assistant",
+      model: "claude-sonnet-5-5",
+      text: backendMessages.agent.overloaded,
+      error: "OVERLOADED",
+      at,
+    };
+    const events = [
+      ["user", { turn: user }],
+      ["delta", { text: "Start with a small benchmark." }],
+      ["error", { turn: error }],
+    ];
+    await page.route(`**/conversations/${conversation.id}/turns`, (route) =>
+      route.fulfill({
+        contentType: "text/event-stream",
+        body: events.map(([event, data]) => `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`).join(""),
+      }),
+    );
+    await signIn(page, team.member);
+    await page.goto(`/w/${team.member.personalWorkspaceId}/chat/${conversation.id}`);
+    await page.getByLabel(t.personal.questionLabel).fill(question);
+    await page.getByRole("button", { name: t.personal.sendQuestion }).click();
+
+    await expect(page.locator('[data-role="user"]').getByText(question, { exact: true })).toBeVisible();
+    await expect(
+      page.locator('[data-role="assistant"]').getByText(backendMessages.agent.overloaded, { exact: true }),
+    ).toBeVisible();
+  },
+);
+
+test(
   "should remember the previous question after reopening a conversation",
   { tag: "@TC-UC04-02" },
   async ({ page, backendApi, team, signIn }) => {

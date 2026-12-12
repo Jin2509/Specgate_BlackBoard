@@ -80,15 +80,22 @@ test.describe("UC01 sign-in errors", () => {
   });
 
   test(
-    "should send a guest to the login page and remember the page they wanted",
+    "should return to the original idea board after verifying an email code",
     { tag: "@TC-UC01-02" },
-    async ({ page, createUser }) => {
-      const user = await createUser("Guest");
+    async ({ page, team, backendApi }) => {
+      const board = `/w/${team.workspace.id}/board`;
 
-      await page.goto(`/w/${user.personalWorkspaceId}/chat`);
+      await page.goto(board);
 
       await expect(page).toHaveURL(/\/login\?next=/);
-      expect(new URL(page.url()).searchParams.get("next")).toBe(`/w/${user.personalWorkspaceId}/chat`);
+      expect(new URL(page.url()).searchParams.get("next")).toBe(board);
+      await page.getByLabel(t.auth.emailLabel).fill(team.member.email);
+      await page.getByRole("button", { name: t.auth.sendCode }).click();
+      await page.getByLabel(t.auth.codeLabel).fill(await backendApi.getEmailCode(team.member.email));
+      await page.getByRole("button", { name: t.auth.verifyCode }).click();
+
+      await expect(page).toHaveURL(new RegExp(`${board}$`));
+      await expect(page.getByRole("heading", { name: t.board.pageTitle })).toBeVisible();
     },
   );
 

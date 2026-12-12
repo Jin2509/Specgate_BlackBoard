@@ -4,6 +4,28 @@ import { t } from "@/lib/i18n";
 import { INVALID_API_KEY, QUOTA_API_KEY, VALID_API_KEY } from "../fixtures/backend-api";
 import { expect, test } from "../fixtures/test";
 
+test(
+  "should save the selected chat model and use it for the next answer",
+  { tag: "@TC-UC03-05" },
+  async ({ page, team, signIn }) => {
+    const selectedModel = "claude-haiku-5-5";
+    await signIn(page, team.owner);
+    await page.goto(`/w/${team.owner.personalWorkspaceId}/chat`);
+    const picker = page.getByRole("combobox", { name: t.personal.model });
+    await expect(picker).toHaveText("claude-sonnet-5-5");
+    await picker.click();
+    await page.getByRole("option", { name: selectedModel, exact: true }).click();
+    await expect(picker).toHaveText(selectedModel);
+    await expect(picker).toBeEnabled();
+    await page.reload();
+    await expect(picker).toHaveText(selectedModel);
+
+    await page.getByLabel(t.personal.questionLabel).fill("Which benchmark should we use?");
+    await page.getByRole("button", { name: t.personal.sendQuestion }).click();
+    await expect(page.locator('[data-role="assistant"]').getByText(selectedModel, { exact: true })).toBeVisible();
+  },
+);
+
 test.describe("UC03 API key and model", () => {
   test(
     "should save a working key and show only its last four characters",
