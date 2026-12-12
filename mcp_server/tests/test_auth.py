@@ -1,4 +1,5 @@
 # Proves each call carries the caller's own token: missing, forged and revoked tokens never reach data.
+# Traceability: TC-UC19-07 (missing/forged token), TC-UC19-13 (session token refused), TC-UC18-05 (revocation is the kill switch).
 import httpx2
 from conftest import API
 

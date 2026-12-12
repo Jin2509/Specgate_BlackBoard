@@ -1547,3 +1547,42 @@ Dữ liệu mẫu: workspace "Đồ án Kiểm chứng" có Lan (chủ), Long; T
 6. Chạy lại MCP server với cấu hình mặc định: danh sách thao tác không còn thao tác gửi tin
 
 Chỉ chạy khi có công cụ ghi (việc tùy chọn của Long); nếu bỏ, ghi rõ trong báo cáo.
+
+### Kết quả chạy tự động UC18 – UC19 (12/12/2026)
+
+Chạy trên Windows, bộ Playwright dựng riêng backend (8010), MCP server (8090) và web (3100) với CSDL mới. Lệnh:
+
+```
+cd web_ui
+node node_modules\@playwright\test\cli.js test --grep "@TC-UC1[89]" --reporter=list
+```
+
+Kết quả lượt chạy đầy đủ: **14 đạt, 1 lỗi** (4,6 phút). Lỗi còn lại là TC-UC18-07: danh sách token không tự cập nhật sau khi xóa token đã thu hồi (xem TF-25 trong [DEFECT_LIST.md](DEFECT_LIST.md)).
+
+| Ca | Kịch bản tự động | Kết quả |
+| --- | --- | --- |
+| TC-UC18-01 | `uc18-mcp-tokens/mcp-tokens.spec.ts` (danh sách chỉ có tên) | Đạt |
+| TC-UC18-01, -03 | `mcp-token-screen.spec.ts:14` (tạo, hiện một lần, thu hồi) | Lỗi – quá 60 giây ở lần biên dịch đầu |
+| TC-UC18-02 | `mcp-token-screen.spec.ts:57` (tên trống) | Đạt |
+| TC-UC18-04 | `token-lifecycle.spec.ts:12` (token của người khác trả 404) | Đạt |
+| TC-UC18-05 | `token-lifecycle.spec.ts:35` (sống qua đăng xuất, chết khi thu hồi) | Đạt |
+| TC-UC18-06 | `mcp-token-screen.spec.ts:111` (hướng dẫn bốn bước) | Đạt |
+| TC-UC18-07 | `mcp-token-screen.spec.ts:82` (dọn token đã thu hồi) | Lỗi – TF-25: danh sách không tự cập nhật sau khi xóa |
+| TC-UC19-01 | `uc19-mcp-read/mcp-read.spec.ts` | Đạt |
+| TC-UC19-03 | `mcp-read-contract.spec.ts:31` (bản tổng hợp bị cắt, báo độ dài gốc) | Đạt |
+| TC-UC19-04 | `mcp-read-contract.spec.ts:50` (phân trang, không lặp, không quá 200) | Đạt |
+| TC-UC19-05 | `mcp-read-contract.spec.ts:80` (không phải thành viên) | Đạt |
+| TC-UC19-06 | `mcp-read-contract.spec.ts:95` (hội thoại riêng của người khác) | Đạt |
+| TC-UC19-08 | `mcp-read-contract.spec.ts:112` (đúng mười thao tác đọc) | Đạt |
+| TC-UC19-12 | `mcp-read-contract.spec.ts:127` (token chỉ đọc không ghi, không tạo token, không xóa key) | Đạt |
+| TC-UC19-13 | `mcp-read-contract.spec.ts:151` (token không làm cookie phiên) | Đạt |
+
+**Ca chập chờn: TC-UC18-07.** Ca này đạt khi chạy riêng (39 giây) nhưng lỗi khi chạy ngay sau các ca token khác: sau khi xác nhận "Xóa 1 token đã thu hồi", dòng `Revoked test token` vẫn hiện suốt 15 giây chờ. Nguyên nhân là mã sản phẩm: `AccessTokenList.tsx` chỉ gọi `revalidatePath` phía máy chủ, không gọi `router.refresh()` sau khi xóa, nên danh sách phía trình duyệt giữ bản cũ cho tới lần điều hướng sau. Đây là TF-25, không phải lỗi của bộ test. Hai cách sửa, mỗi cách một dòng trong `AccessTokenList.tsx`: thêm `router.refresh()` sau `deleteRevokedAccessTokens()`, hoặc bỏ `revalidatePath("/", "layout")` và dựa hẳn vào `router.refresh()`.
+
+**Vì sao lượt chạy đầu chậm.** Lần đầu mở `/chat/tokens`, Next.js biên dịch tuyến đường ngay trong lượt chạy; trên đĩa chậm của máy Windows bước này mất 1,3 phút, quá hạn 60 giây mặc định. `mcp-token-screen.spec.ts` đã nâng hạn cho riêng nhóm ca này bằng `test.setTimeout(180_000)` trong `beforeEach`. Trên CI đã có `pnpm build` trước nên không gặp.
+
+**Lỗi phát hiện khi chạy:** TF-24 – màn "Token truy cập" lỗi hydration vì giờ tạo/thu hồi render khác nhau giữa máy chủ và trình duyệt (xem [DEFECT_LIST.md](DEFECT_LIST.md)). Không làm hỏng kết quả ca nhưng hiện cảnh báo trên console mỗi lần mở màn.
+
+**Kết quả trên bản deploy (12/12/2026, gọi thẳng `/mcp`).** `initialize` trả 200; `tools/list` trả đúng mười thao tác đọc và không có thao tác ghi, khớp `MCP_WRITE_TOOLS=false` (bước 3–4 của TC-UC19-08). Gọi `whoami` không kèm token trả `UNAUTHENTICATED: Thiếu token...` (bước 4 của TC-UC19-07). Bản tổng hợp của "Đồ án Kiểm chứng" trên deploy chỉ dài 61 ký tự, nên TC-UC19-03 chỉ chạy được ở môi trường e2e (dữ liệu dựng trong test), chưa chạy được trên deploy.
+
+**Chưa tự động hóa:** TC-UC19-02, -07, -09, -10, -11, -14. TC-UC19-07 và -14 phần lớn đã được phủ bởi `mcp_server/tests/test_auth.py` và `test_tool_surface.py`; TC-UC19-10 gắn với TF-18 còn mở; TC-UC19-14 cần bật `MCP_WRITE_TOOLS=true` nên nằm ngoài cấu hình mặc định.

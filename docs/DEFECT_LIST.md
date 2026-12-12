@@ -40,6 +40,8 @@ Người sửa là đề xuất theo phần việc trong bảng phân công; nh�
 | TF-08 | Thấp | Tài liệu | SRS còn nhắc Supabase, Vercel | | Tân | Mở |
 | TF-09 | Thấp | Công cụ | `.claude/launch.json` chỉ chạy được trên macOS hoặc Linux | | Khang | Mở |
 | TF-10 | Thấp | web_ui | `components/ui/Switch.tsx` không được dùng | | Khang | Mở |
+| TF-24 | Thấp | web_ui | Màn "Token truy cập" lỗi hydration: giờ tạo và giờ thu hồi render khác nhau giữa máy chủ và trình duyệt, cây DOM bị dựng lại sau khi tải | TC-UC18-01 | Khang | Mở |
+| TF-25 | Thấp | web_ui | Sau khi xóa token đã thu hồi, danh sách vẫn hiện dòng đã xóa cho tới lần điều hướng sau: `AccessTokenList.tsx` chỉ gọi `revalidatePath` mà không gọi `router.refresh()` | TC-UC18-07 | Khang | Mở |
 
 ## Chi tiết các lỗi mới
 

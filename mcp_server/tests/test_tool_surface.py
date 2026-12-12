@@ -1,4 +1,5 @@
 # Checks the server advertises exactly the ten documented read tools and nothing else.
+# Traceability: TC-UC19-08 (read-only surface while MCP_WRITE_TOOLS is off), TC-UC19-14 step 6.
 import pytest
 
 READ_TOOLS = [

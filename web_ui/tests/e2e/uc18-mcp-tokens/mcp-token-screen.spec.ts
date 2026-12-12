@@ -11,6 +11,9 @@ interface ListedToken {
 }
 
 test.describe("UC18 MCP access token screen", () => {
+  // The first visit to /chat/tokens compiles the route inside the run; on a slow disk that alone outlives the 60 s default.
+  test.beforeEach(() => test.setTimeout(180_000));
+
   test(
     "should create a token on the web, show it once and revoke it from the list",
     { tag: ["@TC-UC18-01", "@TC-UC18-03"] },

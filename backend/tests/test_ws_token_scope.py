@@ -1,4 +1,7 @@
-"""Token scopes and credential separation (TF-14, TF-15): a read token must not write, and the two kinds must not swap."""
+"""Token scopes and credential separation (TF-14, TF-15): a read token must not write, and the two kinds must not swap.
+
+Traceability: TC-UC19-12 (a read token cannot write, mint, or touch the key), TC-UC19-13 (a token is never a session cookie).
+"""
 
 from test_ws import api, login, shared  # noqa: F401
 from test_ws_api_tokens import create_token
