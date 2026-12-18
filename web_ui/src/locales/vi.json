@@ -510,11 +510,7 @@
     "offline": "Mất kết nối: chưa gửi được, chữ bạn soạn vẫn được giữ.",
     "composerHint": "Enter để gửi. Gõ @ để chèn highlight của bạn.",
     "myHighlights": "Highlight của tôi",
-    "highlightSearchAliases": [
-      "highlight",
-      "của tôi",
-      "cua toi"
-    ],
+    "highlightSearchAliases": ["highlight", "của tôi", "cua toi"],
     "filterColor": "Lọc màu {color}",
     "searchHighlights": "Tìm highlight",
     "searchPlaceholder": "Gõ để tìm…",
@@ -863,11 +859,7 @@
       "Các đoạn bạn đã highlight"
     ],
     "cannotLabel": "Agent không làm được",
-    "cannot": [
-      "Sửa hay xóa bất cứ thứ gì, vì token chỉ có quyền đọc",
-      "Xem API key của bạn",
-      "Đọc workspace bạn không tham gia"
-    ],
+    "cannot": ["Sửa hay xóa bất cứ thứ gì, vì token chỉ có quyền đọc", "Xem API key của bạn", "Đọc workspace bạn không tham gia"],
     "troubleshootTitle": "Không kết nối được?",
     "troubleshoot": [
       {

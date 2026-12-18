@@ -510,11 +510,7 @@
     "offline": "Connection lost: not sent yet, your draft is kept.",
     "composerHint": "Press Enter to send. Type @ to insert one of your highlights.",
     "myHighlights": "My highlights",
-    "highlightSearchAliases": [
-      "highlight",
-      "my",
-      "mine"
-    ],
+    "highlightSearchAliases": ["highlight", "my", "mine"],
     "filterColor": "Filter by {color}",
     "searchHighlights": "Search highlights",
     "searchPlaceholder": "Type to search…",
@@ -863,11 +859,7 @@
       "The passages you highlighted"
     ],
     "cannotLabel": "Your agent cannot",
-    "cannot": [
-      "Change or delete anything: the token is read-only",
-      "See your API keys",
-      "Read workspaces you are not in"
-    ],
+    "cannot": ["Change or delete anything: the token is read-only", "See your API keys", "Read workspaces you are not in"],
     "troubleshootTitle": "Cannot connect?",
     "troubleshoot": [
       {

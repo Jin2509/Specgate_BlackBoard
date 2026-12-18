@@ -1,5 +1,6 @@
 // Covers the UC18 token lifecycle: a token belongs to one person, and it outlives the browser session but not revocation.
 import { connectMcp } from "../fixtures/mcp-client";
+import text from "../fixtures/mcp-text.json";
 import { expect, test } from "../fixtures/test";
 
 interface ListedToken {
@@ -20,7 +21,7 @@ test.describe("UC18 token lifecycle", () => {
       const refused = await backendApi.call("DELETE", `/me/tokens/${lanToken.id}`, { token: long.token });
       expect(refused.status()).toBe(404);
       const body = JSON.stringify(await refused.json()).toLowerCase();
-      expect(body).toContain("không tìm thấy");
+      expect(body).toContain(text.notFound);
       expect(body).not.toContain(lanToken.id);
 
       const listing = await backendApi.callJson<ListedToken[]>("GET", "/me/tokens", { token: lan.token });

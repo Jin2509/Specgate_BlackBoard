@@ -1,28 +1,39 @@
 // Covers the UC19 read contract through the real MCP transport: truncation, paging, membership, privacy and read-only tokens.
-import { API_URL } from "../support/e2e-environment";
-import { connectMcp } from "../fixtures/mcp-client";
-import { expect, test } from "../fixtures/test";
 import type { BackendApi, TestUser, TestWorkspace } from "../fixtures/backend-api";
+import { connectMcp } from "../fixtures/mcp-client";
+import text from "../fixtures/mcp-text.json";
+import { expect, test } from "../fixtures/test";
+import { API_URL } from "../support/e2e-environment";
 
 // The dev server drops a keep-alive connection when a burst of writes arrives; seeding retries once so the
 // contract under test, not the transport, decides the result.
 async function seedMessages(backendApi: BackendApi, user: TestUser, workspace: TestWorkspace, count: number) {
   for (let index = 0; index < count; index += 1) {
     try {
-      await backendApi.createMessage(user, workspace, `Tin số ${index}`);
+      await backendApi.createMessage(user, workspace, `${text.seedMessage} ${index}`);
     } catch {
-      await backendApi.createMessage(user, workspace, `Tin số ${index}`);
+      await backendApi.createMessage(user, workspace, `${text.seedMessage} ${index}`);
     }
   }
 }
 
 async function seedBoardItems(backendApi: BackendApi, user: TestUser, workspace: TestWorkspace, count: number) {
-  const filler = "Kết luận của nhóm về hạng mục kiểm thử này, kèm lý do và người phụ trách. ".repeat(8);
+  const filler = text.seedFiller.repeat(8);
   for (let index = 0; index < count; index += 1) {
     try {
-      await backendApi.createBoardItem(user, workspace, `${filler} Mục ${index}.`, index % 2 === 0 ? "idea" : "note");
+      await backendApi.createBoardItem(
+        user,
+        workspace,
+        `${filler} ${text.seedItem} ${index}.`,
+        index % 2 === 0 ? "idea" : "note",
+      );
     } catch {
-      await backendApi.createBoardItem(user, workspace, `${filler} Mục ${index}.`, index % 2 === 0 ? "idea" : "note");
+      await backendApi.createBoardItem(
+        user,
+        workspace,
+        `${filler} ${text.seedItem} ${index}.`,
+        index % 2 === 0 ? "idea" : "note",
+      );
     }
   }
 }
@@ -87,22 +98,22 @@ test.describe("UC19 read contract", () => {
 
       const result = await mcp.callTool("get_board", { workspaceId: team.workspace.id });
       expect(result.isError).toBe(true);
-      expect(result.text.toLowerCase()).toContain("thành viên");
-      expect(result.text).not.toContain("chưa có ý");
+      expect(result.text.toLowerCase()).toContain(text.memberWord);
+      expect(result.text).not.toContain(text.emptyBoardPhrase);
     },
   );
 
   test("should hide another person's private conversation", { tag: "@TC-UC19-06" }, async ({ backendApi, request, team }) => {
     const lanConversation = await backendApi.createConversation(team.owner);
-    await backendApi.createTurn(team.owner, lanConversation.id, "Ghi chú riêng của Lan.");
+    await backendApi.createTurn(team.owner, lanConversation.id, `${text.privateNote}.`);
 
     const { token } = await backendApi.createToken(team.member, "Long peeks");
     const mcp = await connectMcp(request, token);
     const result = await mcp.callTool("get_conversation_context", { conversationId: lanConversation.id });
 
     expect(result.isError).toBe(true);
-    expect(result.text.toLowerCase()).toContain("không tìm thấy");
-    expect(result.text).not.toContain("Ghi chú riêng của Lan");
+    expect(result.text.toLowerCase()).toContain(text.notFound);
+    expect(result.text).not.toContain(text.privateNote);
   });
 
   test(
@@ -124,12 +135,15 @@ test.describe("UC19 read contract", () => {
     const { token } = await backendApi.createToken(team.owner, "Read only");
     const refused = await backendApi.call("POST", `/workspaces/${team.workspace.id}/channels/chung/messages`, {
       token,
-      body: { text: "ghi bằng token chỉ đọc" },
+      body: { text: text.readOnlyWrite },
     });
     expect(refused.status()).toBe(403);
     expect((await refused.json()).error.code).toBe("TOKEN_SCOPE");
 
-    const minted = await backendApi.call("POST", "/me/tokens", { token, body: { name: "leo quyền", scopes: "read,write" } });
+    const minted = await backendApi.call("POST", "/me/tokens", {
+      token,
+      body: { name: text.escalationTokenName, scopes: "read,write" },
+    });
     expect(minted.status()).toBe(403);
 
     const key = await backendApi.call("DELETE", "/me/key", { token });
