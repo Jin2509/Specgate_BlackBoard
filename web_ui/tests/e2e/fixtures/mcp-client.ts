@@ -39,6 +39,7 @@ export class McpClient {
   constructor(
     private readonly request: APIRequestContext,
     private readonly token: string | null,
+    private readonly url: string = MCP_URL,
   ) {}
 
   private headers(): Record<string, string> {
@@ -54,7 +55,7 @@ export class McpClient {
   /** Send one raw JSON-RPC request and return the HTTP response, for checks on the transport itself. */
   async post(method: string, params: unknown = {}): Promise<APIResponse> {
     const id = this.nextId++;
-    return this.request.post(MCP_URL, { headers: this.headers(), data: { jsonrpc: "2.0", id, method, params } });
+    return this.request.post(this.url, { headers: this.headers(), data: { jsonrpc: "2.0", id, method, params } });
   }
 
   async initialize(): Promise<void> {
@@ -65,7 +66,7 @@ export class McpClient {
     });
     if (!response.ok()) throw new Error(`initialize failed: ${response.status()} ${await response.text()}`);
     this.sessionId = response.headers()[SESSION_HEADER] ?? "";
-    await this.request.post(MCP_URL, {
+    await this.request.post(this.url, {
       headers: this.headers(),
       data: { jsonrpc: "2.0", method: "notifications/initialized" },
     });
@@ -92,8 +93,8 @@ export class McpClient {
 }
 
 /** Open a session for one caller, as a harness configured with that person's token does. */
-export async function connectMcp(request: APIRequestContext, token: string | null): Promise<McpClient> {
-  const client = new McpClient(request, token);
+export async function connectMcp(request: APIRequestContext, token: string | null, url: string = MCP_URL): Promise<McpClient> {
+  const client = new McpClient(request, token, url);
   await client.initialize();
   return client;
 }

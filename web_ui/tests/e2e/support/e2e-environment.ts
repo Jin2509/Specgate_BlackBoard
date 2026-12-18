@@ -17,3 +17,6 @@ export const WEB_URL = `http://localhost:${WEB_PORT}`;
 export const API_URL = `${BACKEND_URL}/api/v1`;
 export const MCP_BASE_URL = `http://127.0.0.1:${MCP_PORT}`;
 export const MCP_URL = `${MCP_BASE_URL}/mcp`;
+/** The same MCP server with MCP_WRITE_TOOLS on, for the optional write tools (UC19-14). */
+export const WRITE_MCP_PORT = 8091;
+export const WRITE_MCP_URL = `http://127.0.0.1:${WRITE_MCP_PORT}/mcp`;

@@ -13,6 +13,7 @@ import {
   MCP_PORT,
   WEB_PORT,
   WEB_URL,
+  WRITE_MCP_PORT,
 } from "./tests/e2e/support/e2e-environment";
 
 const isCi = Boolean(process.env.CI);
@@ -72,6 +73,23 @@ export default defineConfig({
         MCP_BACKEND_URL: BACKEND_URL,
         MCP_ALLOWED_HOSTS: `127.0.0.1:${MCP_PORT},localhost:${MCP_PORT}`,
         MCP_PUBLIC_URL: `${MCP_BASE_URL}/mcp`,
+        MCP_LOG_LEVEL: "warning",
+        PYTHONUTF8: "1",
+      },
+    },
+    {
+      // Same server with the optional write tools on, so a case can prove a slash command is refused (UC19-14).
+      command: "node tests/e2e/support/start-mcp.mjs",
+      url: `http://127.0.0.1:${WRITE_MCP_PORT}/health`,
+      reuseExistingServer: !isCi,
+      timeout: SERVER_START_TIMEOUT_MS,
+      env: {
+        E2E_MCP_DIR: MCP_DIR,
+        E2E_MCP_PORT: String(WRITE_MCP_PORT),
+        MCP_BACKEND_URL: BACKEND_URL,
+        MCP_ALLOWED_HOSTS: `127.0.0.1:${WRITE_MCP_PORT},localhost:${WRITE_MCP_PORT}`,
+        MCP_PUBLIC_URL: `http://127.0.0.1:${WRITE_MCP_PORT}/mcp`,
+        MCP_WRITE_TOOLS: "true",
         MCP_LOG_LEVEL: "warning",
         PYTHONUTF8: "1",
       },
