@@ -30,12 +30,12 @@ const REJECTED_CARD: BoardCard = {
   deciderName: "Lan",
 };
 
-const PROPOSED_CARD: BoardCard = {
+const OPEN_CARD: BoardCard = {
   ...BASE_CARD,
   id: "i1",
   number: 1,
   body: "Compare coverage of human-written and generated tests",
-  status: "proposed",
+  status: "discussing",
 };
 
 describe("BoardItemCard", () => {
@@ -46,13 +46,13 @@ describe("BoardItemCard", () => {
   });
 
   it("should render a button when the card is clickable", () => {
-    render(<BoardItemCard card={PROPOSED_CARD} onClick={() => undefined} />);
+    render(<BoardItemCard card={OPEN_CARD} onClick={() => undefined} />);
     expect(screen.getByRole("button")).toBeInTheDocument();
   });
 
   it("should name the agent that raised an idea", () => {
-    expect(toCardFooter(PROPOSED_CARD, true)).toBe("Claude of Lan");
-    expect(toCardFooter(PROPOSED_CARD, false)).toBe("Claude of Lan, 13:05");
+    expect(toCardFooter(OPEN_CARD, true)).toBe("Claude of Lan");
+    expect(toCardFooter(OPEN_CARD, false)).toBe("Claude of Lan, 13:05");
   });
 
   it("should credit the proposer next to the decider, but not twice when they are the same person", () => {

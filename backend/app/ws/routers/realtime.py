@@ -38,6 +38,7 @@ CLOSE_UNSUPPORTED = 1003
 BACKLOG_MAX = 200
 CHANNELS_PER_CONNECTION_MAX = 5
 BEARER_PREFIX = "bearer "
+LOOPBACK_HOSTS = ("localhost", "127.0.0.1", "::1")
 
 
 def _token_of(socket: WebSocket) -> str | None:
@@ -47,13 +48,21 @@ def _token_of(socket: WebSocket) -> str | None:
     return socket.cookies.get(SESSION_COOKIE)
 
 
+def _to_loopback_name(origin: str) -> str:
+    """One spelling for this machine, so a page opened at 127.0.0.1 counts as the configured localhost one."""
+    parts = urlsplit(origin.rstrip("/"))
+    if parts.hostname not in LOOPBACK_HOSTS:
+        return origin.rstrip("/")
+    return f"{parts.scheme}://localhost:{parts.netloc.rpartition(':')[2]}" if parts.port else f"{parts.scheme}://localhost"
+
+
 def is_allowed_origin(origin: str | None, host: str | None) -> bool:
     """Browsers send cookies on cross-site WebSocket handshakes too, so a page elsewhere must not open one.
     Non-browser clients send no Origin; behind the Next.js rewrite or the proxy the origin is the app's own."""
     if not origin:
         return True
-    allowed = {o.rstrip("/") for o in settings.cors_origins} | {settings.frontend_url.rstrip("/")}
-    return origin.rstrip("/") in allowed or urlsplit(origin).netloc == host
+    allowed = {_to_loopback_name(o) for o in (*settings.cors_origins, settings.frontend_url)}
+    return _to_loopback_name(origin) in allowed or urlsplit(origin).netloc == host
 
 
 def _user_exists(user_id: str) -> bool:

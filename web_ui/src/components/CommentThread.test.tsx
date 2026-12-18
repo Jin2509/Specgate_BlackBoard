@@ -6,7 +6,17 @@ import { t } from "@/lib/i18n";
 
 import { CommentThread } from "./CommentThread";
 
-const NOTE = { id: 1, authorName: "Minh", text: "Needs data", at: "", atLabel: "12/11 14:05" };
+const NOTE = {
+  id: 1,
+  parentId: null,
+  authorId: "minh",
+  authorName: "Minh",
+  text: "Needs data",
+  at: "",
+  atLabel: "12/11 14:05",
+  isEdited: false,
+  isDeleted: false,
+};
 
 afterEach(cleanup);
 
@@ -18,15 +28,6 @@ describe("CommentThread", () => {
     fireEvent.change(screen.getByRole("textbox"), { target: { value: "Needs data" } });
     fireEvent.click(screen.getByRole("button", { name: t.comments.save }));
     await waitFor(() => expect(screen.queryByRole("textbox")).not.toBeInTheDocument());
-    expect(onCreate).toHaveBeenCalledWith("Needs data");
-  });
-
-  it("should send on Enter from an input that is already open", async () => {
-    const onCreate = vi.fn().mockResolvedValue({ ok: true });
-    render(<CommentThread target="idea #1" comments={[]} onCreate={onCreate} isAlwaysOpen />);
-    fireEvent.change(screen.getByRole("textbox"), { target: { value: "Needs data" } });
-    fireEvent.keyDown(screen.getByRole("textbox"), { key: "Enter" });
-    await waitFor(() => expect(screen.getByRole("textbox")).toHaveValue(""));
     expect(onCreate).toHaveBeenCalledWith("Needs data");
   });
 

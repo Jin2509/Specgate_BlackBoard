@@ -74,7 +74,7 @@ def register(mcp: MCPServer) -> None:
     @mcp.tool(
         name="create_board_item",
         annotations=WRITES,
-        description="Thêm một ý vào cột Đề xuất, hoặc một ghi chú, trên bảng ý tưởng. Ý được ghi là bạn đưa lên. "
+        description="Thêm một ý vào cột Đang bàn, hoặc một ghi chú, trên bảng ý tưởng. Ý được ghi là bạn đưa lên. "
         "Chốt, loại hay chuyển ý sang Đang bàn vẫn phải làm trên website.",
     )
     async def create_board_item(

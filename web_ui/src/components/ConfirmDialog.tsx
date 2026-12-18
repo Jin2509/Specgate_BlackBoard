@@ -13,6 +13,7 @@ export function ConfirmDialog({
   title,
   description,
   confirmLabel,
+  confirmVariant = "destructive",
   isPending,
   onConfirm,
 }: {
@@ -21,6 +22,7 @@ export function ConfirmDialog({
   title: string;
   description: ReactNode;
   confirmLabel: string;
+  confirmVariant?: "default" | "destructive";
   isPending?: boolean;
   onConfirm: () => void;
 }) {
@@ -35,7 +37,7 @@ export function ConfirmDialog({
           <Button variant="secondary" onClick={() => onOpenChange(false)}>
             {t.common.cancel}
           </Button>
-          <Button variant="destructive" disabled={isPending} onClick={onConfirm}>
+          <Button variant={confirmVariant} disabled={isPending} onClick={onConfirm}>
             {isPending ? <LoaderCircle className="animate-spin" /> : null} {confirmLabel}
           </Button>
         </DialogFooter>

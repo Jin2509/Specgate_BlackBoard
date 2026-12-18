@@ -176,6 +176,12 @@ function TaskDoneButton({ task, onToggleDone, isPending }: { task: TaskView; onT
   );
 }
 
+function toIdeaText(status: TaskView["ideaStatus"]): string {
+  if (status === "rejected") return t.tasks.fromRejectedIdea;
+  if (status === "discussing") return t.tasks.fromReopenedIdea;
+  return t.tasks.fromIdea;
+}
+
 function TaskBadges({ task }: { task: TaskView }) {
   const status = STATUS_META[task.status];
   const deadline = task.deadlineTone && task.dueLabel ? DEADLINE_META[task.deadlineTone] : null;
@@ -189,7 +195,7 @@ function TaskBadges({ task }: { task: TaskView }) {
       ) : null}
       {task.ideaNumber ? (
         <span className="rounded-full border border-border px-2 py-0.5 text-muted-foreground">
-          {format(t.tasks.fromIdea, { number: task.ideaNumber })}
+          {format(toIdeaText(task.ideaStatus), { number: task.ideaNumber })}
         </span>
       ) : null}
       {task.locked ? (

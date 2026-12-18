@@ -63,6 +63,17 @@ def fix_member_colors(session) -> int:
     return changed
 
 
+def move_proposed_ideas_to_discussing(session) -> int:
+    """The "Đề xuất" column is gone: ideas still waiting there join the discussion."""
+    from sqlalchemy import update
+
+    from app.ws import models as m
+
+    result = session.execute(update(m.BoardItem).where(m.BoardItem.status == "proposed").values(status="discussing"))
+    session.commit()
+    return result.rowcount or 0
+
+
 def start_unclaimed_tasks_as_todo(session) -> int:
     """Tasks written before the "Cần làm" column were all "doing"; those nobody holds have not started."""
     from sqlalchemy import update

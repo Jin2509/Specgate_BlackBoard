@@ -1,6 +1,6 @@
 "use client";
-// Lists the notes under an idea or a subtask and, when allowed, lets a member add one.
-import { useState, useTransition, type FormEvent, type KeyboardEvent } from "react";
+// Lists the notes under a subtask and, when allowed, lets a member add one.
+import { useState, useTransition, type FormEvent } from "react";
 
 import { Button } from "@/components/ui/Button";
 import { Textarea } from "@/components/ui/Textarea";
@@ -15,7 +15,6 @@ export function CommentThread({
   target,
   comments,
   onCreate,
-  isAlwaysOpen = false,
   className,
 }: {
   /** What the notes are about, in the viewer's words, to name the group. */
@@ -23,21 +22,12 @@ export function CommentThread({
   comments: CommentView[];
   /** Absent when notes can no longer be added; those written stay. */
   onCreate?: (text: string) => Promise<{ ok: boolean; error?: string }>;
-  /** Show the input at once, so typing needs no extra click; Enter sends. */
-  isAlwaysOpen?: boolean;
   className?: string;
 }) {
   const [isWriting, setIsWriting] = useState(false);
   const [draft, setDraft] = useState("");
   const [isPending, startTransition] = useTransition();
   if (comments.length === 0 && !onCreate) return null;
-
-  function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
-    // Enter while an input method is composing (Vietnamese Telex) picks the word and must not send.
-    if (!isAlwaysOpen || event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) return;
-    event.preventDefault();
-    event.currentTarget.form?.requestSubmit();
-  }
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
@@ -67,12 +57,10 @@ export function CommentThread({
           </ul>
         </>
       ) : null}
-      {onCreate && (isAlwaysOpen || isWriting) ? (
+      {onCreate && isWriting ? (
         <form onSubmit={handleSubmit} className="grid gap-1.5">
           <Textarea
-            autoFocus={!isAlwaysOpen}
-            onKeyDown={handleKeyDown}
-            className={cn(isAlwaysOpen && "min-h-9")}
+            autoFocus
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
             maxLength={BODY_MAX_LENGTH}
@@ -83,15 +71,13 @@ export function CommentThread({
             <Button type="submit" size="sm" disabled={isPending || !draft.trim()}>
               {t.comments.save}
             </Button>
-            {isAlwaysOpen ? null : (
-              <Button type="button" size="sm" variant="ghost" onClick={() => setIsWriting(false)}>
-                {t.common.cancel}
-              </Button>
-            )}
+            <Button type="button" size="sm" variant="ghost" onClick={() => setIsWriting(false)}>
+              {t.common.cancel}
+            </Button>
           </div>
         </form>
       ) : null}
-      {onCreate && !isAlwaysOpen && !isWriting ? (
+      {onCreate && !isWriting ? (
         <Button type="button" size="sm" variant="outline" className="justify-self-start" onClick={() => setIsWriting(true)}>
           {t.comments.add}
         </Button>

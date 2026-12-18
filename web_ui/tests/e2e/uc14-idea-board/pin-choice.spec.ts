@@ -71,6 +71,7 @@ async function submitPin(page: Page, id: string): Promise<void> {
   await composer.fill("/pin");
   await composer.press("Escape");
   await composer.press("Enter");
+  await page.getByRole("button", { name: t.board.confirmAdd }).click();
 }
 
 test(

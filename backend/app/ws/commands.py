@@ -15,7 +15,7 @@ from app.ws import tasks as tk
 
 # Same order as the list of commands in flow §9.
 HELP = [
-    ("/idea <nội dung>", "Ghi một ý lên bảng (cột Đề xuất)"),
+    ("/idea <nội dung>", "Ghi một ý lên bảng (cột Đang bàn)"),
     ("/note <nội dung>", "Thêm ghi chú"),
     ("/pin", "Trả lời một tin rồi gõ /pin để đưa tin đó lên bảng"),
     ("/decide <số> chốt|loại <lý do>", "Chốt hoặc loại một ý, bắt buộc lý do (chỉ chủ)"),
@@ -180,5 +180,5 @@ def _receipt(item: m.BoardItem) -> dict:
 
 
 def _receipt_text(item: m.BoardItem) -> str:
-    where = "cột Đề xuất" if item.kind == "idea" else "mục ghi chú"
+    where = "cột Đang bàn" if item.kind == "idea" else "mục ghi chú"
     return f"Đã thêm #{item.number} vào {where}: {item.body}"

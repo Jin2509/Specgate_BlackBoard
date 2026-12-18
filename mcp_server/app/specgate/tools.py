@@ -57,7 +57,7 @@ def register(mcp: MCPServer) -> None:
     @mcp.tool(
         name="get_board",
         annotations=READ_ONLY,
-        description="Bảng ý tưởng: bốn cột Đề xuất, Đang bàn, Đã chốt, Đã loại. Mỗi thẻ có số, nội dung, người "
+        description="Bảng ý tưởng: ba cột Đang bàn, Đã chốt, Đã loại. Mỗi thẻ có số, nội dung, người "
         "đưa lên, và với ý đã chốt hay đã loại thì có lý do. Đây là công cụ chính để biết nhóm đã "
         "quyết gì.",
     )
@@ -66,7 +66,7 @@ def register(mcp: MCPServer) -> None:
         workspaceId: Annotated[str, Field(description="id workspace")],
         column: Annotated[
             str | None,
-            Field(description="chỉ một cột: proposed, discussing, decided, rejected"),
+            Field(description="chỉ một cột: discussing, decided, rejected"),
         ] = None,
     ) -> str:
         data = await backend.call(

@@ -59,7 +59,7 @@ async def test_get_board_keeps_the_author_of_each_idea(mcp, workspace):
     body = await _json(
         mcp, workspace["owner"]["token"], "get_board", {"workspaceId": workspace["id"]}
     )
-    assert list(body["columns"]) == ["proposed", "discussing", "decided", "rejected"]
+    assert list(body["columns"]) == ["discussing", "decided", "rejected"]
     ideas = [i for col in body["columns"].values() for i in col["items"]]
     assert ideas and all(i["author"] for i in ideas)
 
@@ -69,9 +69,9 @@ async def test_get_board_can_narrow_to_one_column(mcp, workspace):
         mcp,
         workspace["owner"]["token"],
         "get_board",
-        {"workspaceId": workspace["id"], "column": "proposed"},
+        {"workspaceId": workspace["id"], "column": "discussing"},
     )
-    assert list(body["columns"]) == ["proposed"]
+    assert list(body["columns"]) == ["discussing"]
 
 
 async def test_get_brief_returns_markdown_and_says_whether_it_cut(mcp, workspace):

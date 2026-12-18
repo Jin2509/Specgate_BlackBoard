@@ -1,5 +1,5 @@
-// Renders one card of the idea board: number, body, parts with their speakers, reason and who decided.
-import { ChevronRight, Terminal, User } from "lucide-react";
+// Renders one card of the idea board: number, body, speakers, reason, who decided and its comment count.
+import { MessageSquare, Terminal, User } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { format, t } from "@/lib/i18n";
@@ -36,26 +36,16 @@ export function BoardItemCard({
   card: BoardCard;
   isCompact?: boolean;
   onClick?: () => void;
-  /** Extra content under the card, only for a card that is not itself a button. */
+  /** Extra content under the card, outside its clickable part. */
   footer?: ReactNode;
   className?: string;
 }) {
   const status = card.kind === "idea" ? card.status : null;
   const isRejected = status === "rejected";
-  const Container = onClick ? "button" : "div";
+  const padding = isCompact ? "px-2 py-1.5" : "p-3";
 
-  return (
-    <Container
-      type={onClick ? "button" : undefined}
-      onClick={onClick}
-      className={cn(
-        "block w-full text-left transition-colors",
-        isCompact ? "rounded px-2 py-1.5" : "rounded-lg bg-card p-3",
-        onClick &&
-          "group/card cursor-pointer border border-border shadow-xs hover:border-ring hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-        className,
-      )}
-    >
+  const content = (
+    <>
       <p
         className={cn(
           isCompact ? "line-clamp-2 text-[0.8125rem] leading-snug text-muted-foreground" : "text-sm leading-snug text-foreground",
@@ -86,14 +76,44 @@ export function BoardItemCard({
       <div className={cn("flex flex-wrap items-center gap-1.5 text-[0.6875rem] text-subtle", isCompact ? "mt-0.5" : "mt-2")}>
         <AuthorIcon kind={card.createdBy.kind} />
         <span className="min-w-0 flex-1">{toCardFooter(card, isCompact)}</span>
-        {onClick ? (
-          <span className="ml-auto inline-flex items-center gap-0.5 font-medium text-primary-strong">
-            {t.board.decideHint}
-            <ChevronRight className="size-3 transition-transform group-hover/card:translate-x-0.5" />
+        {card.commentCount !== undefined && !isCompact ? (
+          <span className="ml-auto inline-flex items-center gap-1">
+            <MessageSquare className="size-3" aria-hidden />
+            {format(t.board.commentCount, { count: card.commentCount })}
+          </span>
+        ) : null}
+        {card.hasUnread ? (
+          <span className="inline-flex items-center gap-1 font-semibold text-primary-strong">
+            <span className="size-2 rounded-full bg-primary" aria-hidden />
+            {t.board.unread}
           </span>
         ) : null}
       </div>
-      {onClick ? null : footer}
-    </Container>
+    </>
+  );
+  const frame = cn("w-full text-left", isCompact ? "rounded" : "rounded-lg bg-card", className);
+
+  if (!onClick) {
+    return (
+      <div className={cn(frame, padding)}>
+        {content}
+        {footer}
+      </div>
+    );
+  }
+  return (
+    <div className={cn(frame, "border border-border shadow-xs transition-colors hover:border-ring")}>
+      <button
+        type="button"
+        onClick={onClick}
+        className={cn(
+          "block w-full cursor-pointer rounded-lg text-left hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+          padding,
+        )}
+      >
+        {content}
+      </button>
+      {footer ? <div className="px-3 pb-3">{footer}</div> : null}
+    </div>
   );
 }

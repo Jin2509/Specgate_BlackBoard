@@ -1,5 +1,6 @@
 // Renders one status column of the idea board; decided ideas show the work that carries them out.
-import { CommentThread } from "@/components/CommentThread";
+import { useState, type DragEvent } from "react";
+
 import { format, t } from "@/lib/i18n";
 import type { BoardCard, IdeaStatus } from "@/types/board";
 import { cn } from "@/utils/cn";
@@ -8,52 +9,78 @@ import { IDEA_HEADING_CLASS_NAME, IDEA_STATUS_META } from "@/utils/status-meta";
 import { BoardItemCard } from "./BoardItemCard";
 import { IdeaWork } from "./IdeaWork";
 
+/** A private drag type, so dropped text or files are never taken for an idea. */
+const IDEA_DRAG_TYPE = "application/x-specgate-idea";
+
 export function BoardColumn({
   status,
   cards,
   tasksHref,
+  isOwner,
   onSelect,
   onCreateTask,
-  onCreateComment,
+  onDropIdea,
 }: {
   status: IdeaStatus;
   cards: BoardCard[];
   tasksHref: string;
-  /** Owner only: open the decision dialog of an idea still open. */
-  onSelect?: (cardId: string) => void;
+  isOwner: boolean;
+  /** Open the post of an idea. */
+  onSelect: (number: number) => void;
   /** Owner only: add a task that carries out a decided idea. */
   onCreateTask?: (card: BoardCard) => void;
-  onCreateComment: (number: number, text: string) => Promise<{ ok: boolean; error?: string }>;
+  /** Owner only: a card was dropped here; also makes the cards draggable. */
+  onDropIdea?: (number: number) => void;
 }) {
-  const isOpen = status === "proposed" || status === "discussing";
-  const canDecide = isOpen && onSelect !== undefined;
+  const [isTargeted, setIsTargeted] = useState(false);
+
+  function handleDragOver(event: DragEvent) {
+    if (!onDropIdea || !event.dataTransfer.types.includes(IDEA_DRAG_TYPE)) return;
+    event.preventDefault();
+    setIsTargeted(true);
+  }
+
+  function handleDrop(event: DragEvent) {
+    setIsTargeted(false);
+    const number = Number(event.dataTransfer.getData(IDEA_DRAG_TYPE));
+    if (!onDropIdea || !number) return;
+    event.preventDefault();
+    onDropIdea(number);
+  }
 
   return (
-    <section className="flex min-w-0 flex-col gap-2">
+    <section
+      aria-label={format(t.board.columnLabel, { status: IDEA_STATUS_META[status].label })}
+      className={cn("flex min-w-0 flex-col gap-2 rounded-lg", isTargeted && "outline-2 outline-offset-4 outline-primary")}
+      onDragOver={handleDragOver}
+      onDragLeave={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setIsTargeted(false);
+      }}
+      onDrop={handleDrop}
+    >
       <h2
         className={cn("flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-bold", IDEA_HEADING_CLASS_NAME[status])}
       >
         {IDEA_STATUS_META[status].label} ({cards.length})
       </h2>
-      {isOpen && !canDecide && cards.length > 0 ? <p className="px-1 text-xs text-subtle">{t.board.waitingOwner}</p> : null}
+      {status === "discussing" && !isOwner && cards.length > 0 ? (
+        <p className="px-1 text-xs text-subtle">{t.board.waitingOwner}</p>
+      ) : null}
       {cards.map((card) => (
-        <div key={card.id} className="grid gap-1.5">
+        <div
+          key={card.id}
+          draggable={onDropIdea !== undefined}
+          onDragStart={(event) => event.dataTransfer.setData(IDEA_DRAG_TYPE, String(card.number))}
+          className={cn(onDropIdea && "cursor-grab active:cursor-grabbing")}
+        >
           <BoardItemCard
             card={card}
-            onClick={canDecide ? () => onSelect?.(card.id) : undefined}
-            className={status === "decided" ? "border border-border" : undefined}
+            onClick={() => onSelect(card.number)}
             footer={
               status === "decided" ? (
                 <IdeaWork card={card} tasksHref={tasksHref} onCreateTask={onCreateTask ? () => onCreateTask(card) : undefined} />
               ) : null
             }
-          />
-          <CommentThread
-            target={format(t.comments.idea, { number: card.number })}
-            comments={card.comments ?? []}
-            onCreate={status === "discussing" ? (text) => onCreateComment(card.number, text) : undefined}
-            isAlwaysOpen
-            className="pl-3"
           />
         </div>
       ))}

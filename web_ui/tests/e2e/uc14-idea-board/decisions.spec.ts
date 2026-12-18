@@ -6,55 +6,42 @@ import { expect, test } from "../fixtures/test";
 
 const IDEA = "Split verification into two stages";
 
-test(
-  "should reserve deciding and moving a proposal into discussion for the owner",
-  { tag: "@TC-UC14-02" },
-  async ({ page, team, backendApi, signIn }) => {
-    await backendApi.createBoardItem(team.member, team.workspace, IDEA);
-    const path = `/w/${team.workspace.id}/board`;
-    await signIn(page, team.member);
-    await page.goto(path);
-    const card = page.getByRole("button").filter({ hasText: IDEA });
-    await expect(page.getByText(IDEA)).toBeVisible();
-    await expect(card).toHaveCount(0);
-    await expect(page.getByText(t.board.waitingOwner)).toBeVisible();
-    const dialog = page.getByRole("dialog");
+test("should reserve deciding for the owner", { tag: "@TC-UC14-02" }, async ({ page, team, backendApi, signIn }) => {
+  await backendApi.createBoardItem(team.member, team.workspace, IDEA);
+  const path = `/w/${team.workspace.id}/board`;
+  const card = page.getByRole("button").filter({ hasText: IDEA });
+  const post = page.getByRole("dialog");
+  await signIn(page, team.member);
+  await page.goto(path);
+  await expect(page.getByText(t.board.waitingOwner)).toBeVisible();
+  await card.click();
+  await expect(post).toContainText(IDEA);
+  await expect(post.getByRole("button", { name: t.board.decide, exact: true })).toHaveCount(0);
 
-    await signIn(page, team.owner);
-    await page.goto(path);
-    await page.waitForLoadState("networkidle");
-    await card.click();
-    await dialog.getByRole("button", { name: t.board.moveToDiscussing }).click();
-    const discussing = page
-      .locator("section")
-      .filter({ hasText: t.status.discussing })
-      .getByRole("button")
-      .filter({ hasText: IDEA });
-    await expect(discussing).toBeVisible();
-    await page.reload();
-    await expect(discussing).toBeVisible();
-  },
-);
+  await signIn(page, team.owner);
+  await page.goto(path);
+  await page.waitForLoadState("networkidle");
+  await card.click();
+  await expect(post.getByRole("button", { name: t.board.decide, exact: true })).toBeDisabled();
+});
 
 test(
   "should require a reason in the decision dialog and display it on the board",
   { tag: "@TC-UC14-03" },
   async ({ page, team, backendApi, signIn }) => {
-    const idea = await backendApi.createBoardItem(team.member, team.workspace, IDEA);
-    await backendApi.callJson("PUT", `/workspaces/${team.workspace.id}/board/${idea.number}/status`, {
-      token: team.owner.token,
-      body: { status: "discussing" },
-    });
+    await backendApi.createBoardItem(team.member, team.workspace, IDEA);
     await signIn(page, team.owner);
     await page.goto(`/w/${team.workspace.id}/board`);
+    await page.waitForLoadState("networkidle");
     await page.getByRole("button").filter({ hasText: IDEA }).click();
     const dialog = page.getByRole("dialog");
-    await dialog.getByText(t.board.decide, { exact: true }).click();
-    const confirm = dialog.getByRole("button", { name: t.board.confirmDecide });
+    const confirm = dialog.getByRole("button", { name: t.board.decide, exact: true });
     await expect(confirm).toBeDisabled();
-    await dialog.getByRole("textbox").fill("Fits the three week schedule");
+    await dialog.getByRole("textbox", { name: t.board.verdictReason }).fill("Fits the three week schedule");
     await confirm.click();
-    const decided = page.locator("section").filter({ hasText: t.status.decided });
+    await expect(dialog.getByText(t.comments.closed)).toBeVisible();
+    await page.keyboard.press("Escape");
+    const decided = page.getByRole("region", { name: format(t.board.columnLabel, { status: t.status.decided }) });
     await expect(decided).toContainText(IDEA);
     await expect(decided).toContainText("Fits the three week schedule");
   },
@@ -65,10 +52,6 @@ test(
   { tag: "@TC-UC14-04" },
   async ({ page, team, backendApi, signIn }) => {
     const idea = await backendApi.createBoardItem(team.member, team.workspace, IDEA);
-    await backendApi.callJson("PUT", `/workspaces/${team.workspace.id}/board/${idea.number}/status`, {
-      token: team.owner.token,
-      body: { status: "discussing" },
-    });
     const posted = await backendApi.createMessage(
       team.owner,
       team.workspace,
@@ -129,36 +112,106 @@ test(
 );
 
 test(
-  "should keep a member's note visible after the discussion is decided",
+  "should keep comments read-only once decided and open again after reopening",
   { tag: "@TC-UC14-09" },
   async ({ page, team, backendApi, signIn }) => {
     const idea = await backendApi.createBoardItem(team.member, team.workspace, IDEA);
-    const board = `/w/${team.workspace.id}/board`;
+    const board = `/w/${team.workspace.id}/board?idea=${idea.number}`;
     const note = "Keep an independent verification pass.";
+    const post = page.getByRole("dialog", { name: format(t.board.postTitle, { number: idea.number }) });
+    const input = post.getByRole("textbox", { name: t.comments.writeComment });
     await signIn(page, team.member);
     await page.goto(board);
-    const thread = page.getByRole("group", {
-      name: format(t.comments.label, { target: format(t.comments.idea, { number: idea.number }) }),
-    });
-    await expect(thread).toBeHidden();
-
-    const path = `/workspaces/${team.workspace.id}/board/${idea.number}`;
-    await backendApi.callJson("PUT", `${path}/status`, { token: team.owner.token, body: { status: "discussing" } });
-    await page.reload();
-    await thread.getByRole("textbox").fill(note);
-    await thread.getByRole("button", { name: t.comments.save }).click();
-    await expect(thread.getByText(note)).toBeVisible();
+    await page.waitForLoadState("networkidle");
+    await input.fill(note);
+    await input.press("Enter");
+    await expect(post.getByRole("listitem").filter({ hasText: note })).toContainText(team.member.displayName);
 
     await signIn(page, team.owner);
-    await page.goto(board);
-    await expect(thread.getByRole("listitem").filter({ hasText: note })).toContainText(team.member.displayName);
+    await page.goto(`/w/${team.workspace.id}/board`);
+    await page.waitForLoadState("networkidle");
+    await expect(page.getByText(t.board.unread, { exact: true })).toBeVisible();
     await page.getByRole("button").filter({ hasText: IDEA }).click();
-    const dialog = page.getByRole("dialog");
-    await dialog.getByText(t.board.decide, { exact: true }).click();
-    await dialog.getByRole("textbox").fill("Feasible");
-    await dialog.getByRole("button", { name: t.board.confirmDecide }).click();
-    await expect(dialog).toBeHidden();
-    await expect(thread.getByText(note)).toBeVisible();
-    await expect(thread.getByRole("textbox")).toBeHidden();
+    await expect(post).toContainText(note);
+    await post.getByRole("textbox", { name: t.board.verdictReason }).fill("Feasible");
+    await post.getByRole("button", { name: t.board.decide, exact: true }).click();
+    await expect(post.getByText(t.comments.closed)).toBeVisible();
+    await expect(input).toBeHidden();
+
+    await post.getByRole("button", { name: t.board.reopen }).click();
+    await post.getByRole("textbox", { name: t.board.reopenReason }).fill("New data arrived");
+    await post.getByRole("button", { name: t.board.reopenConfirm }).click();
+    await expect(input).toBeVisible();
+    await expect(post).toContainText("New data arrived");
+    await expect(post).toContainText(note);
+  },
+);
+
+test(
+  "should let the owner drag an idea across columns with a reason and confirm a new idea",
+  { tag: "@TC-UC14-10" },
+  async ({ page, team, signIn }) => {
+    await signIn(page, team.owner);
+    await page.goto(`/w/${team.workspace.id}/board`);
+    await page.waitForLoadState("networkidle");
+    await page.getByRole("button", { name: t.board.addIdea }).click();
+    await page.getByLabel(t.board.content).fill(IDEA);
+    await page.getByRole("button", { name: t.board.add, exact: true }).click();
+    const confirm = page.getByRole("dialog", { name: t.board.confirmAddTitle });
+    await expect(confirm).toContainText(t.board.confirmAddDescription);
+    await confirm.getByRole("button", { name: t.board.confirmAdd }).click();
+
+    const column = (status: string) => page.getByRole("region", { name: format(t.board.columnLabel, { status }) });
+    const card = page.getByRole("button").filter({ hasText: IDEA });
+    for (const status of [t.status.decided, t.status.rejected, t.status.discussing]) {
+      await card.dragTo(column(status));
+      const dialog = page.getByRole("dialog");
+      await dialog.getByRole("textbox").fill(`Moved to ${status}`);
+      await dialog.getByRole("button", { name: t.board.moveConfirm }).click();
+      await expect(dialog).toBeHidden();
+      await expect(column(status)).toContainText(IDEA);
+    }
+  },
+);
+
+test(
+  "should show another member's comment in an open idea without a reload",
+  { tag: "@TC-UC14-11" },
+  async ({ page, team, backendApi, signIn }) => {
+    const idea = await backendApi.createBoardItem(team.member, team.workspace, IDEA);
+    await signIn(page, team.owner);
+    await page.goto(`/w/${team.workspace.id}/board?idea=${idea.number}`);
+    await page.waitForLoadState("networkidle");
+    const text = "Measure the cost before deciding.";
+    await backendApi.callJson("POST", `/workspaces/${team.workspace.id}/board/${idea.number}/comments`, {
+      token: team.member.token,
+      body: { text },
+    });
+    await expect(page.getByRole("dialog")).toContainText(text);
+  },
+);
+
+test(
+  "should pin the idea, follow new comments and give a member the whole window",
+  { tag: "@TC-UC14-12" },
+  async ({ page, team, backendApi, signIn }) => {
+    const idea = await backendApi.createBoardItem(team.member, team.workspace, IDEA);
+    const comments = `/workspaces/${team.workspace.id}/board/${idea.number}/comments`;
+    const say = (text: string) => backendApi.callJson("POST", comments, { token: team.owner.token, body: { text } });
+    for (let index = 1; index <= 12; index += 1) await say(`Point number ${index}`);
+    await page.setViewportSize({ width: 760, height: 600 });
+    await signIn(page, team.member);
+    await page.goto(`/w/${team.workspace.id}/board?idea=${idea.number}`);
+    await page.waitForLoadState("networkidle");
+    const post = page.getByRole("dialog");
+    const title = post.getByText(IDEA);
+    await expect(post.getByText("Point number 12")).toBeInViewport();
+    await expect(title).toBeInViewport();
+    await expect(post.getByRole("complementary")).toHaveCount(0);
+
+    await say("The newest point");
+
+    await expect(post.getByText("The newest point")).toBeInViewport();
+    await expect(title).toBeInViewport();
   },
 );

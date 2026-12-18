@@ -76,6 +76,13 @@ def _clean_due(due_at: datetime | None) -> datetime | None:
     return due
 
 
+def _idea_status(s: Session, t: m.Task) -> str | None:
+    if t.idea_number is None:
+        return None
+    return s.scalar(select(m.BoardItem.status).where(m.BoardItem.workspace_id == t.workspace_id,
+                                                     m.BoardItem.number == t.idea_number))
+
+
 def task_out(s: Session, t: m.Task, numbers_by_id: dict[str, int] | None = None,
              comments: dict[str, list[dict]] | None = None) -> dict:
     holder = sv.member_row(s, t.workspace_id, t.assignee_id) if t.assignee_id else None
@@ -89,7 +96,8 @@ def task_out(s: Session, t: m.Task, numbers_by_id: dict[str, int] | None = None,
             "assignee": sv.member_user_out(s, holder) if holder else None,
             "createdBy": sv.name_of(s, t.created_by, t.workspace_id),
             "assignedBy": sv.name_of(s, t.assigned_by, t.workspace_id) if t.assigned_by else None,
-            "createdAt": sv.iso(t.created_at), "doneAt": sv.iso(t.done_at), "ideaNumber": t.idea_number}
+            "createdAt": sv.iso(t.created_at), "doneAt": sv.iso(t.done_at), "ideaNumber": t.idea_number,
+            "ideaStatus": _idea_status(s, t)}
 
 
 def board_out(s: Session, ws: m.Workspace) -> dict:
@@ -168,6 +176,8 @@ def create_task(s: Session, ws: m.Workspace, actor: m.Member, body: str, assigne
     if idea_number is not None:
         bd.require_decided_idea(s, ws, idea_number)
     parent = _resolve_parent(s, ws, parent_number)
+    if parent and idea_number is None:
+        _require_idea_still_decided(s, ws, parent)
     ws.task_seq = (ws.task_seq or 0) + 1
     task = m.Task(workspace_id=ws.id, number=ws.task_seq, parent_id=parent.id if parent else None, body=text,
                   assignee_id=assignee_id, status=TODO, due_at=due, created_by=actor.user_id,
@@ -249,7 +259,14 @@ def release_task(ws: m.Workspace, actor: m.Member, task: m.Task) -> m.Task:
     return task
 
 
-def update_status(ws: m.Workspace, actor: m.Member, task: m.Task, status: str) -> m.Task:
+def _require_idea_still_decided(s: Session, ws: m.Workspace, task: m.Task) -> None:
+    """No work may start again for an idea the owner has since reopened or rejected."""
+    number = bd.idea_numbers_by_task(s, ws.id).get(task.id)
+    if number is not None and bd.item_by_number(s, ws, number).status != "decided":
+        raise ApiError(409, f"Ý #{number} không còn ở Đã chốt nên không mở thêm việc cho ý này.", "IDEA_NOT_DECIDED")
+
+
+def update_status(s: Session, ws: m.Workspace, actor: m.Member, task: m.Task, status: str) -> m.Task:
     """The assignee moves their task between columns even when it or the board is locked, since that only reports
     progress; the owner may move any task while the board is unlocked."""
     if status not in STATUSES:
@@ -257,6 +274,8 @@ def update_status(ws: m.Workspace, actor: m.Member, task: m.Task, status: str) -
     if task.assignee_id != actor.user_id:
         _require_owner(actor, "đổi trạng thái việc của người khác")
         _require_unlocked(ws)
+    if task.status == DONE and status != DONE:
+        _require_idea_still_decided(s, ws, task)
     task.status = status
     task.done_at = m.now() if status == DONE else None
     return task

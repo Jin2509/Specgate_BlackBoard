@@ -4,7 +4,7 @@ import type { Profile } from "./profile";
 import type { TaskStatus } from "./task";
 
 export type BoardItemKind = "idea" | "note";
-export type IdeaStatus = "proposed" | "discussing" | "decided" | "rejected";
+export type IdeaStatus = "discussing" | "decided" | "rejected";
 export type Decision = "decided" | "rejected";
 
 /** A task on the task board that carries out a decided idea. */
@@ -18,6 +18,21 @@ export interface IdeaTask {
 export interface IdeaProgress {
   total: number;
   done: number;
+}
+
+/** One time the owner put a closed idea back into discussion, with the decision it undid. */
+export interface IdeaReopening {
+  previousStatus: Decision;
+  previousReason: string | null;
+  previousDeciderName: string | null;
+  previousDecidedAt: string | null;
+  reason: string;
+  reopenerName: string;
+  at: string;
+}
+
+export interface IdeaReopeningView extends IdeaReopening {
+  atLabel: string;
 }
 
 export interface BoardItem {
@@ -39,6 +54,10 @@ export interface BoardItem {
   tasks?: IdeaTask[];
   progress?: IdeaProgress;
   comments?: Comment[];
+  /** Ideas only: comments not deleted, and whether someone else wrote one the viewer has not opened. */
+  commentCount?: number;
+  hasUnread?: boolean;
+  reopenings?: IdeaReopening[];
 }
 
 /** A board item whose times were formatted on the server, so client components never format dates. */
@@ -46,6 +65,7 @@ export interface BoardCard extends BoardItem {
   atLabel: string;
   decidedAtLabel?: string;
   comments?: CommentView[];
+  reopenings?: IdeaReopeningView[];
 }
 
 export interface Board {

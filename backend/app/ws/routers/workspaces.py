@@ -307,7 +307,7 @@ def list_join_requests(ws_id: str, user: m.User = Depends(current_user), s: Sess
 @router.get("/{ws_id}/board")
 def get_board(ws_id: str, user: m.User = Depends(current_user), s: Session = Depends(db)) -> dict:
     ws, _ = require_member(s, ws_id, user)
-    return bd.board(s, ws)
+    return bd.board(s, ws, user.id)
 
 
 class NewItem(BaseModel):
@@ -321,6 +321,7 @@ def add_board_item(ws_id: str, body: NewItem, user: m.User = Depends(current_use
     ws, _ = require_member(s, ws_id, user)
     item = bd.add_item(s, ws, kind=body.kind, body=body.body, by_kind="human", by_id=user.id)
     s.commit()
+    sv.publish_board_change(ws.id)
     return sv.board_item_out(s, item)
 
 
@@ -332,10 +333,11 @@ class Decision(BaseModel):
 @router.put("/{ws_id}/board/{number}/decision")
 def update_decision(ws_id: str, number: int, body: Decision, user: m.User = Depends(current_user),
                 s: Session = Depends(db)) -> dict:
-    """UC12 / FR-52 / FR-53: owner only, reason required, records decider and time, no way back."""
+    """UC12 / FR-52 / FR-53: owner only, reason required, records decider and time."""
     ws, mem = require_member(s, ws_id, user)
     item = bd.decide(s, bd.item_by_number(s, ws, number), user, body.decision, body.reason, role=mem.role)
     s.commit()
+    sv.publish_board_change(ws.id)
     return sv.board_item_out(s, item)
 
 
@@ -360,29 +362,65 @@ def create_decision(ws_id: str, body: NewDecision, user: m.User = Depends(curren
 
 class NewComment(BaseModel):
     text: str = Field(max_length=2000)
+    parentId: int | None = Field(None, description="Bình luận được trả lời; bỏ trống = bình luận mới")
 
 
 @router.post("/{ws_id}/board/{number}/comments", status_code=201)
 def create_idea_comment(ws_id: str, number: int, body: NewComment, user: m.User = Depends(current_user),
                         s: Session = Depends(db)) -> None:
-    """Any member adds a note to an idea in discussion."""
+    """Any member comments on an idea in discussion, or replies to a comment."""
     ws, _ = require_member(s, ws_id, user)
-    bd.comment_on_idea(s, bd.item_by_number(s, ws, number), user, body.text)
+    bd.comment_on_idea(s, bd.item_by_number(s, ws, number), user, body.text, body.parentId)
     s.commit()
     sv.publish_board_change(ws.id)
 
 
-class StatusChange(BaseModel):
-    status: Literal["discussing"]
+class CommentChange(BaseModel):
+    text: str = Field(max_length=2000)
 
 
-@router.put("/{ws_id}/board/{number}/status")
-def update_status(ws_id: str, number: int, body: StatusChange, user: m.User = Depends(current_user),
-                  s: Session = Depends(db)) -> dict:
-    """flow §11: owner only; an idea can only be moved to "discussing" this way."""
-    ws, mem = require_member(s, ws_id, user)
-    item = bd.move_to_discussing(bd.item_by_number(s, ws, number), mem.role)
+@router.patch("/{ws_id}/board/{number}/comments/{comment_id}", status_code=204)
+def update_idea_comment(ws_id: str, number: int, comment_id: int, body: CommentChange,
+                        user: m.User = Depends(current_user), s: Session = Depends(db)) -> None:
+    """The author rewrites their comment while the idea is in discussion."""
+    ws, _ = require_member(s, ws_id, user)
+    bd.update_idea_comment(s, bd.item_by_number(s, ws, number), comment_id, user, body.text)
     s.commit()
+    sv.publish_board_change(ws.id)
+
+
+@router.delete("/{ws_id}/board/{number}/comments/{comment_id}", status_code=204)
+def delete_idea_comment(ws_id: str, number: int, comment_id: int, user: m.User = Depends(current_user),
+                        s: Session = Depends(db)) -> None:
+    """The author, or the owner, deletes a comment while the idea is in discussion."""
+    ws, mem = require_member(s, ws_id, user)
+    bd.delete_idea_comment(s, bd.item_by_number(s, ws, number), comment_id, user, role=mem.role)
+    s.commit()
+    sv.publish_board_change(ws.id)
+
+
+@router.post("/{ws_id}/board/{number}/read", status_code=204)
+def mark_idea_read(ws_id: str, number: int, user: m.User = Depends(current_user), s: Session = Depends(db)) -> None:
+    """The caller has seen the comments of this idea."""
+    ws, _ = require_member(s, ws_id, user)
+    bd.mark_idea_read(s, bd.item_by_number(s, ws, number), user.id)
+    s.commit()
+
+
+class Reopening(BaseModel):
+    reason: str = Field(max_length=2000)
+
+
+@router.post("/{ws_id}/board/{number}/reopen")
+def reopen_idea(ws_id: str, number: int, body: Reopening, user: m.User = Depends(current_user),
+                s: Session = Depends(db)) -> dict:
+    """Owner only: put a decided or rejected idea back into discussion, with a reason."""
+    ws, mem = require_member(s, ws_id, user)
+    item = bd.reopen(s, bd.item_by_number(s, ws, number), user, body.reason, role=mem.role)
+    notice = tk.post_notice(s, ws, f"{sv.name_of(s, user.id, ws.id)} đã đưa ý #{item.number} về Đang bàn: {item.body}")
+    s.commit()
+    sv.publish(s, [notice] if notice else [])
+    sv.publish_board_change(ws.id)
     return sv.board_item_out(s, item)
 
 

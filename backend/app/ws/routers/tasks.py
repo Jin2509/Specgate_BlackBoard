@@ -121,7 +121,7 @@ class StatusChange(BaseModel):
 def update_status(ws_id: str, number: int, body: StatusChange, user: m.User = Depends(current_user),
                   s: Session = Depends(db)) -> dict:
     ws, mem = require_member(s, ws_id, user)
-    task = tk.update_status(ws, mem, tk.get_task(s, ws, number), body.status)
+    task = tk.update_status(s, ws, mem, tk.get_task(s, ws, number), body.status)
     s.commit()
     return tk.task_out(s, task)
 

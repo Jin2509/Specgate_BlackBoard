@@ -13,7 +13,8 @@ from app.config import settings
 from app.db import Base, SessionLocal, engine, worker_thread_limit
 from app.ws import models as _ws_models  # noqa: F401  (registers the workspace tables)
 from app.ws.deadline_watcher import watch_deadlines
-from app.ws.migrate import add_missing_columns, fix_member_colors, start_unclaimed_tasks_as_todo
+from app.ws.migrate import (add_missing_columns, fix_member_colors, move_proposed_ideas_to_discussing,
+                            start_unclaimed_tasks_as_todo)
 from app.ws.routers import ROUTERS as WS_ROUTERS
 
 
@@ -26,6 +27,7 @@ async def lifespan(_: FastAPI):
     with SessionLocal() as s:
         fix_member_colors(s)
         start_unclaimed_tasks_as_todo(s)
+        move_proposed_ideas_to_discussing(s)
     watcher = asyncio.create_task(watch_deadlines(settings.task_deadline_check_s))
     yield
     watcher.cancel()

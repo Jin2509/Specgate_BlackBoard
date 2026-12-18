@@ -25,11 +25,9 @@ def idea_comments(c, base, headers):
     return [row["text"] for column in columns for item in column["items"] for row in item["comments"]]
 
 
-def test_should_let_a_member_note_an_idea_only_while_it_is_discussed(api):
+def test_should_let_a_member_comment_on_an_idea_only_while_it_is_discussed(api):
     base, owner, member = team(api)
     api.post(f"{base}/board", headers=member, json={"body": "Làm demo"})
-    assert comment(api, f"{base}/board/1", member).status_code == 409
-    api.put(f"{base}/board/1/status", headers=owner, json={"status": "discussing"})
     assert comment(api, f"{base}/board/1", member).status_code == 201
     api.put(f"{base}/board/1/decision", headers=owner, json={"decision": "rejected", "reason": "Chưa kịp"})
     assert comment(api, f"{base}/board/1", member).status_code == 409

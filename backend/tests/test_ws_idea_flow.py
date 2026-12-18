@@ -25,7 +25,7 @@ def test_should_create_task_from_decided_idea_and_track_its_progress(team):
     assert first.status_code == 201 and first.json()["ideaNumber"] == 1
     assert move(api, lan, ws, first.json()["number"], "done").status_code == 200
 
-    decided = board(api, long, ws)["columns"][2]["items"][0]
+    decided = board(api, long, ws)["columns"][1]["items"][0]
     assert decided["progress"] == {"total": 2, "done": 1}
     assert [t["body"] for t in decided["tasks"]] == ["Cài Z3", "Viết bộ kiểm thử"]
     assert second.json()["ideaNumber"] == 1
@@ -63,11 +63,10 @@ def test_should_give_agents_ideas_still_under_discussion(team):
     api, lan, _, ws = team
     post(api, lan, ws, "/idea Dùng Z3")
     post(api, lan, ws, "/idea Dùng Coq")
-    api.put(f"/api/v1/workspaces/{ws['id']}/board/2/status", headers=lan, json={"status": "discussing"})
 
     conv = api.post("/api/v1/conversations", headers=lan, json={"workspaceId": ws["id"]}).json()
     out = api.get(f"/api/v1/conversations/{conv['id']}/context", headers=lan).json()
-    assert [(x["number"], x["status"]) for x in out["context"]["discussing"]] == [(1, "proposed"), (2, "discussing")]
+    assert [(x["number"], x["status"]) for x in out["context"]["discussing"]] == [(1, "discussing"), (2, "discussing")]
     assert "chưa chốt" in out["system"] and "#2 Dùng Coq (đang bàn)" in out["system"]
 
 
@@ -81,7 +80,7 @@ def test_should_let_owner_write_decided_idea_by_hand(team):
     assert r.status_code == 201
     item = r.json()
     assert item["status"] == "decided" and item["reason"] is None and item["deciderName"] == "Lan"
-    assert board(api, long, ws)["columns"][2]["items"][0]["body"] == "Nộp bản demo trước 20/12"
+    assert board(api, long, ws)["columns"][1]["items"][0]["body"] == "Nộp bản demo trước 20/12"
     messages = api.get(f"/api/v1/workspaces/{ws['id']}/channels/chung/messages", headers=long).json()["messages"]
     assert any("Lan đã chốt ý #1" in x["text"] for x in messages)
     brief = api.get(f"/api/v1/workspaces/{ws['id']}/brief.md", headers=long).text

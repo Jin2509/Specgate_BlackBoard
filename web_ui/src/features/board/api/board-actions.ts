@@ -1,12 +1,12 @@
 "use server";
-// Adds board cards, moves ideas to discussion, decides or rejects them, and lets the owner write decided ideas.
+// Adds board cards, handles idea comments, decides, rejects or reopens ideas, and writes decided ideas.
 import { revalidatePath } from "next/cache";
 
 import { requireSession } from "@/features/auth/server";
 import { toErrorMessage } from "@/lib/api/http-client";
 import { callApi } from "@/lib/api/server-api";
 import { t } from "@/lib/i18n";
-import type { BoardItem, BoardItemKind, Decision } from "@/types/board";
+import type { BoardItem, BoardItemKind, Decision, IdeaStatus } from "@/types/board";
 
 export type BoardOutcome<T> = { ok: true; value: T } | { ok: false; error: string };
 
@@ -50,17 +50,73 @@ export async function updateIdeaDecision(input: {
   );
 }
 
-/** Any member notes an idea that is being discussed. */
-export async function createIdeaComment(workspaceId: string, number: number, text: string): Promise<BoardOutcome<null>> {
+function toIdeaPath(workspaceId: string, number: number): string {
+  return `${toBoardPath(workspaceId)}/${number}`;
+}
+
+/** Any member comments on an idea in discussion, or replies to a comment. */
+export async function createIdeaComment(input: {
+  workspaceId: string;
+  number: number;
+  text: string;
+  parentId: number | null;
+}): Promise<BoardOutcome<null>> {
   return runAction(t.comments.failed, () =>
-    callApi<null>(`${toBoardPath(workspaceId)}/${number}/comments`, { method: "POST", body: { text } }),
+    callApi<null>(`${toIdeaPath(input.workspaceId, input.number)}/comments`, {
+      method: "POST",
+      body: { text: input.text, parentId: input.parentId },
+    }),
   );
 }
 
-export async function updateIdeaToDiscussing(workspaceId: string, number: number): Promise<BoardOutcome<BoardItem>> {
-  return runAction(t.board.discussFailed, () =>
-    callApi<BoardItem>(`${toBoardPath(workspaceId)}/${number}/status`, { method: "PUT", body: { status: "discussing" } }),
+export async function updateIdeaComment(input: {
+  workspaceId: string;
+  number: number;
+  commentId: number;
+  text: string;
+}): Promise<BoardOutcome<void>> {
+  return runAction(t.comments.failed, () =>
+    callApi<void>(`${toIdeaPath(input.workspaceId, input.number)}/comments/${input.commentId}`, {
+      method: "PATCH",
+      body: { text: input.text },
+    }),
   );
+}
+
+export async function deleteIdeaComment(workspaceId: string, number: number, commentId: number): Promise<BoardOutcome<void>> {
+  return runAction(t.comments.deleteFailed, () =>
+    callApi<void>(`${toIdeaPath(workspaceId, number)}/comments/${commentId}`, { method: "DELETE" }),
+  );
+}
+
+export async function markIdeaRead(workspaceId: string, number: number): Promise<BoardOutcome<void>> {
+  return runAction(t.comments.failed, () => callApi<void>(`${toIdeaPath(workspaceId, number)}/read`, { method: "POST" }));
+}
+
+/** Owner only: put a decided or rejected idea back into discussion. */
+export async function reopenIdea(workspaceId: string, number: number, reason: string): Promise<BoardOutcome<BoardItem>> {
+  return runAction(t.board.reopenFailed, () =>
+    callApi<BoardItem>(`${toIdeaPath(workspaceId, number)}/reopen`, { method: "POST", body: { reason } }),
+  );
+}
+
+/** Owner only: a card dragged between columns. A closed idea is reopened first, so its history keeps the old decision. */
+export async function moveIdea(input: {
+  workspaceId: string;
+  number: number;
+  from: IdeaStatus;
+  to: IdeaStatus;
+  reason: string;
+}): Promise<BoardOutcome<null>> {
+  const path = toIdeaPath(input.workspaceId, input.number);
+  const reason = input.reason;
+  return runAction(t.board.moveFailed, async () => {
+    if (input.from !== "discussing") await callApi<BoardItem>(`${path}/reopen`, { method: "POST", body: { reason } });
+    if (input.to !== "discussing") {
+      await callApi<BoardItem>(`${path}/decision`, { method: "PUT", body: { decision: input.to, reason } });
+    }
+    return null;
+  });
 }
 
 /** Owner only: write a decided idea on the board, by hand or rewritten from members' messages. */

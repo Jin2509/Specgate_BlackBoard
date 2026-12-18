@@ -30,3 +30,9 @@ export const COMMANDS: readonly CommandSpec[] = [
   { name: "/task", usage: t.commands.taskUsage, description: t.commands.taskDescription, icon: ClipboardList },
   { name: "/help", usage: "/help", description: t.commands.helpDescription, icon: CircleHelp },
 ];
+
+/** True when sending this text puts a new idea on the board, which can be neither edited nor deleted. */
+export function isIdeaCommand(text: string, hasReplyTarget: boolean): boolean {
+  const [command, ...rest] = text.trim().split(/\s+/);
+  return command === "/idea" ? rest.length > 0 : command === "/pin" && hasReplyTarget;
+}

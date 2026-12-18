@@ -306,7 +306,7 @@ class BoardItem(Base):
     number: Mapped[int] = mapped_column(Integer)
     kind: Mapped[str] = mapped_column(String)               # idea | note
     body: Mapped[str] = mapped_column(Text)
-    status: Mapped[str | None] = mapped_column(String, nullable=True)   # ideas: proposed | discussing | decided | rejected
+    status: Mapped[str | None] = mapped_column(String, nullable=True)   # ideas: discussing | decided | rejected
     reason: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_by_kind: Mapped[str] = mapped_column(String)    # human | agent
     created_by_id: Mapped[str] = mapped_column(String)
@@ -355,7 +355,7 @@ class Task(Base):
 
 
 class Comment(Base):
-    """A member's note under an idea in discussion or under a subtask."""
+    """A member's comment under an idea in discussion or a note under a subtask."""
 
     __tablename__ = "ws_comments"
 
@@ -365,6 +365,37 @@ class Comment(Base):
     author_id: Mapped[str] = mapped_column(String)
     body: Mapped[str] = mapped_column(Text)
     at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    # Set on a reply under an idea's comment; replies go one level deep.
+    parent_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    edited_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class IdeaReopening(Base):
+    """A decided or rejected idea the owner put back into discussion, keeping the decision it undid."""
+
+    __tablename__ = "ws_idea_reopenings"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    workspace_id: Mapped[str] = mapped_column(ForeignKey("ws_workspaces.id"), index=True)
+    item_id: Mapped[str] = mapped_column(ForeignKey("ws_board_items.id"), index=True)
+    previous_status: Mapped[str] = mapped_column(String)
+    previous_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    previous_decided_by: Mapped[str | None] = mapped_column(String, nullable=True)
+    previous_decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    reason: Mapped[str] = mapped_column(Text)
+    reopened_by: Mapped[str] = mapped_column(String)
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class IdeaRead(Base):
+    """The newest comment of an idea each member has seen."""
+
+    __tablename__ = "ws_idea_reads"
+
+    item_id: Mapped[str] = mapped_column(ForeignKey("ws_board_items.id"), primary_key=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("ws_users.id"), primary_key=True)
+    last_comment_id: Mapped[int] = mapped_column(Integer)
 
 
 class ApiToken(Base):

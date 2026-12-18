@@ -664,10 +664,10 @@ def test_fr50_fr51_board_commands(team):
     receipt = post(api, long, ws, "/pin", replyToId=lan_msg["id"])[1]
     assert receipt["attachment"]["type"] == "board-receipt"
     board = api.get(f"/api/v1/workspaces/{ws['id']}/board", headers=lan).json()
-    assert [c["title"] for c in board["columns"]] == ["Đề xuất", "Đang bàn", "Đã chốt", "Đã loại"]
-    proposed = board["columns"][0]["items"]
-    assert [(i["number"], i["authorName"]) for i in proposed] == [(1, "Long"), (3, "Lan")]
-    assert proposed[1]["source"]["messageId"] == lan_msg["id"]
+    assert [c["title"] for c in board["columns"]] == ["Đang bàn", "Đã chốt", "Đã loại"]
+    discussing = board["columns"][0]["items"]
+    assert [(i["number"], i["authorName"]) for i in discussing] == [(1, "Long"), (3, "Lan")]
+    assert discussing[1]["source"]["messageId"] == lan_msg["id"]
     assert board["notes"][0]["body"] == "Hạn nộp 30/11"
 
 
@@ -682,17 +682,13 @@ def test_fr52_fr53_decide(team):
     r = api.put(f"/api/v1/workspaces/{ws['id']}/board/1/decision", headers=long, json={"decision": "decided", "reason": "x"})
     assert r.status_code == 403 and r.json()["error"]["code"] == "FORBIDDEN"
     assert "Chỉ chủ workspace" in post(api, long, ws, "/decide #1 chốt x")[1]["text"]
-    # flow §11: only the owner moves an idea into "Đang bàn".
-    assert api.put(f"/api/v1/workspaces/{ws['id']}/board/1/status", headers=long, json={"status": "discussing"}).status_code == 403
-    assert api.put(f"/api/v1/workspaces/{ws['id']}/board/1/status", headers=lan, json={"status": "discussing"}).json()["status"] == "discussing"
     ok = post(api, lan, ws, "/decide #1 chốt đủ nhanh")[1]
     assert "Lan đã chốt ý #1" in ok["text"]
-    item = api.get(f"/api/v1/workspaces/{ws['id']}/board", headers=lan).json()["columns"][2]["items"][0]
+    item = api.get(f"/api/v1/workspaces/{ws['id']}/board", headers=lan).json()["columns"][1]["items"][0]
     assert item["deciderName"] == "Lan" and item["reason"] == "đủ nhanh" and item["decidedBy"]["at"]
-    assert "không đổi được nữa" in post(api, lan, ws, "/decide #1 loại đổi ý")[1]["text"]
+    assert "Đưa về Đang bàn trước" in post(api, lan, ws, "/decide #1 loại đổi ý")[1]["text"]
     r = api.put(f"/api/v1/workspaces/{ws['id']}/board/1/decision", headers=lan, json={"decision": "rejected", "reason": "x"})
     assert r.status_code == 409
-    assert api.put(f"/api/v1/workspaces/{ws['id']}/board/1/status", headers=lan, json={"status": "discussing"}).status_code == 409
     assert "ghi chú" in post(api, lan, ws, "/decide #2 chốt x")[1]["text"]
     assert "Không có thẻ #9" in post(api, lan, ws, "/decide #9 chốt x")[1]["text"]
 

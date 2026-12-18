@@ -195,7 +195,7 @@ def build(s: Session, user: m.User, workspace_id: str) -> dict | None:
         "tasks": tk.context_rows(s, ws),
         "decided": [card(i) for i in ideas if i.status == "decided"],
         # Ideas the team is still weighing: the agent may discuss them, never treat them as decided.
-        "discussing": [{**card(i), "status": i.status} for i in ideas if i.status in ("proposed", "discussing")],
+        "discussing": [{**card(i), "status": i.status} for i in ideas if i.status == "discussing"],
         "rejected": [card(i) for i in ideas if i.status == "rejected"],
         "timeline": [item for _, item in timeline],
         "ownMessagesCount": len(own),

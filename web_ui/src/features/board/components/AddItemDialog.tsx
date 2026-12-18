@@ -1,8 +1,9 @@
 "use client";
-// Adds an idea (to the Proposed column) or a note to the board, like /idea and /note in a channel.
+// Adds an idea or a note to the board, like /idea and /note in a channel; an idea is confirmed first.
 import { Lightbulb, LoaderCircle, StickyNote } from "lucide-react";
 import { useState, useTransition } from "react";
 
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { FormAlert } from "@/components/FormAlert";
 import { SegmentedControl, type SegmentOption } from "@/components/SegmentedControl";
 import { Button } from "@/components/ui/Button";
@@ -48,6 +49,7 @@ export function AddItemDialog({
   const [kind, setKind] = useState<BoardItemKind>("idea");
   const [body, setBody] = useState("");
   const [isPending, startTransition] = useTransition();
+  const [isConfirming, setIsConfirming] = useState(false);
 
   function handleSubmit() {
     startTransition(async () => {
@@ -92,10 +94,22 @@ export function AddItemDialog({
           <Button variant="ghost" onClick={() => onOpenChange(false)}>
             {t.common.cancel}
           </Button>
-          <Button disabled={isPending || !body.trim()} onClick={handleSubmit}>
+          <Button disabled={isPending || !body.trim()} onClick={() => (kind === "idea" ? setIsConfirming(true) : handleSubmit())}>
             {isPending ? <LoaderCircle className="animate-spin" /> : null} {t.board.add}
           </Button>
         </DialogFooter>
+        <ConfirmDialog
+          isOpen={isConfirming}
+          onOpenChange={setIsConfirming}
+          title={t.board.confirmAddTitle}
+          description={t.board.confirmAddDescription}
+          confirmLabel={t.board.confirmAdd}
+          confirmVariant="default"
+          onConfirm={() => {
+            setIsConfirming(false);
+            handleSubmit();
+          }}
+        />
       </DialogContent>
     </Dialog>
   );

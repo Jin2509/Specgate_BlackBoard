@@ -1,6 +1,6 @@
 """Idea board and brief (UC11-UC13, FR-50-FR-56, BR-05, BR-07)."""
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.errors import ApiError
@@ -8,8 +8,8 @@ from app.ws import comments as cm
 from app.ws import models as m
 from app.ws import service as sv
 
-COLUMNS = ("proposed", "discussing", "decided", "rejected")
-STATUS_TEXT = {"proposed": "Đề xuất", "discussing": "Đang bàn", "decided": "Đã chốt", "rejected": "Đã loại"}
+COLUMNS = ("discussing", "decided", "rejected")
+STATUS_TEXT = {"discussing": "Đang bàn", "decided": "Đã chốt", "rejected": "Đã loại"}
 
 
 def add_item(s: Session, ws: m.Workspace, *, kind: str, body: str, by_kind: str, by_id: str, by_model: str | None = None,
@@ -23,7 +23,7 @@ def add_item(s: Session, ws: m.Workspace, *, kind: str, body: str, by_kind: str,
     ws.board_seq = (ws.board_seq or 0) + 1
     item = m.BoardItem(
         workspace_id=ws.id, number=ws.board_seq, kind=kind, body=body[:4000],
-        status="proposed" if kind == "idea" else None, created_by_kind=by_kind, created_by_id=by_id,
+        status="discussing" if kind == "idea" else None, created_by_kind=by_kind, created_by_id=by_id,
         created_by_model=by_model, source_channel_id=channel_id, source_message_id=message_id,
         author_label=author_label, parts=parts or None,
     )
@@ -40,7 +40,7 @@ def item_by_number(s: Session, ws: m.Workspace, number: int) -> m.BoardItem:
 
 
 def decide(s: Session, item: m.BoardItem, decider: m.User, decision: str, reason: str, *, role: str) -> m.BoardItem:
-    """BR-07: the owner only (callers never pass an agent), reason required, no way back from decided/rejected."""
+    """BR-07: the owner only (callers never pass an agent), reason required; a closed idea must be reopened first."""
     if role != "owner":
         raise ApiError(403, "Chỉ chủ workspace chốt hoặc loại ý.", "FORBIDDEN")
     reason = " ".join(reason.split())
@@ -49,7 +49,7 @@ def decide(s: Session, item: m.BoardItem, decider: m.User, decision: str, reason
     if item.kind != "idea":
         raise ApiError(400, f"Thẻ #{item.number} là ghi chú, không chốt hay loại được.", "NOT_AN_IDEA")
     if item.status in ("decided", "rejected"):
-        raise ApiError(409, f"Ý #{item.number} đã {STATUS_TEXT[item.status].lower()}, không đổi được nữa.", "ALREADY_DECIDED")
+        raise ApiError(409, f"Ý #{item.number} {STATUS_TEXT[item.status].lower()}. Đưa về Đang bàn trước khi quyết định lại.", "ALREADY_DECIDED")
     if not reason:
         raise ApiError(400, "Chốt hoặc loại phải có lý do.", "REASON_REQUIRED")
     item.status, item.reason = decision, reason[:2000]
@@ -92,21 +92,93 @@ def write_decision(s: Session, ws: m.Workspace, owner: m.User, *, role: str, bod
     return item
 
 
-def move_to_discussing(item: m.BoardItem, role: str) -> m.BoardItem:
-    """flow §11: only the owner moves Đề xuất -> Đang bàn (the owner decides what the team spends time on)."""
+def reopen(s: Session, item: m.BoardItem, owner: m.User, reason: str, *, role: str) -> m.BoardItem:
+    """The owner puts a decided or rejected idea back into discussion; the undone decision is kept as history."""
     if role != "owner":
-        raise ApiError(403, "Chỉ chủ workspace chuyển ý sang Đang bàn.", "FORBIDDEN")
-    if item.kind != "idea" or item.status != "proposed":
-        raise ApiError(409, "Chỉ chuyển được ý đang ở cột Đề xuất sang Đang bàn.", "INVALID_TRANSITION")
-    item.status = "discussing"
+        raise ApiError(403, "Chỉ chủ workspace đưa ý về Đang bàn.", "FORBIDDEN")
+    reason = " ".join(reason.split())
+    if item.kind != "idea" or item.status not in ("decided", "rejected"):
+        raise ApiError(409, "Chỉ đưa về Đang bàn được ý đã chốt hoặc đã loại.", "INVALID_TRANSITION")
+    if not reason:
+        raise ApiError(400, "Đưa ý về Đang bàn phải có lý do.", "REASON_REQUIRED")
+    idea_by_task = idea_numbers_by_task(s, item.workspace_id)
+    unfinished = [t.number for t in s.scalars(select(m.Task).where(
+        m.Task.workspace_id == item.workspace_id, m.Task.status != "done").order_by(m.Task.number))
+        if idea_by_task.get(t.id) == item.number]
+    if unfinished:
+        names = ", ".join(f"việc {n}" for n in unfinished)
+        raise ApiError(409, f"Ý #{item.number} còn việc chưa xong ({names}). Hoàn thành hoặc xóa các việc đó trước.",
+                       "IDEA_HAS_OPEN_TASKS")
+    s.add(m.IdeaReopening(
+        workspace_id=item.workspace_id, item_id=item.id, previous_status=item.status, previous_reason=item.reason,
+        previous_decided_by=item.decided_by, previous_decided_at=item.decided_at, reason=reason[:2000],
+        reopened_by=owner.id))
+    item.status, item.reason = "discussing", None
+    item.decided_by, item.decided_at = None, None
     return item
 
 
-def comment_on_idea(s: Session, item: m.BoardItem, author: m.User, body: str) -> None:
-    """Any member writes under an idea in discussion; once decided or rejected its notes are kept as they are."""
+def _require_discussing(item: m.BoardItem) -> None:
+    """Comments change only while the idea is in discussion; once decided or rejected they are read-only."""
     if item.kind != "idea" or item.status != "discussing":
-        raise ApiError(409, f"Chỉ thêm ghi chú khi ý đang bàn; #{item.number} không ở cột đó.", "IDEA_NOT_DISCUSSING")
-    cm.create_comment(s, item.workspace_id, item.id, author.id, body)
+        raise ApiError(409, f"Chỉ bình luận khi ý đang bàn; #{item.number} không ở cột đó.", "IDEA_NOT_DISCUSSING")
+
+
+def comment_on_idea(s: Session, item: m.BoardItem, author: m.User, body: str, parent_id: int | None = None) -> None:
+    _require_discussing(item)
+    cm.create_comment(s, item.workspace_id, item.id, author.id, body, parent_id)
+
+
+def update_idea_comment(s: Session, item: m.BoardItem, comment_id: int, actor: m.User, body: str) -> None:
+    _require_discussing(item)
+    comment = cm.get_comment(s, item.id, comment_id)
+    if comment.author_id != actor.id:
+        raise ApiError(403, "Chỉ người viết sửa được bình luận.", "FORBIDDEN")
+    cm.update_comment(comment, body)
+
+
+def delete_idea_comment(s: Session, item: m.BoardItem, comment_id: int, actor: m.User, *, role: str) -> None:
+    _require_discussing(item)
+    comment = cm.get_comment(s, item.id, comment_id)
+    if comment.author_id != actor.id and role != "owner":
+        raise ApiError(403, "Chỉ người viết hoặc chủ workspace xóa được bình luận.", "FORBIDDEN")
+    cm.delete_comment(comment)
+
+
+def mark_idea_read(s: Session, item: m.BoardItem, user_id: str) -> None:
+    newest = s.scalar(select(func.max(m.Comment.id)).where(m.Comment.target_id == item.id))
+    if newest is None:
+        return
+    read = s.get(m.IdeaRead, (item.id, user_id))
+    if read:
+        read.last_comment_id = max(read.last_comment_id, newest)
+    else:
+        s.add(m.IdeaRead(item_id=item.id, user_id=user_id, last_comment_id=newest))
+
+
+def _reopenings_by_item(s: Session, ws: m.Workspace) -> dict[str, list[dict]]:
+    rows = s.scalars(select(m.IdeaReopening).where(m.IdeaReopening.workspace_id == ws.id)
+                     .order_by(m.IdeaReopening.id))
+    grouped: dict[str, list[dict]] = {}
+    for r in rows:
+        grouped.setdefault(r.item_id, []).append({
+            "previousStatus": r.previous_status, "previousReason": r.previous_reason,
+            "previousDeciderName": sv.name_of(s, r.previous_decided_by, ws.id) if r.previous_decided_by else None,
+            "previousDecidedAt": sv.iso(r.previous_decided_at), "reason": r.reason,
+            "reopenerName": sv.name_of(s, r.reopened_by, ws.id), "at": sv.iso(r.at)})
+    return grouped
+
+
+def idea_numbers_by_task(s: Session, workspace_id: str) -> dict[str, int | None]:
+    """The idea each task carries out: its own, or else that of the nearest task above it."""
+    tasks = {t.id: t for t in s.scalars(select(m.Task).where(m.Task.workspace_id == workspace_id))}
+
+    def find(task: m.Task | None) -> int | None:
+        while task and task.idea_number is None:
+            task = tasks.get(task.parent_id)
+        return task.idea_number if task else None
+
+    return {task_id: find(task) for task_id, task in tasks.items()}
 
 
 def require_decided_idea(s: Session, ws: m.Workspace, number: int) -> m.BoardItem:
@@ -137,18 +209,25 @@ def _with_tasks(out: dict, tasks: list[dict] | None) -> dict:
     return out
 
 
-def board(s: Session, ws: m.Workspace) -> dict:
+def board(s: Session, ws: m.Workspace, viewer_id: str) -> dict:
     items = list(s.scalars(select(m.BoardItem).where(m.BoardItem.workspace_id == ws.id).order_by(m.BoardItem.number)))
     ideas = [i for i in items if i.kind == "idea"]
     linked = tasks_by_idea(s, ws)
     comments = cm.list_comments_by_target(s, ws.id)
+    reopenings = _reopenings_by_item(s, ws)
+    read_up_to = dict(s.execute(select(m.IdeaRead.item_id, m.IdeaRead.last_comment_id)
+                                .where(m.IdeaRead.user_id == viewer_id)).all())
 
     def item_out(i: m.BoardItem) -> dict:
-        out = {**sv.board_item_out(s, i), "comments": comments.get(i.id, [])}
+        thread = comments.get(i.id, [])
+        written = [c for c in thread if not c["isDeleted"]]
+        has_unread = any(c["authorId"] != viewer_id and c["id"] > read_up_to.get(i.id, 0) for c in written)
+        out = {**sv.board_item_out(s, i), "comments": thread, "commentCount": len(written), "hasUnread": has_unread,
+               "reopenings": reopenings.get(i.id, [])}
         return _with_tasks(out, linked.get(i.number, []) if i.status == "decided" else None)
 
     return {
-        # FR-50: four columns, the rejected one stays visible.
+        # FR-50: three columns, the rejected one stays visible.
         "columns": [{"status": st, "title": STATUS_TEXT[st],
                      "items": [item_out(i) for i in ideas if i.status == st]} for st in COLUMNS],
         "notes": [sv.board_item_out(s, i) for i in items if i.kind == "note"],
@@ -169,7 +248,7 @@ def build_brief(s: Session, ws: m.Workspace) -> dict:
         "title": ws.name, "brief": ws.brief, "memberCount": members,
         "decided": [_with_tasks(row(i), linked.get(i.number, [])) for i in ideas if i.status == "decided"],
         "rejected": [row(i) for i in ideas if i.status == "rejected"],
-        "discussing": [row(i) for i in ideas if i.status in ("proposed", "discussing")],
+        "discussing": [row(i) for i in ideas if i.status == "discussing"],
         "notes": [row(i) for i in items if i.kind == "note"],
     }
 

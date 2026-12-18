@@ -123,3 +123,22 @@ describe("TaskBoardView", () => {
     expect(within(reminder).getByText(format(t.tasks.dueSoon, { time: "28/11 17:00" }))).toBeInTheDocument();
   });
 });
+
+describe("TaskBoardView idea badge", () => {
+  afterEach(cleanup);
+
+  it("should say when the idea of a task is no longer decided", () => {
+    renderBoard(
+      [
+        createTask(1, { status: "done", ideaNumber: 4, ideaStatus: "rejected" }),
+        createTask(2, { status: "done", ideaNumber: 5, ideaStatus: "discussing" }),
+        createTask(3, { ideaNumber: 6, ideaStatus: "decided" }),
+      ],
+      true,
+    );
+
+    expect(screen.getByText(format(t.tasks.fromRejectedIdea, { number: 4 }))).toBeDefined();
+    expect(screen.getByText(format(t.tasks.fromReopenedIdea, { number: 5 }))).toBeDefined();
+    expect(screen.getByText(format(t.tasks.fromIdea, { number: 6 }))).toBeDefined();
+  });
+});

@@ -77,7 +77,7 @@ def run(reset: bool = False) -> None:
                                ("note", "Hạn nộp 30/11", lan.id)]:
             ws.board_seq += 1
             s.add(m.BoardItem(workspace_id=ws.id, number=ws.board_seq, kind=kind, body=body,
-                              status="proposed" if kind == "idea" else None, created_by_kind="human", created_by_id=by))
+                              status="discussing" if kind == "idea" else None, created_by_kind="human", created_by_id=by))
         s.flush()
         items = {i.number: i for i in s.scalars(select(m.BoardItem).where(m.BoardItem.workspace_id == ws.id))}
         items[1].status, items[1].reason, items[1].decided_by, items[1].decided_at = "decided", "Có sẵn bộ kiểm thử mạnh", lan.id, m.now()

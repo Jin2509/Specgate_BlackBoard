@@ -102,7 +102,7 @@ async def test_should_refuse_a_write_from_a_read_only_token(write_mcp, workspace
     assert "TOKEN_SCOPE" in _text(result)
 
 
-async def test_should_add_an_idea_to_the_proposed_column_as_the_caller(
+async def test_should_add_an_idea_to_the_discussing_column_as_the_caller(
     write_mcp, workspace, write_tokens
 ):
     idea = f"Ý thêm qua MCP {uuid.uuid4().hex[:6]}"
@@ -114,7 +114,7 @@ async def test_should_add_an_idea_to_the_proposed_column_as_the_caller(
     )
     assert card["kind"] == "idea"
     assert card["body"] == idea
-    assert card["status"] == "proposed"
+    assert card["status"] == "discussing"
     assert card["author"].startswith(workspace["member"]["name"])
 
 

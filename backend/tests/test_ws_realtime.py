@@ -5,6 +5,7 @@ import pytest
 from fastapi.websockets import WebSocketDisconnect
 
 from app.ws.realtime import broker, channel_topic
+from app.ws.routers.realtime import is_allowed_origin
 from test_ws import add_member, api, login, post, shared  # noqa: F401
 
 REALTIME_PATH = "/api/v1/realtime"
@@ -50,6 +51,17 @@ def test_should_close_the_socket_when_opened_from_another_site(team):
         with pytest.raises(WebSocketDisconnect) as closed:
             connection.receive_json()
     assert closed.value.code == 4403
+
+
+@pytest.mark.parametrize(("origin", "is_allowed"), [
+    ("http://127.0.0.1:3000", True),
+    ("http://[::1]:3000", True),
+    ("http://127.0.0.1:4000", False),
+    ("https://127.0.0.1:3000", False),
+    ("http://localhost.evil.example:3000", False),
+])
+def test_should_treat_loopback_spellings_of_the_web_address_alike(origin, is_allowed):
+    assert is_allowed_origin(origin, "localhost:8000") is is_allowed
 
 
 def test_should_push_a_new_message_to_a_subscribed_member(team):

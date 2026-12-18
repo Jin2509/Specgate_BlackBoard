@@ -1,4 +1,5 @@
 // Defines the task board of a shared workspace: a tree of tasks, who does each one, deadlines and the owner's locks.
+import type { IdeaStatus } from "./board";
 import type { Comment } from "./comment";
 import type { Profile } from "./profile";
 
@@ -26,6 +27,8 @@ export interface Task {
   doneAt: string | null;
   /** The decided idea of the board this task carries out, or null for a task added on its own. */
   ideaNumber?: number | null;
+  /** Where that idea stands now; it may have left "decided" after the work was done. */
+  ideaStatus?: IdeaStatus | null;
   /** Members' notes; only subtasks have any. */
   comments?: Comment[];
 }

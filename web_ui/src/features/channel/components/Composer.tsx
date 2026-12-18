@@ -1,8 +1,9 @@
 "use client";
 // Composes a channel message with @ and / suggestions, attached private highlights and a draft kept across reloads.
 import { AtSign, CornerDownRight, Highlighter, LoaderCircle, SendHorizontal, SquareSlash, X } from "lucide-react";
-import { useActionState, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useActionState, useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { useDraft } from "@/hooks/use-draft";
 import { useOnline } from "@/hooks/use-online";
 import { useQueryParam } from "@/hooks/use-query-param";
@@ -18,6 +19,7 @@ import { HighlightPicker } from "./HighlightPicker";
 import { SuggestionMenu } from "./SuggestionMenu";
 import { createMessage, type MessageFormState } from "../api/channel-actions";
 import { setReplyTarget, useReplyTarget } from "../stores/reply-target-store";
+import { isIdeaCommand } from "../utils/commands";
 import {
   listCommandSuggestions,
   listMentionSuggestionsWithHighlights,
@@ -65,6 +67,9 @@ export function Composer({
   const [isPickerOpen, setIsPickerOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  /** The send waiting for the person to accept that the idea cannot be undone. */
+  const [pendingIdea, setPendingIdea] = useState<{ form: HTMLFormElement; submitter: HTMLElement | null } | null>(null);
+  const isIdeaAccepted = useRef(false);
   const [state, formAction, isPending] = useActionState<MessageFormState, FormData>(createMessage, {});
   const replyTarget = useReplyTarget();
   const activeReply = replyTarget?.channelId === channelId ? replyTarget : null;
@@ -118,6 +123,15 @@ export function Composer({
     inputRef.current?.focus();
   }
 
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    if (isIdeaAccepted.current || !isIdeaCommand(value, activeReply !== null)) {
+      isIdeaAccepted.current = false;
+      return;
+    }
+    event.preventDefault();
+    setPendingIdea({ form: event.currentTarget, submitter: (event.nativeEvent as SubmitEvent).submitter });
+  }
+
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     if (!trigger || items.length === 0) return;
     if (event.key === "ArrowDown") {
@@ -137,7 +151,7 @@ export function Composer({
   }
 
   return (
-    <form action={formAction} className="relative px-4 pb-2">
+    <form action={formAction} onSubmit={handleSubmit} className="relative px-4 pb-2">
       <input type="hidden" name="workspaceId" value={workspaceId} />
       <input type="hidden" name="channelId" value={channelId} />
       {quoteIds.map((id) => (
@@ -267,6 +281,22 @@ export function Composer({
       ) : (
         <p className="mt-1 px-1 text-[0.71875rem] text-subtle">{!isOnline ? t.channel.offline : t.channel.composerHint}</p>
       )}
+      <ConfirmDialog
+        isOpen={pendingIdea !== null}
+        onOpenChange={(isShown) => {
+          if (!isShown) setPendingIdea(null);
+        }}
+        title={t.board.confirmAddTitle}
+        description={t.board.confirmAddDescription}
+        confirmLabel={t.board.confirmAdd}
+        confirmVariant="default"
+        onConfirm={() => {
+          if (!pendingIdea) return;
+          isIdeaAccepted.current = true;
+          pendingIdea.form.requestSubmit(pendingIdea.submitter);
+          setPendingIdea(null);
+        }}
+      />
     </form>
   );
 }

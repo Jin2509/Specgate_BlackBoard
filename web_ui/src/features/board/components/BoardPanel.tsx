@@ -28,10 +28,11 @@ export function BoardPanel({ workspaceId, cards }: { workspaceId: string; cards:
             key={status}
             label={IDEA_STATUS_META[status].label}
             toneClassName={IDEA_HEADING_CLASS_NAME[status]}
+            workspaceId={workspaceId}
             cards={ideas.filter((card) => card.status === status)}
           />
         ))}
-        <PanelGroup label={t.board.notes} cards={notes} />
+        <PanelGroup label={t.board.notes} cards={notes} workspaceId={workspaceId} />
       </div>
     </aside>
   );
@@ -40,8 +41,10 @@ export function BoardPanel({ workspaceId, cards }: { workspaceId: string; cards:
 function PanelGroup({
   label,
   cards,
-  toneClassName = IDEA_HEADING_CLASS_NAME.proposed,
+  toneClassName = IDEA_HEADING_CLASS_NAME.discussing,
+  workspaceId,
 }: {
+  workspaceId: string;
   label: string;
   cards: BoardCard[];
   toneClassName?: string;
@@ -53,7 +56,13 @@ function PanelGroup({
         {label} ({cards.length})
       </h3>
       {cards.map((card) => (
-        <BoardItemCard key={card.id} card={card} isCompact />
+        <Link
+          key={card.id}
+          href={card.kind === "idea" ? `/w/${workspaceId}/board?idea=${card.number}` : `/w/${workspaceId}/board`}
+          className="block rounded hover:bg-accent"
+        >
+          <BoardItemCard card={card} isCompact />
+        </Link>
       ))}
     </section>
   );

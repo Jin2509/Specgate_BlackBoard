@@ -511,7 +511,7 @@ Một vài quy tắc của highlight:
 
 ## 11. Bảng ý tưởng
 
-Mỗi workspace chung có một bảng ý tưởng gồm bốn cột: Đề xuất, Đang bàn, Đã chốt và Đã loại. Trạng thái của một ý được nhận biết qua cột chứa nó và chữ ghi trên thẻ, không dùng màu.
+Mỗi workspace chung có một bảng ý tưởng gồm ba cột: Đang bàn, Đã chốt và Đã loại. Trạng thái của một ý được nhận biết qua cột chứa nó và chữ ghi trên thẻ, không dùng màu.
 
 **Đưa ý lên bảng.** Mọi thành viên đều đưa ý lên được, theo bốn cách:
 
@@ -527,15 +527,27 @@ Mỗi workspace chung có một bảng ý tưởng gồm bốn cột: Đề xu�
 - Tin có cả lời của người lẫn thẻ: hệ thống hiện lựa chọn nhanh "Ghim lời của Lan", "Ghim đoạn của Claude của Lan", hoặc "Ghim cả hai". Nếu chọn ghim cả hai, bảng có một ý gồm hai phần, mỗi phần ghi người nói riêng. Lời của Lan và lời của Claude không bị gộp thành một đoạn.
 - Tin đứng riêng dưới tên agent, chỉ có bản tóm tắt kênh ("/summarize"): ghim được, và thẻ trên bảng ghi "Bản tóm tắt kênh do Claude của Lan viết (chưa lọc)" (mục 12).
 
-Ý mới luôn nằm ở cột Đề xuất. Bảng còn có một mục ghi chú riêng, thêm bằng lệnh "/note".
+Ý mới vào thẳng cột Đang bàn. Bảng còn có một mục ghi chú riêng, thêm bằng lệnh "/note".
 
 Mỗi thẻ ghi số thứ tự, ai đưa lên (người, hay agent của ai), lúc nào, và ý đó đến từ tin nào trong kênh nào.
 
-**Đưa vào bàn.** Chỉ chủ workspace chuyển một ý từ cột Đề xuất sang cột Đang bàn. Đây là trách nhiệm của chủ: chủ là người quyết định nhóm sẽ dành thời gian bàn những ý nào.
+**Mỗi ý là một bài đăng.** Bấm vào một ý thì mở cửa sổ có nội dung ý, lịch sử mở lại và phần bình luận, kèm đường dẫn riêng để gửi cho nhau. Nội dung ý không sửa và không xóa được.
+
+**Bình luận.** Khi ý đang bàn, mọi thành viên bình luận được và trả lời một cấp. Người viết sửa hoặc xóa bình luận của mình; chủ workspace xóa được mọi bình luận. Bình luận đã xóa mà còn câu trả lời thì để lại dòng "đã bị xóa". Khi ý đã chốt hoặc đã loại, phần bình luận chỉ đọc. Thẻ hiện số bình luận và dấu "Mới" khi có bình luận của người khác mà bạn chưa mở xem.
+
+**Quyết định ngay trong bài đăng.** Cột bên phải bài đăng có ô lý do và hai nút Chốt, Loại cho chủ workspace; không mở thêm cửa sổ.
+
+**Bài đăng.** Nội dung ý luôn ghim ở đầu, khung tự cuộn tới bình luận mới. Thành viên xem ý đang bàn thì thảo luận chiếm cả cửa sổ; cột quyết định chỉ hiện với chủ workspace hoặc khi ý đã chốt, đã loại.
+
+**Việc của ý.** Còn việc hoặc việc con chưa xong thì không đưa ý về Đang bàn hay loại được. Khi ý không còn ở Đã chốt, việc đã xong không mở lại được, không thêm việc con, và bảng phân công ghi rõ ý đã loại hoặc đang bàn lại.
+
+**Kéo thả.** Chủ workspace kéo một thẻ sang cột khác; hệ thống mở cửa sổ hỏi lý do rồi mới chuyển. Kéo giữa Đã chốt và Đã loại được tính là mở lại rồi quyết định lại.
+
+**Xác nhận khi thêm ý.** Thêm ý bằng nút trên bảng, "/idea" hoặc "/pin" đều phải xác nhận, vì ý đã thêm không sửa và không xóa được.
 
 **Chốt hoặc loại.** Khi nhóm đã quyết, bấm Chốt hoặc Loại trên thẻ, hoặc gõ lệnh "/decide" trong kênh. Lý do là bắt buộc: không có lý do thì không chốt hay loại được. Bảng ghi lại ai đã quyết định và lúc nào. (Ai được chốt và loại, chủ hay mọi thành viên, là một điểm còn cần quyết định.)
 
-Ý đã chốt hoặc đã loại thì không quay lại được. Cột Đã loại luôn được giữ trên bảng, để cả nhóm và agent của mọi người nhớ những gì đã bị gạt bỏ và vì sao.
+Chủ workspace đưa được ý đã chốt hoặc đã loại về Đang bàn, bắt buộc ghi lý do; quyết định cũ được giữ trong lịch sử của ý. Nếu ý còn việc chưa xong trên bảng phân công thì phải hoàn thành hoặc xóa các việc đó trước. Cột Đã loại luôn được giữ trên bảng, để cả nhóm và agent của mọi người nhớ những gì đã bị gạt bỏ và vì sao.
 
 Chỉ con người mới chốt hay loại được ý, và chỉ trên website. Không agent nào làm được việc này, kể cả agent trong công cụ lập trình.
 
@@ -758,7 +770,7 @@ Máy chủ SpecGate có hơn 80 đường đọc ghi, nhưng cửa MCP chỉ m�
 
 Để đọc công việc của nhóm:
 
-- **Bảng ý tưởng**: cả bốn cột Đề xuất, Đang bàn, Đã chốt và Đã loại, hoặc chỉ một cột nếu bạn hỏi. Mỗi thẻ có số, nội dung, người đưa lên, và với ý đã chốt hay đã loại thì có cả lý do.
+- **Bảng ý tưởng**: cả ba cột Đang bàn, Đã chốt và Đã loại, hoặc chỉ một cột nếu bạn hỏi. Mỗi thẻ có số, nội dung, người đưa lên, và với ý đã chốt hay đã loại thì có cả lý do.
 - **Bản tổng hợp**: bản mới nhất, mặc định cắt ở khoảng 8.000 ký tự để không làm agent quá tải. Kết quả cho biết đã cắt hay chưa và bản đủ dài bao nhiêu.
 - **Bảng phân công**: các việc ở cả ba cột, người phụ trách, hạn chót, việc nào đã quá hạn, và bảng có đang khóa không. Bạn lọc được theo trạng thái hoặc theo người phụ trách, để hỏi "việc nào của tôi" hay "việc nào chưa có ai nhận".
 - **Tin trong kênh**: mặc định 50 tin mỗi lần, tối đa 200 tin. Agent đọc từng lượt và đọc tiếp được từ chỗ dừng, không tải cả kênh một lúc.
@@ -787,7 +799,7 @@ Thứ hai, vài **câu hỏi mẫu** để bạn khỏi gõ lại một câu dà
 Đợt đầu cửa MCP chỉ đọc. Người vận hành máy chủ có thể bật thêm quyền ghi bằng một công tắc cấu hình, và token của bạn cũng phải có quyền ghi. Khi đó, bạn nhờ được agent trong harness làm vài việc nhỏ thay mình:
 
 - **Gửi tin vào kênh.** Tin hiện dưới tên bạn, vì bạn là người nhờ gửi. Tin nào bắt đầu bằng dấu gạch chéo đều bị từ chối, nên agent không chạy được "/decide", "/brief" hay "/task" thay bạn.
-- **Thêm ý hoặc ghi chú** lên bảng ý tưởng. Ý mới vẫn vào cột Đề xuất như mọi ý khác.
+- **Thêm ý hoặc ghi chú** lên bảng ý tưởng. Ý mới vẫn vào cột Đang bàn như mọi ý khác.
 - **Tạo việc** trên bảng phân công. Chỉ chủ workspace làm được việc này, đúng như trên website (mục 13).
 - **Đổi trạng thái việc** của bạn sang "Cần làm", "Đang làm" hoặc "Xong".
 - **Hỏi agent riêng của bạn** từ trong harness. Câu hỏi tạo một hội thoại trong workspace riêng, chạy bằng key của bạn như mọi hội thoại khác. Câu trả lời về một lần khi xong, không hiện dần từng chữ.
