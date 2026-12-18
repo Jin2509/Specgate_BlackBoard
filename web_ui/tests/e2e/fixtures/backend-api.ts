@@ -183,10 +183,14 @@ export class BackendApi {
   }
 
   /** Mint a personal access token for MCP; the plaintext is only in this answer. */
-  async createToken(user: TestUser, name: string): Promise<{ id: string; token: string }> {
+  async createToken(
+    user: TestUser,
+    name: string,
+    scopes: "read" | "read,write" = "read",
+  ): Promise<{ id: string; token: string }> {
     return this.callJson<{ id: string; token: string }>("POST", "/me/tokens", {
       token: user.token,
-      body: { name, scopes: "read" },
+      body: { name, scopes },
     });
   }
 
