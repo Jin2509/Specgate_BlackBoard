@@ -18,7 +18,7 @@ class Settings(BaseSettings):
         "https://app.lobehub.com,https://lobehub.com,https://ai.rhikaku.net"
     )
 
-    # Read tools only until a token can carry the write scope (flow §15).
+    # Off by default (flow §15): the six write tools exist only when the operator turns this on.
     write_tools: bool = False
 
     # A tool result goes straight into the model's context, so it has a ceiling and says when it cut.

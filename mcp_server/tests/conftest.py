@@ -5,7 +5,7 @@ import subprocess
 import sys
 import time
 import uuid
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, contextmanager
 
 import httpx
 import httpx2
@@ -24,8 +24,8 @@ def _free_port() -> int:
         return sock.getsockname()[1]
 
 
-@pytest.fixture(scope="session")
-def server():
+@contextmanager
+def _serve(extra_env: dict[str, str]):
     """The MCP server on a real socket, so the tests exercise the real transport, host check and streaming."""
     port = _free_port()
     env = {
@@ -34,6 +34,7 @@ def server():
         "MCP_ALLOWED_HOSTS": f"127.0.0.1:{port},localhost:{port}",
         "MCP_LOG_LEVEL": "warning",
         "PYTHONUTF8": "1",
+        **extra_env,
     }
     process = subprocess.Popen(
         [
@@ -63,14 +64,15 @@ def server():
     else:
         process.terminate()
         raise RuntimeError("the MCP server did not answer /health")
-    yield {"base_url": base_url, "port": port}
-    process.terminate()
-    process.wait(timeout=20)
+    try:
+        yield {"base_url": base_url, "port": port}
+    finally:
+        process.terminate()
+        process.wait(timeout=20)
 
 
-@pytest.fixture
-def mcp(server):
-    """A factory: `async with mcp(token) as client` opens a session carrying that caller's token, as a harness does."""
+def _connector(base_url: str):
+    """A factory: `async with connect(token) as client` opens a session carrying that caller's token, as a harness does."""
 
     @asynccontextmanager
     async def connect(token: str | None):
@@ -78,14 +80,36 @@ def mcp(server):
         async with (
             httpx2.AsyncClient(headers=headers, timeout=30) as http_client,
             Client(
-                streamable_http_client(
-                    f"{server['base_url']}/mcp", http_client=http_client
-                )
+                streamable_http_client(f"{base_url}/mcp", http_client=http_client)
             ) as client,
         ):
             yield client
 
     return connect
+
+
+@pytest.fixture(scope="session")
+def server():
+    """The server as deployed: read tools only."""
+    with _serve({}) as running:
+        yield running
+
+
+@pytest.fixture(scope="session")
+def write_server():
+    """The same server with MCP_WRITE_TOOLS on, for the optional write tools."""
+    with _serve({"MCP_WRITE_TOOLS": "true"}) as running:
+        yield running
+
+
+@pytest.fixture
+def mcp(server):
+    return _connector(server["base_url"])
+
+
+@pytest.fixture
+def write_mcp(write_server):
+    return _connector(write_server["base_url"])
 
 
 def _sign_in(login: str, provider: str) -> httpx.Client:
@@ -103,9 +127,9 @@ def _sign_in(login: str, provider: str) -> httpx.Client:
     )
 
 
-def _pat(client: httpx.Client, label: str) -> str:
+def _pat(client: httpx.Client, label: str, scopes: str = "read") -> str:
     response = client.post(
-        "/me/tokens", json={"name": f"{label} {uuid.uuid4().hex[:6]}", "scopes": "read"}
+        "/me/tokens", json={"name": f"{label} {uuid.uuid4().hex[:6]}", "scopes": scopes}
     )
     response.raise_for_status()
     return response.json()["token"]
@@ -277,3 +301,12 @@ def conversation(workspace):
     )
     created.raise_for_status()
     return created.json()
+
+
+@pytest.fixture(scope="session")
+def write_tokens(workspace):
+    """Read and write tokens for the owner and the member; the write tools refuse a read-only token at the backend."""
+    return {
+        role: _pat(workspace[role]["client"], f"mcp test {role} writer", "read,write")
+        for role in ("owner", "member")
+    }

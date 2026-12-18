@@ -6,7 +6,7 @@ from mcp.server.transport_security import TransportSecuritySettings
 from starlette.middleware.cors import CORSMiddleware
 
 from app.config import settings
-from app.specgate import prompts, resources, tools
+from app.specgate import prompts, resources, tools, write_tools
 from app.specgate.client import backend
 
 
@@ -34,6 +34,8 @@ mcp = MCPServer(
 )
 
 tools.register(mcp)
+if settings.write_tools:
+    write_tools.register(mcp)
 resources.register(mcp)
 prompts.register(mcp)
 

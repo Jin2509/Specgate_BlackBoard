@@ -220,6 +220,27 @@ def messages(data: dict, limit: int) -> dict:
     }
 
 
+def posted(data: dict) -> dict:
+    """What a write put in the channel: the caller's message and any system reply it triggered."""
+    return messages(data, max(len(data.get("messages") or []), 1))
+
+
+def board_item(item: dict) -> dict:
+    """One card just added to the idea board, in the same shape get_board returns."""
+    return _card(item)
+
+
+def answer(conversation_id: str, turn: dict) -> dict:
+    """The personal agent's answer, with the ids send_answer_to_channel needs and the name its words carry."""
+    return {
+        "conversationId": conversation_id,
+        "turnId": turn.get("id"),
+        "speaker": turn.get("postAs"),
+        "model": turn.get("model"),
+        "text": turn.get("text"),
+    }
+
+
 def _card_of(card: dict) -> dict:
     """A quote or summary card keeps its own speaker and its edit marks; the model must see them."""
     return {
