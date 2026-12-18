@@ -82,3 +82,23 @@ def test_should_not_accept_a_token_in_the_session_cookie(api):
 
     r = api.get("/api/v1/me")
     assert r.status_code == 401, r.text
+
+
+def test_should_refuse_a_web_session_for_a_token(api):
+    """NFR-20, TF-15: the web app forwards its cookie as a Bearer header, so /auth/session must not trade sgt_ for a session."""
+    h, _ = login(api, "lan-pham", "Lan")
+    token = create_token(api, h)["token"]
+    api.cookies.clear()
+
+    r = api.get("/api/v1/auth/session", headers=_session_header(token))
+    assert r.status_code == 401, r.text
+    assert r.json()["error"]["code"] == "UNAUTHENTICATED"
+    assert "sg_session" not in r.cookies
+
+
+def test_should_still_slide_the_session_of_a_signed_in_user(api):
+    h, _ = login(api, "lan-pham", "Lan")
+
+    r = api.get("/api/v1/auth/session", headers=h)
+    assert r.status_code == 200, r.text
+    assert r.json()["token"]

@@ -69,6 +69,14 @@ def current_user(
     return user
 
 
+def session_user(request: Request, user: m.User = Depends(current_user)) -> m.User:
+    """The person behind a web session. A personal access token is refused, so it can never be traded for a session
+    token: the web app forwards its cookie as a Bearer header, which current_user accepts for MCP (NFR-20)."""
+    if getattr(request.state, "api_token", None) is not None:
+        raise ApiError(401, "Token cá nhân không dùng để đăng nhập web.", "UNAUTHENTICATED")
+    return user
+
+
 def not_found(what: str = "Không tìm thấy.") -> ApiError:
     return ApiError(404, what, "NOT_FOUND")
 

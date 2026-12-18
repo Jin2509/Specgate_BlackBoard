@@ -4,6 +4,9 @@ const THIRTY_DAYS_SECONDS = 60 * 60 * 24 * 30;
 /** Same name the backend sets itself, so either side can read the token. */
 export const SESSION_COOKIE = "sg_session";
 
+/** Prefix of personal access tokens for MCP clients; such a value is never a browser session. */
+export const PERSONAL_TOKEN_PREFIX = "sgt_";
+
 /** Last workspace opened, so the proxy reports it to the backend once per change. */
 export const LAST_WORKSPACE_COOKIE = "sg_last";
 

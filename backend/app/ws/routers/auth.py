@@ -25,7 +25,7 @@ from app.ws import email_codes
 from app.ws import mailer
 from app.ws import models as m
 from app.ws import service as sv
-from app.ws.deps import current_user, db
+from app.ws.deps import db, session_user
 from app.ws.security import SESSION_COOKIE, issue_session, read_state, sign_state
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -310,7 +310,7 @@ def delete_session(response: Response) -> Response:
 
 
 @router.get("/session")
-def session(response: Response, user: m.User = Depends(current_user), s: Session = Depends(db)) -> dict:
+def session(response: Response, user: m.User = Depends(session_user), s: Session = Depends(db)) -> dict:
     """identities: which Google/GitHub logins this user signs in with. `token`: a fresh 30-day token, so the session
     slides like Messenger (flow §1): every visit restarts the 30 days. The UI stores it in its cookie."""
     accounts = s.scalars(select(m.OAuthAccount).where(m.OAuthAccount.user_id == user.id))

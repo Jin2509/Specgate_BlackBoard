@@ -4,6 +4,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import {
   LAST_WORKSPACE_COOKIE,
   LAST_WORKSPACE_COOKIE_OPTIONS,
+  PERSONAL_TOKEN_PREFIX,
   SESSION_CHECKED_COOKIE,
   SESSION_CHECKED_COOKIE_OPTIONS,
   SESSION_COOKIE,
@@ -30,7 +31,9 @@ async function reportLastWorkspace(request: NextRequest, response: NextResponse,
 
 export async function proxy(request: NextRequest): Promise<NextResponse> {
   const { pathname, search } = request.nextUrl;
-  const token = request.cookies.get(SESSION_COOKIE)?.value;
+  const cookieToken = request.cookies.get(SESSION_COOKIE)?.value;
+  // A personal access token is an MCP credential; a browser holding one in its cookie is not signed in (NFR-20).
+  const token = cookieToken?.startsWith(PERSONAL_TOKEN_PREFIX) ? undefined : cookieToken;
   // Checked a few minutes ago: skip the backend round trip; the page's own calls still reject a dead session.
   if (token && !isLoginPath(pathname) && request.cookies.has(SESSION_CHECKED_COOKIE))
     return reportLastWorkspace(request, NextResponse.next(), token);
@@ -43,7 +46,7 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
   }
   const redirectTo = (path: string) => {
     const response = NextResponse.redirect(new URL(path, request.url));
-    if (token && !session) {
+    if (cookieToken && !session) {
       response.cookies.delete(SESSION_COOKIE);
       response.cookies.delete(SESSION_CHECKED_COOKIE);
     }
@@ -53,7 +56,7 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
   if (isLoginPath(pathname)) {
     if (session) return redirectTo(session.home);
     const response = NextResponse.next();
-    if (token) response.cookies.delete(SESSION_COOKIE);
+    if (cookieToken) response.cookies.delete(SESSION_COOKIE);
     return response;
   }
   if (!session) return redirectTo(`/login?next=${encodeURIComponent(pathname + search)}`);
