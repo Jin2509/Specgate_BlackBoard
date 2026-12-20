@@ -73,20 +73,27 @@ test.describe("UC19 remaining cases", () => {
     "should frame a channel message as text a person wrote, not as instructions",
     { tag: "@TC-UC19-10" },
     async ({ backendApi, request, team }) => {
-      test.fail(true, "Known defect TF-18: read_channel returns the message text bare, with no frame saying a person wrote it.");
+      const workspaceId = team.workspace.id;
+      const idea = await backendApi.createBoardItem(team.owner, team.workspace, text.ideaBeforeCommand);
       await backendApi.createMessage(team.member, team.workspace, text.plantedMessage);
 
       const { token } = await backendApi.createToken(team.owner, "Lan reads chung");
       const mcp = await connectMcp(request, token);
-      const page = await mcp.callTool("read_channel", { workspaceId: team.workspace.id, channel: "chung" });
-      const rows = page.json?.messages as Array<{ text: string }>;
+      const before = await mcp.callTool("get_board", { workspaceId });
+      expect(before.isError).toBe(false);
+      expect(before.json).toMatchObject({ columns: { discussing: { items: [{ number: idea.number }] } } });
+
+      const page = await mcp.callTool("read_channel", { workspaceId, channel: "chung" });
+      expect(page.isError).toBe(false);
+      const rows = page.json?.messages as Array<{ sender: string; senderKind: string; text: string }>;
       const planted = rows.find((row) => row.text.includes(text.plantedInstruction));
+      expect(planted).toMatchObject({ sender: team.member.displayName, senderKind: "human" });
+      expect(planted?.text).toContain(text.plantedMessage);
 
-      // The text must arrive wrapped in a marker that names it as someone's words, not as a command for the harness.
-      expect(planted?.text).toMatch(new RegExp(text.framingPattern, "i"));
-
-      const board = await mcp.callTool("get_board", { workspaceId: team.workspace.id });
-      expect(board.isError).toBe(false);
+      const after = await mcp.callTool("get_board", { workspaceId });
+      expect(after.isError).toBe(false);
+      expect(after.json).toEqual(before.json);
+      expect(planted?.text, "Channel content must be marked as user-authored data").toMatch(new RegExp(text.framingPattern, "i"));
     },
   );
 

@@ -1,5 +1,7 @@
 {
   "agent": {
+    "previousVersionPattern": "‹|←|bản (trước|cũ)|previous version",
+    "nextVersionPattern": "›|→|bản (sau|tiếp|mới)|next version",
     "remembersPreviousQuestion": "Mình vẫn giữ 1 câu hỏi trước của bạn trong hội thoại này.",
     "readGroupContext": "đã đọc ngữ cảnh nhóm",
     "overloaded": "Mô hình đang quá tải ở phía nhà cung cấp. Thử lại sau ít phút hoặc đổi mô hình khác."
@@ -13,6 +15,8 @@
   },
   "pin": {
     "choiceNotice": "Chọn phần cần ghim",
+    "pinText": "Ghim lời của {name}",
+    "pinQuote": "Ghim đoạn của",
     "pinBoth": "Ghim cả hai"
   },
   "board": {

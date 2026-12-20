@@ -104,21 +104,32 @@ test.describe("UC04 chat with the private agent", () => {
     "should let the user switch between answer versions",
     { tag: "@TC-UC04-04" },
     async ({ page, team, backendApi, signIn }) => {
-      test.fail(true, "Known defect: the chat screen never renders the version switcher that UC04 4.B step 3 requires.");
       const conversation = await backendApi.createConversation(team.member);
       await backendApi.createTurn(team.member, conversation.id, "Name three risks");
-      await backendApi.call(
-        "POST",
-        `/conversations/${conversation.id}/turns/${(await backendApi.listTurns(team.member, conversation.id)).at(-1)?.id}/regenerate`,
-        {
-          token: team.member.token,
-        },
-      );
       await signIn(page, team.member);
-
       await page.goto(`/w/${team.member.personalWorkspaceId}/chat/${conversation.id}`);
 
-      await expect(page.getByText(/2\s*\/\s*2/)).toBeVisible({ timeout: 5_000 });
+      // The fake provider can return the same words twice, so identify each displayed answer by its saved turn.
+      const answer = page.locator('[data-role="assistant"]:not([data-local])');
+      await expect(answer).toBeVisible();
+      const originalId = await answer.getAttribute("data-turn-id");
+      const originalText = await answer.locator("[data-turn-body]").innerText();
+      await answer.getByRole("button", { name: t.personal.regenerate }).click();
+      await expect(answer).not.toHaveAttribute("data-turn-id", originalId!);
+      await expect(answer).toBeVisible();
+      const regeneratedId = await answer.getAttribute("data-turn-id");
+      const regeneratedText = await answer.locator("[data-turn-body]").innerText();
+
+      await answer.hover();
+      const previous = answer.getByRole("button", { name: new RegExp(backendMessages.agent.previousVersionPattern, "i") });
+      await expect(previous, "The new answer must offer a way to open the original version").toBeVisible();
+      await previous.click();
+      await expect(answer).toHaveAttribute("data-turn-id", originalId!);
+      await expect(answer.locator("[data-turn-body]")).toHaveText(originalText);
+      await answer.hover();
+      await answer.getByRole("button", { name: new RegExp(backendMessages.agent.nextVersionPattern, "i") }).click();
+      await expect(answer).toHaveAttribute("data-turn-id", regeneratedId!);
+      await expect(answer.locator("[data-turn-body]")).toHaveText(regeneratedText);
     },
   );
 
@@ -147,29 +158,46 @@ test.describe("UC04 chat with the private agent", () => {
     await expect(page).toHaveURL(/\/chat\/key/);
   });
 
-  test("should tell the user the server is unreachable when the question cannot be sent", async ({ page, team, signIn }) => {
-    await signIn(page, team.member);
-    await page.goto(`/w/${team.member.personalWorkspaceId}/chat`);
-    await page.route("**/turns", (route) => route.abort("internetdisconnected"));
+  test(
+    "should preserve the draft and disable sending when the browser goes offline before submission",
+    { tag: "@TC-UC17-01" },
+    async ({ page, team, signIn }) => {
+      await signIn(page, team.member);
+      await page.goto(`/w/${team.member.personalWorkspaceId}/chat`);
+      const composer = page.getByLabel(t.personal.questionLabel);
+      const send = page.getByRole("button", { name: t.personal.sendQuestion });
+      const draft = "Question before an outage";
+      await composer.fill(draft);
+      await expect(send).toBeEnabled();
 
-    await page.getByLabel(t.personal.questionLabel).fill("Question during an outage");
-    await page.getByRole("button", { name: t.personal.sendQuestion }).click();
+      await page.context().setOffline(true);
+      await expect(page.getByText(t.common.offline)).toBeVisible();
+      await expect(send).toBeDisabled();
+      await expect(composer).toHaveValue(draft);
+      await page.context().setOffline(false);
+      await expect(page.getByText(t.common.offline)).toBeHidden();
+      await expect(send).toBeEnabled();
+      await expect(composer).toHaveValue(draft);
+    },
+  );
 
-    await expect(page.getByText(t.errors.backendUnreachable).first()).toBeVisible();
-  });
+  test(
+    "should report the failed send and keep the typed question when the request is interrupted",
+    { tag: "@TC-UC04-15" },
+    async ({ page, team, signIn, backendApi }) => {
+      const conversation = await backendApi.createConversation(team.member);
+      await signIn(page, team.member);
+      await page.goto(`/w/${team.member.personalWorkspaceId}/chat/${conversation.id}`);
+      const composer = page.getByLabel(t.personal.questionLabel);
+      const draft = "Question during an outage";
+      await composer.fill(draft);
+      await page.route(`**/conversations/${conversation.id}/turns`, (route) => route.abort("internetdisconnected"), { times: 1 });
+      await page.getByRole("button", { name: t.personal.sendQuestion }).click();
 
-  test("should keep the typed question when it cannot be sent", async ({ page, team, signIn }) => {
-    test.fail(true, "Known defect: a failed send clears the composer, so the question is lost (UC04 4.A step 3, UC17).");
-    await signIn(page, team.member);
-    await page.goto(`/w/${team.member.personalWorkspaceId}/chat`);
-    await page.route("**/turns", (route) => route.abort("internetdisconnected"));
-
-    await page.getByLabel(t.personal.questionLabel).fill("Question during an outage");
-    await page.getByRole("button", { name: t.personal.sendQuestion }).click();
-
-    await expect(page.getByText(t.errors.backendUnreachable).first()).toBeVisible();
-    await expect(page.getByLabel(t.personal.questionLabel)).toHaveValue("Question during an outage", { timeout: 5_000 });
-  });
+      await expect(page.getByText(t.errors.backendUnreachable).first()).toBeVisible();
+      await expect(composer).toHaveValue(draft);
+    },
+  );
 
   test("should rename a conversation and cut a name to 80 characters", async ({ team, backendApi }) => {
     const conversation = await backendApi.createConversation(team.member);

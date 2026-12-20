@@ -23,16 +23,35 @@ async function postMixedMessage(api: BackendApi, user: TestUser, workspace: Test
 }
 
 test(
-  "should offer a choice when pinning a message with a quote",
+  "should offer three choices and keep both speakers when pinning a message with a quote",
   { tag: "@TC-UC14-05" },
   async ({ page, team, backendApi, signIn }) => {
     const id = await postMixedMessage(backendApi, team.owner, team.workspace);
     await signIn(page, team.member);
     await page.goto(`/w/${team.workspace.id}/c/chung`);
     await submitPin(page, id);
-    await expect(page.getByText(backendMessages.pin.choiceNotice).first()).toBeVisible();
-    test.fail(true, "The web client shows a notice without the pin-choice buttons.");
-    await expect(page.getByRole("button", { name: backendMessages.pin.pinBoth })).toBeVisible({ timeout: 3000 });
+
+    const both = page.getByRole("button", { name: backendMessages.pin.pinBoth, exact: true });
+    await expect(both).toBeVisible();
+    const pinText = format(backendMessages.pin.pinText, { name: team.owner.displayName });
+    await expect(page.getByRole("button", { name: pinText })).toBeVisible();
+    await expect(page.getByRole("button", { name: backendMessages.pin.pinQuote })).toBeVisible();
+    await both.click();
+
+    await page
+      .getByRole("complementary")
+      .getByRole("link", { name: new RegExp(`^${t.board.pageTitle}`) })
+      .click();
+    const column = page.getByRole("region", { name: format(t.board.columnLabel, { status: t.status.discussing }) });
+    const card = column.getByRole("button").filter({ hasText: COMMENT }).filter({ hasText: QUOTED });
+    await expect(card).toBeVisible();
+    const parts = card.locator("li");
+    await expect(parts).toHaveCount(2);
+    await expect(parts.first()).toContainText(`${team.owner.displayName}: ${COMMENT}`);
+    await expect(parts.last()).toContainText(QUOTED);
+    const agent = parts.last().locator("span");
+    await expect(agent).toContainText(team.owner.displayName);
+    await expect(agent).not.toHaveText(`${team.owner.displayName}:`);
   },
 );
 

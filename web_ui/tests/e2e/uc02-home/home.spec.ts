@@ -42,28 +42,34 @@ test.describe("UC02 home page and badges", () => {
     { tag: "@TC-UC02-04" },
     async ({ page, team, teamChannel, backendApi, createUser, signIn, uniqueId }) => {
       const host = await createUser("Host");
+      const earlier = await backendApi.createWorkspace(team.member, { name: `Earlier team ${uniqueId}` });
       const pending = await backendApi.createWorkspace(host, { name: `Pending team ${uniqueId}` });
       const request = await backendApi.createJoinRequest(team.member, pending.joinCode);
       const channelPath = `/w/${team.workspace.id}/c/${teamChannel.name}`;
       await signIn(page, team.member);
+      await page.goto(`/w/${earlier.id}/c/chung`);
+      await expect(page.getByLabel(t.channel.messageLabel)).toBeVisible();
       await page.goto(`/w/${team.workspace.id}/c/chung`);
       await page.getByRole("link", { name: teamChannel.name }).click();
       await expect(page).toHaveURL(new RegExp(`${channelPath}$`));
       const home = page.getByRole("link", { name: t.workspace.homeLink });
       await home.click();
+      const previous = page.getByRole("link", { name: format(t.home.workWithNamedTeam, { name: earlier.name }) });
+      await expect(previous).toBeVisible();
+      await expect(previous).not.toContainText(t.home.lastOpened);
       const joined = page.getByRole("link", { name: format(t.home.workWithNamedTeam, { name: team.workspace.name }) });
       await expect(joined).toContainText(t.home.roleMember);
       await expect(joined).toContainText(t.home.lastOpened);
+      await joined.click();
+      await expect(page).toHaveURL((url) => url.pathname.startsWith(`/w/${team.workspace.id}/`));
+      await expect(page.getByRole("link", { name: teamChannel.name })).toBeVisible();
+
+      await home.click();
       const pendingCard = page.getByRole("link", { name: format(t.home.pendingJoinLink, { name: pending.name }) });
       await expect(pendingCard).toContainText(t.home.pendingJoinStatus);
       await pendingCard.click();
       await expect(page).toHaveURL(new RegExp(`/join/${request.id}$`));
       await expect(page.getByText(t.join.statusPendingTitle).first()).toBeVisible();
-
-      await page.goto("/");
-      await joined.click();
-      test.fail(true, "The home card opens the default channel after a different channel was last viewed.");
-      await expect(page).toHaveURL(new RegExp(`${channelPath}$`), { timeout: 5_000 });
     },
   );
 
