@@ -23,7 +23,10 @@ const eslintConfig = defineConfig([
         "error",
         {
           groups: ["builtin", "external", "internal", ["parent", "sibling", "index"]],
-          pathGroups: [{ pattern: "@/**", group: "internal" }],
+          pathGroups: [
+            { pattern: "@/**", group: "internal" },
+            { pattern: "@e2e/**", group: "internal" },
+          ],
           pathGroupsExcludedImportTypes: ["builtin"],
           "newlines-between": "always",
           alphabetize: { order: "asc", caseInsensitive: true },

@@ -84,7 +84,7 @@ Tài khoản thử (màn chọn tài khoản giả lập sau khi bấm nút): Gi
 
 ## Kiểm thử end-to-end (Playwright)
 
-Kịch bản nằm trong `web_ui/tests/e2e/`, mỗi use case một thư mục (`uc01-sign-in` đến `uc19-mcp-read`); fixture dùng chung ở `fixtures/`. Mỗi lần chạy, Playwright tự bật một backend riêng (SQLite tạm ở `backend/data/e2e`, agent giả, mã đăng nhập ghi ra file thay vì gửi email) ở cổng 8010, máy chủ MCP ở cổng 8090 và web ở cổng 3100, nên không cần chạy app trước.
+Kịch bản qua giao diện nằm trong `web_ui/tests/e2e/lab1-ui-flows/`, mỗi use case một thư mục (`uc01-sign-in` đến `uc19-mcp-read`); ca đơn vị của Lab 2 qua API nằm trong `web_ui/tests/e2e/lab2-unit-cases/`; fixture dùng chung ở `web_ui/tests/e2e/fixtures/`. Mỗi lần chạy, Playwright tự bật một backend riêng (SQLite tạm ở `backend/data/e2e`, agent giả, mã đăng nhập ghi ra file thay vì gửi email) ở cổng 8010, máy chủ MCP ở cổng 8090 và web ở cổng 3100, nên không cần chạy app trước.
 
 Chuẩn bị một lần:
 
@@ -103,7 +103,7 @@ Chạy (trong `web_ui`; PowerShell dùng `npx.cmd` thay cho `npx`):
 | Lệnh | Việc |
 |---|---|
 | `pnpm test:e2e` | Chạy toàn bộ kịch bản (tương đương `npx playwright test`) |
-| `npx playwright test tests/e2e/uc01-sign-in` | Chỉ chạy một use case |
+| `npx playwright test tests/e2e/lab1-ui-flows/uc01-sign-in` | Chỉ chạy một use case |
 | `npx playwright test --ui` | Mở cửa sổ xem từng bước, tua lại từng thao tác |
 | `npx playwright test --headed` | Mở Chrome thật để xem test chạy |
 | `npx playwright show-report` | Xem báo cáo HTML; test lỗi có ảnh chụp và trace |

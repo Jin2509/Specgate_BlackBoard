@@ -68,7 +68,7 @@ Hướng sửa: thêm `* text=auto eol=lf` vào `.gitattributes` rồi `git add 
 
 ### TF-04. Gửi câu hỏi thất bại thì mất câu hỏi (Cao)
 
-Kịch bản: `tests/e2e/uc04-chat/chat.spec.ts`, "should keep the typed question when it cannot be sent" (đang đánh dấu `test.fail`).
+Kịch bản: `tests/e2e/lab1-ui-flows/uc04-chat/chat.spec.ts`, "should keep the typed question when it cannot be sent" (đang đánh dấu `test.fail`).
 
 Bước tái hiện:
 1. Đăng nhập, có key, mở "Hội thoại mới".

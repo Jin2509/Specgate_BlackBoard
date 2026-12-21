@@ -1,5 +1,5 @@
 // Configures Playwright: Chromium, HTML and JUnit reports, and a throwaway backend, MCP server and Next.js app per run.
-import { defineConfig, devices } from "@playwright/test";
+import { defineConfig, devices, type PlaywrightTestConfig } from "@playwright/test";
 
 import {
   BACKEND_DIR,
@@ -17,6 +17,22 @@ import {
 } from "./tests/e2e/support/e2e-environment";
 
 const isCi = Boolean(process.env.CI);
+const UI_FLOWS_PROJECT = "ui-flows";
+const API_UNIT_CASES_PROJECT = "api-unit-cases";
+const API_UNIT_CASES_FILES = /tests[\\/]e2e[\\/]lab2-unit-cases[\\/].*\.spec\.ts$/;
+
+/** Projects named on the command line, in either `--project=name` or `--project name` form. */
+function listRequestedProjects(args: string[]): string[] {
+  return args.flatMap((arg, index) => {
+    if (arg.startsWith("--project=")) return [arg.slice("--project=".length)];
+    return arg === "--project" && args[index + 1] ? [args[index + 1]] : [];
+  });
+}
+
+const requestedProjects = listRequestedProjects(process.argv);
+// The API unit cases only talk to the backend, so running that project alone skips the MCP servers and the web app.
+const needsBrowserServices =
+  requestedProjects.length === 0 || requestedProjects.some((project) => project !== API_UNIT_CASES_PROJECT);
 const SERVER_START_TIMEOUT_MS = 180_000;
 const TEST_TIMEOUT_MS = 60_000;
 const EXPECT_TIMEOUT_MS = 15_000;
@@ -36,7 +52,10 @@ export default defineConfig({
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
   },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  projects: [
+    { name: UI_FLOWS_PROJECT, testIgnore: API_UNIT_CASES_FILES, use: { ...devices["Desktop Chrome"] } },
+    { name: API_UNIT_CASES_PROJECT, testMatch: API_UNIT_CASES_FILES },
+  ],
   webServer: [
     {
       command: "node tests/e2e/support/start-backend.mjs",
@@ -62,6 +81,14 @@ export default defineConfig({
         PUBLIC_API_URL: BACKEND_URL,
       },
     },
+    ...(needsBrowserServices ? browserServices() : []),
+  ],
+});
+
+type WebServerConfig = Extract<NonNullable<PlaywrightTestConfig["webServer"]>, unknown[]>[number];
+
+function browserServices(): WebServerConfig[] {
+  return [
     {
       command: "node tests/e2e/support/start-mcp.mjs",
       url: `${MCP_BASE_URL}/health`,
@@ -101,5 +128,5 @@ export default defineConfig({
       timeout: SERVER_START_TIMEOUT_MS,
       env: { BACKEND_URL, SPECGATE_BACKEND_URL: BACKEND_URL, PORT: String(WEB_PORT) },
     },
-  ],
-});
+  ];
+}

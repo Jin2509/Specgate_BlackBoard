@@ -1,0 +1,69 @@
+{
+  "createSharedWorkspace": {
+    "missingName": "Thiếu tên.",
+    "missingBrief": "Thiếu đề bài.",
+    "missingBoth": "Thiếu tên và đề bài.",
+    "nameTaken": "Bạn đã làm chủ một workspace tên \"{name}\". Hãy đặt tên khác.",
+    "ownedLimit": "Mỗi người làm chủ tối đa 10 workspace chung."
+  },
+  "openWorkspace": {
+    "personalName": "Của riêng {name}",
+    "notFound": "Không tìm thấy workspace.",
+    "notMember": "Bạn chưa là thành viên của workspace này.",
+    "sharedNotFound": "Không tìm thấy workspace chung."
+  },
+  "joinByCode": {
+    "invalidCode": "Mã gồm 7 ký tự chữ và số, ví dụ ADM7Q3P.",
+    "unknownCode": "Không tìm thấy workspace với mã này. Mã có thể đã được đổi, hãy xin mã mới.",
+    "alreadyMember": "Bạn đã là thành viên của workspace này."
+  },
+  "sendChannelMessage": {
+    "helpPrefix": "Các lệnh:",
+    "empty": "Tin nhắn đang trống.",
+    "notMember": "Bạn chưa là thành viên của workspace này.",
+    "replyNotFound": "Không tìm thấy tin đang trả lời.",
+    "channelNotFound": "Không tìm thấy kênh."
+  },
+  "askAgent": {
+    "empty": "Câu hỏi đang trống.",
+    "conversationNotFound": "Không tìm thấy hội thoại.",
+    "noKey": "Bạn cần nhập API key trước khi chat."
+  },
+  "buildAgentHistory": {
+    "firstQuestion": "Đây là câu hỏi đầu tiên của hội thoại.",
+    "keptQuestions": "Mình vẫn giữ {count} câu hỏi trước của bạn trong hội thoại này."
+  },
+  "addIdeaByCommand": {
+    "ideaAdded": "Đã thêm #{number} vào cột Đang bàn: {body}",
+    "noteAdded": "Đã thêm #{number} vào mục ghi chú: {body}",
+    "ideaUsage": "Cách dùng: /idea <nội dung>.",
+    "unknownCommand": "Không có lệnh {command}. Gõ /help để xem danh sách lệnh."
+  },
+  "createAgentHighlight": {
+    "textChanged": "Không sửa được chữ của {name}, chỉ cắt bớt ở hai đầu.",
+    "ownMessage": "Agent đã tự đọc tin của bạn, không cần highlight.",
+    "systemMessage": "Không highlight được tin của hệ thống.",
+    "messageNotFound": "Không tìm thấy tin nhắn.",
+    "limit": "Bạn đã có 30 highlight cho agent ở workspace này. Bỏ bớt highlight cũ rồi thêm highlight mới."
+  },
+  "createPrivateHighlight": {
+    "conversationNotFound": "Không tìm thấy hội thoại.",
+    "turnNotFound": "Không tìm thấy lượt này trong hội thoại.",
+    "empty": "Đoạn được chọn đang trống.",
+    "notInTurn": "Đoạn được chọn không có trong lượt này.",
+    "limit": "Bạn đã có 200 highlight riêng, mức tối đa. Dùng \"Dọn dẹp\" để xóa bớt rồi lưu tiếp."
+  },
+  "decideIdea": {
+    "ownerOnly": "Chỉ chủ workspace chốt hoặc loại ý.",
+    "notAnIdea": "Thẻ #{number} là ghi chú, không chốt hay loại được.",
+    "alreadyDecided": "Ý #{number} đã chốt. Đưa về Đang bàn trước khi quyết định lại.",
+    "reasonRequired": "Chốt hoặc loại phải có lý do."
+  },
+  "writeDecision": {
+    "ownerOnly": "Chỉ chủ workspace chốt hoặc loại ý.",
+    "empty": "Nội dung thẻ đang trống.",
+    "tooManySources": "Chọn tối đa 20 tin để viết thành ý chốt.",
+    "sourceNotFound": "Không tìm thấy tin được chọn trong workspace này.",
+    "rewrittenFrom": "{owner} viết lại từ tin của {source}"
+  }
+}

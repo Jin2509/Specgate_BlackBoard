@@ -82,7 +82,7 @@ pnpm test:e2e --grep "@TC-UC01-01"
 pnpm test:e2e --grep "@TC-UC01-01|@TC-UC04-01|@TC-UC12-01"
 
 # Cả một UC theo thư mục
-pnpm test:e2e tests/e2e/uc04-chat
+pnpm test:e2e tests/e2e/lab1-ui-flows/uc04-chat
 
 # Liệt kê test mà không chạy
 pnpm test:e2e --list

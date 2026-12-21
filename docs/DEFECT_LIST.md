@@ -6,10 +6,10 @@ Cập nhật ngày 20/12/2026 trên nhánh `dev`, commit `f77ef04`. [GitHub Acti
 
 | Mã | Kịch bản | Thao tác và kết quả mong đợi | Kết quả ngày 20/12 | Bằng chứng |
 | --- | --- | --- | --- | --- |
-| `TF-04` | TC-UC04-15 | Trong hội thoại riêng, ngắt yêu cầu ngay sau khi bấm Gửi. Khi báo lỗi, ô soạn phải giữ câu hỏi để gửi lại. | Web báo lỗi nhưng xóa câu hỏi. Mất mạng trước khi gửi vẫn giữ được bản nháp ở TC-UC17-01. | [Bài 48](../web_ui/tests/e2e/uc04-chat/chat.spec.ts#L184) |
-| `TF-05` | TC-UC04-04 | Bấm “Tạo lại”, mở bản đầu rồi quay lại bản mới. Cả hai lần phải hiện đúng nội dung đã chọn. | API lưu hai bản ở bài 43. Bài 44 dừng vì thiếu nút mở bản trước. Chỉ thiếu số thứ tự phiên bản thì chưa đủ kết luận lỗi. | [Bài 43 và 44](../web_ui/tests/e2e/uc04-chat/chat.spec.ts#L78) |
-| `TF-18` | TC-UC19-10 | Đọc tin của Long bằng `read_channel`. Văn bản phải được đánh dấu là dữ liệu người dùng theo FR-153. Kiểm tra bảng trước và sau khi đọc. | Đúng tên người gửi và nội dung, bảng giữ nguyên. Văn bản thiếu nhãn. Chưa có bằng chứng ứng dụng thực hiện lệnh trong tin. | [Bài 192](../web_ui/tests/e2e/uc19-mcp-read/mcp-remaining.spec.ts#L72) |
-| `TF-26` | TC-UC14-05 | Trả lời bằng `/pin` với tin gồm lời Lan và trích dẫn. Xác nhận “Thêm ý tưởng”. Phải chọn được lời Lan, đoạn trích hoặc cả hai. | Chỉ hiện thông báo chọn phần cần ghim. Bài 143 thiếu nút “Ghim cả hai”. Bài 145 gửi lựa chọn qua API thành công. Kiểm tay cũng bị chặn ở bước 3, kể cả lần thử lại ngày 11/12. | [Bài 143 và 145](../web_ui/tests/e2e/uc14-idea-board/pin-choice.spec.ts#L25) |
+| `TF-04` | TC-UC04-15 | Trong hội thoại riêng, ngắt yêu cầu ngay sau khi bấm Gửi. Khi báo lỗi, ô soạn phải giữ câu hỏi để gửi lại. | Web báo lỗi nhưng xóa câu hỏi. Mất mạng trước khi gửi vẫn giữ được bản nháp ở TC-UC17-01. | [Bài 48](../web_ui/tests/e2e/lab1-ui-flows/uc04-chat/chat.spec.ts#L184) |
+| `TF-05` | TC-UC04-04 | Bấm “Tạo lại”, mở bản đầu rồi quay lại bản mới. Cả hai lần phải hiện đúng nội dung đã chọn. | API lưu hai bản ở bài 43. Bài 44 dừng vì thiếu nút mở bản trước. Chỉ thiếu số thứ tự phiên bản thì chưa đủ kết luận lỗi. | [Bài 43 và 44](../web_ui/tests/e2e/lab1-ui-flows/uc04-chat/chat.spec.ts#L78) |
+| `TF-18` | TC-UC19-10 | Đọc tin của Long bằng `read_channel`. Văn bản phải được đánh dấu là dữ liệu người dùng theo FR-153. Kiểm tra bảng trước và sau khi đọc. | Đúng tên người gửi và nội dung, bảng giữ nguyên. Văn bản thiếu nhãn. Chưa có bằng chứng ứng dụng thực hiện lệnh trong tin. | [Bài 192](../web_ui/tests/e2e/lab1-ui-flows/uc19-mcp-read/mcp-remaining.spec.ts#L72) |
+| `TF-26` | TC-UC14-05 | Trả lời bằng `/pin` với tin gồm lời Lan và trích dẫn. Xác nhận “Thêm ý tưởng”. Phải chọn được lời Lan, đoạn trích hoặc cả hai. | Chỉ hiện thông báo chọn phần cần ghim. Bài 143 thiếu nút “Ghim cả hai”. Bài 145 gửi lựa chọn qua API thành công. Kiểm tay cũng bị chặn ở bước 3, kể cả lần thử lại ngày 11/12. | [Bài 143 và 145](../web_ui/tests/e2e/lab1-ui-flows/uc14-idea-board/pin-choice.spec.ts#L25) |
 
 Lượt chạy trên máy dùng Windows 11, Chromium, một tiến trình và không thử lại. Số bài theo nhật ký trên máy, có thể khác thứ tự trên CI. Đối chiếu theo mã TC và tên bài. Chạy lại sáu bài liên quan từ thư mục `web_ui` bằng lệnh sau.
 
@@ -23,11 +23,11 @@ pnpm test:e2e --grep "@TC-UC04-04|@TC-UC04-15|@TC-UC14-05|@TC-UC19-10"
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Nghiêm trọng | 0 | 0 | 0 | 3 | 0 | 3 |
 | Cao | 1 | 0 | 0 | 2 | 0 | 3 |
-| Trung bình | 7 | 0 | 0 | 4 | 0 | 11 |
-| Thấp | 10 | 0 | 0 | 1 | 3 | 14 |
-| Tổng | 18 | 0 | 0 | 10 | 3 | 31 |
+| Trung bình | 8 | 0 | 0 | 4 | 0 | 12 |
+| Thấp | 11 | 0 | 0 | 1 | 3 | 15 |
+| Tổng | 20 | 0 | 0 | 10 | 3 | 33 |
 
-Có 18 mã đang mở. Bộ 193 bài phát hiện TF-04, TF-05, TF-18 và TF-26. Các phép thử bổ sung ngoài bộ này ghi nhận TF-28 và TF-29. Mỗi mã TF được tính một lần. Bảng bao gồm lỗi sản phẩm, công cụ, cấu hình và tài liệu. Một mã có thể liên quan đến nhiều bài kiểm thử. Một bài cũng có thể kiểm tra nhiều lỗi, như TC-UC19-13 kiểm tra TF-15 và TF-16.
+Có 20 mã đang mở. Bộ 193 bài phát hiện TF-04, TF-05, TF-18 và TF-26. Hai bài Playwright thêm ngày 21/12/2026 cho ca Lab 1 Summary-2 và Summary-9 ghi nhận TF-32 và TF-33. Các phép thử bổ sung ngoài bộ này ghi nhận TF-28 và TF-29. Mỗi mã TF được tính một lần. Bảng bao gồm lỗi sản phẩm, công cụ, cấu hình và tài liệu. Một mã có thể liên quan đến nhiều bài kiểm thử. Một bài cũng có thể kiểm tra nhiều lỗi, như TC-UC19-13 kiểm tra TF-15 và TF-16.
 
 - **Mở** gồm các lỗi còn tái hiện hoặc còn thấy nguyên nhân trong mã nguồn, cấu hình hay tài liệu hiện tại.
 - **Cần kiểm lại** dành cho các ghi nhận chưa đủ bằng chứng kết luận trên phiên bản hiện tại. Các mã này vẫn cần theo dõi.
@@ -81,6 +81,8 @@ Giữ người phụ trách TF-01 đến TF-25 theo bảng trước. Theo phần
 | TF-29 | Trung bình | Kết nối | Ngắt mạng sớm khi vừa mở kênh có thể làm tab chuyển sang trang lỗi. Sau khi nối lại, người nhận không thấy hai tin đã lỡ. | TC-UC17-02 | Khang | Mở | Tái hiện khi ngắt sớm, xem kiểm tra bổ sung |
 | TF-30 | Thấp | Kết nối | Người thử thấy cảnh báo mất mạng trên điện thoại nhưng chưa thấy trên máy tính. Bản nháp vẫn còn. | TC-UC17-01 | Khang | Chưa tái hiện | Chromium cục bộ, 3/3 lượt đạt |
 | TF-31 | Thấp | Kịch bản | Một số bước kiểm tay còn yêu cầu cột Đề xuất hoặc chuyển ý sang Đang bàn dù bảng đã chuyển sang ba cột. | TC-UC12-04, TC-UC14-01, TC-UC14-02, TC-UC14-09 | Tân | Mở | Đối chiếu luồng 11 và 4 ca đã chạy |
+| TF-32 | Thấp | Bản tổng hợp | Workspace chưa có ý nào vẫn hiện bản tổng hợp rỗng với các mục bằng 0. Chủ và thành viên đều không thấy câu “Chưa có bản tổng hợp cho {tên}” cùng lời nhắc theo vai. | Lab 1 Summary-2 | Khang | Mở | [`brief-empty-state.spec.ts`](../web_ui/tests/e2e/lab1-ui-flows/uc15-summary-and-brief/brief-empty-state.spec.ts), Chromium cục bộ 21/12 |
+| TF-33 | Trung bình | Bảng ý tưởng | Chủ gõ `/summarize` thì kênh có bản tóm tắt của agent, nhãn “tóm tắt kênh, chưa ai lọc”. Mục “Tóm tắt kênh” trên Bảng ý tưởng chỉ có dòng hướng dẫn, không hiện bản vừa tạo. | Lab 1 Summary-9 | Khang | Mở | [`channel-summary.spec.ts`](../web_ui/tests/e2e/lab1-ui-flows/uc15-summary-and-brief/channel-summary.spec.ts), `BoardFooter.tsx` chỉ in câu hướng dẫn cố định |
 
 ## Kiểm tra bổ sung TF-26 đến TF-31 ngày 20/12/2026
 
@@ -89,13 +91,13 @@ Trên Windows 11 và Chromium, nhóm chạy lại 14 bài có sẵn ở `f77ef04
 | Mã | Cách kiểm tra | Kết quả |
 | --- | --- | --- |
 | `TF-26` | Thử cả hai bài của TC-UC14-05 sau khi xác nhận `/pin` với tin có trích dẫn. | Thiếu nút “Ghim cả hai” trên giao diện. Bài gửi lựa chọn qua API vẫn đạt. |
-| `TF-27` | Tải lại trang đăng nhập, đưa thẻ ra trước và để con trỏ ngoài vùng mẹo. Dùng thời gian thực thay cho đồng hồ giả lập của [TC-UC01-05](../web_ui/tests/e2e/uc01-sign-in/mascot.spec.ts#L6). | Mẹo thứ hai xuất hiện sau 6,16–6,18 giây ở cả ba lượt. |
+| `TF-27` | Tải lại trang đăng nhập, đưa thẻ ra trước và để con trỏ ngoài vùng mẹo. Dùng thời gian thực thay cho đồng hồ giả lập của [TC-UC01-05](../web_ui/tests/e2e/lab1-ui-flows/uc01-sign-in/mascot.spec.ts#L6). | Mẹo thứ hai xuất hiện sau 6,16–6,18 giây ở cả ba lượt. |
 | `TF-28` | Tạo hội thoại và đọc tin trước khi xóa khóa. Sau khi xóa, từ Trang chủ bấm nhập khóa, bấm tên hội thoại ở thanh bên rồi thử mở trực tiếp. Đối chiếu bước 10–11 của [TC-UC03-03](Kichban_Kiemthu.md#tc-uc03-03-xóa-key-thì-không-chat-được). | Cả ba lượt đều quay về `/chat/key` ở cả hai cách mở. API đọc được tin đã lưu, yêu cầu gửi mới nhận 409. Lỗi nằm ở việc đọc lại trên web. |
 | `TF-29` | Lan và Long mở cùng kênh trên hai trình duyệt Chromium. Mô phỏng mất mạng và ngắt nhận tin qua WebSocket ở phía Long. Lan gửi hai tin trên giao diện. Long nối lại, giữ nguyên trang rồi gửi bản nháp. | Hai lượt nhận đủ tin và gửi được bản nháp. Một lượt chuyển sang trang lỗi của Chromium, không thấy tin sau 15 giây. Xem thử nghiệm theo thời điểm ngắt mạng bên dưới. |
 | `TF-30` | Ngắt mạng mô phỏng trước khi gửi ở cả kênh chung và hội thoại riêng. Kiểm tra cảnh báo, trạng thái gửi và nội dung khi kết nối lại. | Ba lượt đều hiện cảnh báo ở cả hai màn hình. Cảnh báo biến mất sau khi có mạng lại và cả hai bản nháp còn nguyên. |
 | `TF-31` | Đối chiếu TC-UC12-04 và TC-UC14-01, -02, -09 với luồng 11 và bốn bài tự động tương ứng. | Bốn bài đều đạt theo bảng ba cột. Hướng dẫn kiểm tay vẫn yêu cầu cột Đề xuất hoặc bước chuyển ý đã bỏ. |
 
-[Bài TC-UC03-03 có sẵn](../web_ui/tests/e2e/uc03-api-key/api-key.spec.ts#L101) xác nhận xóa khóa và chặn gửi, chưa kiểm tra việc đọc lại lịch sử. [Trang hội thoại](../web_ui/src/app/w/%5BworkspaceId%5D/chat/%5BconversationId%5D/page.tsx#L39) chuyển về màn nhập khóa khi thiếu khóa. TF-28 tương ứng với SYS-04 trong Lab 4 và cần kiểm lại cả hai cách mở sau khi sửa.
+[Bài TC-UC03-03 có sẵn](../web_ui/tests/e2e/lab1-ui-flows/uc03-api-key/api-key.spec.ts#L101) xác nhận xóa khóa và chặn gửi, chưa kiểm tra việc đọc lại lịch sử. [Trang hội thoại](../web_ui/src/app/w/%5BworkspaceId%5D/chat/%5BconversationId%5D/page.tsx#L39) chuyển về màn nhập khóa khi thiếu khóa. TF-28 tương ứng với SYS-04 trong Lab 4 và cần kiểm lại cả hai cách mở sau khi sửa.
 
 ### TF-29 và thời điểm ngắt kết nối
 
@@ -118,7 +120,7 @@ Giữ TF-29 mở cho tình huống ngắt sớm. Lần kiểm tay ngày 05/12 ch
 | `TF-08` | Đối chiếu [P03](checklist.md), [OE-3](software-requirements-specification.md), [SRS](SRS.md), [hướng dẫn Supabase](supabase-setup.md) và [hướng dẫn triển khai](../deploy/README.md). | P03 còn yêu cầu bỏ mọi nhắc đến Supabase. OE-3 dùng Supabase cho Postgres. Web triển khai qua Docker và Caddy trên VPS. Cần phân biệt dịch vụ cơ sở dữ liệu với nơi chạy web. Chưa xác minh cấu hình cơ sở dữ liệu của VPS đang chạy. |
 | `TF-21` | Chạy [lệnh nạp dữ liệu](../backend/app/ws/seed.py) trên Windows với hai tệp SQLite mới, lần lượt đặt `PYTHONIOENCODING` là `cp1252` và `utf-8`. | CP1252 báo `UnicodeEncodeError` và thoát với mã 1. UTF-8 thoát với mã 0. Cả hai cơ sở dữ liệu đều có 3 người dùng và 4 workspace. |
 | `TF-24` | Mở rồi tải lại trang có cả token hoạt động và đã thu hồi. Thử ba lần tại mỗi múi giờ Việt Nam, UTC và New York. So sánh thêm hai chuỗi nhận diện trình duyệt ở cùng múi giờ Việt Nam. | React báo lỗi #418 trong 9/9 lượt. Trong 8 lượt đối chứng, lỗi chỉ xuất hiện ở 2 lượt nhận diện Windows có token. Khi danh sách rỗng hoặc trình duyệt nhận diện Linux, cả 6 lượt còn lại đều không gặp lỗi. |
-| `TF-25` | Chạy toàn bộ 7 bài UC18 ba lượt, sau đó thử xóa token đã thu hồi trên web Docker cục bộ. | 21/21 bài UC18 đạt. [TC-UC18-07](../web_ui/tests/e2e/uc18-mcp-tokens/mcp-token-screen.spec.ts#L82) kiểm tra cả token vẫn hoạt động. Trong cả ba lượt và trên Docker, dòng đã xóa đều biến mất trước khi tải lại và không xuất hiện lại. Lỗi cũ từng xảy ra gián đoạn nên chưa đóng. |
+| `TF-25` | Chạy toàn bộ 7 bài UC18 ba lượt, sau đó thử xóa token đã thu hồi trên web Docker cục bộ. | 21/21 bài UC18 đạt. [TC-UC18-07](../web_ui/tests/e2e/lab1-ui-flows/uc18-mcp-tokens/mcp-token-screen.spec.ts#L82) kiểm tra cả token vẫn hoạt động. Trong cả ba lượt và trên Docker, dòng đã xóa đều biến mất trước khi tải lại và không xuất hiện lại. Lỗi cũ từng xảy ra gián đoạn nên chưa đóng. |
 
 Các thử nghiệm bổ sung dùng dữ liệu riêng. Kết quả TF-24 được ghi riêng vì các bài UC18 hiện có kiểm tra chức năng nhưng chưa kiểm tra lỗi React lúc tải trang. [Trang token](../web_ui/src/app/w/%5BworkspaceId%5D/chat/tokens/page.tsx) định dạng thời gian ở máy chủ. [Hướng dẫn cấu hình MCP](../web_ui/src/features/personal/components/McpSetupGuide.tsx) chọn loại shell theo môi trường. Cần đối chiếu văn bản hiển thị ban đầu ở hai phía trước khi kết luận nguyên nhân.
 
@@ -139,9 +141,9 @@ Các thử nghiệm bổ sung dùng dữ liệu riêng. Kết quả TF-24 đư�
 
 ### Các bản sửa API và MCP
 
-- TF-14 được sửa tại `5ebec29`. [TC-UC19-12](../web_ui/tests/e2e/uc19-mcp-read/mcp-read-contract.spec.ts#L134) xác nhận ba yêu cầu ghi với token chỉ đọc đều bị từ chối. Xem thêm [kiểm thử quyền token ở backend](../backend/tests/test_ws_token_scope.py).
-- TF-15 được sửa lần đầu tại `5ebec29`, bổ sung cho đường đi qua web tại `0303fb5` ngày 18/12. [TC-UC19-13](../web_ui/tests/e2e/uc19-mcp-read/mcp-read-contract.spec.ts#L157) kiểm tra API từ chối cookie không hợp lệ và vẫn chấp nhận tiêu đề xác thực hợp lệ. Bằng chứng trình duyệt chuyển về `/login` thuộc bài 183 của bộ 200 bài cũ chạy lại ngày 20/12.
-- TF-16 được sửa tại `e16d3a6`. TC-UC19-13 cũng xác nhận MCP từ chối phiên web. TF-17 được sửa tại `49c12a6`. [TC-UC19-04](../web_ui/tests/e2e/uc19-mcp-read/mcp-read-contract.spec.ts#L61) dùng con trỏ để đọc trang trước và đối chiếu các tin.
+- TF-14 được sửa tại `5ebec29`. [TC-UC19-12](../web_ui/tests/e2e/lab1-ui-flows/uc19-mcp-read/mcp-read-contract.spec.ts#L134) xác nhận ba yêu cầu ghi với token chỉ đọc đều bị từ chối. Xem thêm [kiểm thử quyền token ở backend](../backend/tests/test_ws_token_scope.py).
+- TF-15 được sửa lần đầu tại `5ebec29`, bổ sung cho đường đi qua web tại `0303fb5` ngày 18/12. [TC-UC19-13](../web_ui/tests/e2e/lab1-ui-flows/uc19-mcp-read/mcp-read-contract.spec.ts#L157) kiểm tra API từ chối cookie không hợp lệ và vẫn chấp nhận tiêu đề xác thực hợp lệ. Bằng chứng trình duyệt chuyển về `/login` thuộc bài 183 của bộ 200 bài cũ chạy lại ngày 20/12.
+- TF-16 được sửa tại `e16d3a6`. TC-UC19-13 cũng xác nhận MCP từ chối phiên web. TF-17 được sửa tại `49c12a6`. [TC-UC19-04](../web_ui/tests/e2e/lab1-ui-flows/uc19-mcp-read/mcp-read-contract.spec.ts#L61) dùng con trỏ để đọc trang trước và đối chiếu các tin.
 - TF-23 được sửa tại `dee1c90`. Bài kiểm tra định danh nằm trong [test_traversal.py](../mcp_server/tests/test_traversal.py), thuộc bộ pytest MCP riêng.
 
 Các bước tái hiện ban đầu nằm trong [ghi nhận tuần 1](test-findings.md) và [bản danh sách trước khi cập nhật](https://github.com/Jin2509/Specgate_BlackBoard/blob/a68ef895d10ca8acce2d71921268d4568fa633f4/docs/DEFECT_LIST.md). Trạng thái ở hai tài liệu này áp dụng cho thời điểm ghi nhận.
