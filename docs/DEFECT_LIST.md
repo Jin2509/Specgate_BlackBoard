@@ -128,9 +128,9 @@ Các thử nghiệm bổ sung dùng dữ liệu riêng. Kết quả TF-24 đư�
 
 ### Kịch bản và báo cáo Lab 4
 
-- SYS-02 trong Lab 4 ứng với TF-26, SYS-03 ứng với TF-27 và SYS-04 ứng với TF-28. Mỗi cặp chỉ tính một lần. Lab 4 thống kê 31 mã TF.
+- SYS-02 trong Lab 4 ứng với TF-26, SYS-03 ứng với TF-27 và SYS-04 ứng với TF-28. Mỗi cặp chỉ tính một lần. Lab 4 ghi 34 lỗi vào hai tệp defect log. Unit Test Defect Log gồm DFID01, TF-06 và TF-23 vì mỗi lỗi nằm gọn trong một hàm và gọi thẳng hàm là thấy. System Test Defect Log gồm 31 mã TF còn lại. TF-07 và TF-21 ở lại tệp hệ thống vì TF-07 tìm ra khi rà mã, còn TF-21 phụ thuộc bảng mã của môi trường.
 - SYS-01 lưu kết quả TC-UC02-04 ngày 11/12 theo tiêu chí cũ. Theo [luồng 2](flow.md), mở đúng workspace dùng gần nhất ở kênh #chung vẫn đạt. Bài 23 đạt theo tiêu chí hiện hành. Khi kiểm tay lại, đối chiếu mã workspace và trạng thái nhóm đang chờ duyệt.
-- TC-UC16-14 còn thiếu xác nhận tin hệ thống ở bước 3 và 5. Đây là phần kiểm tay chưa hoàn tất. DFID01 của bảng kiểm thử đơn vị được theo dõi riêng trong Lab 4.
+- TC-UC16-14 còn thiếu xác nhận tin hệ thống ở bước 3 và 5. Đây là phần kiểm tay chưa hoàn tất. DFID01 của bảng kiểm thử đơn vị nằm trong Unit Test Defect Log của Lab 4.
 - TF-31 liên quan đến các bước trong [kịch bản kiểm tay](Kichban_Kiemthu.md) sau khi [luồng 11](flow.md#11-bảng-ý-tưởng) chuyển sang ba cột. Ý mới vào thẳng Đang bàn. Cần cập nhật bước 11 của TC-UC12-04, bước 6 của TC-UC14-01, thao tác chuyển cột của TC-UC14-02 và điều kiện đầu của TC-UC14-09. Giữ kết quả cũ theo ngày đã thử.
 
 ### Công cụ và môi trường
