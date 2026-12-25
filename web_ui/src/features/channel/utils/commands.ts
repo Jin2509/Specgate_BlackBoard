@@ -31,6 +31,11 @@ export const COMMANDS: readonly CommandSpec[] = [
   { name: "/help", usage: "/help", description: t.commands.helpDescription, icon: CircleHelp },
 ];
 
+/** True when this text ran a slash command when it was sent; the server refuses to edit such a message. */
+export function isCommandText(text: string): boolean {
+  return /^\/[a-z]+(\s|$)/.test(text.trim());
+}
+
 /** True when sending this text puts a new idea on the board, which can be neither edited nor deleted. */
 export function isIdeaCommand(text: string, hasReplyTarget: boolean): boolean {
   const [command, ...rest] = text.trim().split(/\s+/);

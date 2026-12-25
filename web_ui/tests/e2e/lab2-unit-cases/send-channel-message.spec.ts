@@ -1,7 +1,12 @@
 // Runs the Lab 2 unit test cases of SendChannelMessage (post_message) through POST .../channels/{channel}/messages.
+import { format } from "@/lib/i18n";
+
+import caseInputs from "./case-inputs.json";
 import messages from "./expected-messages.json";
 import { createOwnMessage, expectApiError, expectSuccess, postMessage } from "./unit-case-api";
 import { expect, test } from "../fixtures/test";
+
+const inputs = caseInputs.sendChannelMessage;
 
 const MESSAGE_LENGTH_MAX = 20_000;
 
@@ -15,16 +20,16 @@ interface PostedMessage {
 
 test.describe("SendChannelMessage", { tag: ["@lab2", "@SendChannelMessage"] }, () => {
   test("UTCID01 should save one message with the surrounding spaces removed", async ({ backendApi, team }) => {
-    const response = await postMessage(backendApi, team.member, team.workspace, { text: "  Mình đề xuất dùng SQLite  " });
+    const response = await postMessage(backendApi, team.member, team.workspace, { text: inputs.spacedProposal });
 
     const { messages: posted } = await expectSuccess<{ messages: PostedMessage[] }>(response);
     expect(posted).toHaveLength(1);
-    expect(posted[0]).toMatchObject({ text: "Mình đề xuất dùng SQLite", senderKind: "human", senderId: team.member.id });
+    expect(posted[0]).toMatchObject({ text: inputs.proposal, senderKind: "human", senderId: team.member.id });
   });
 
   test("UTCID02 should mark @Lan as a mention", async ({ backendApi, team }) => {
     const response = await postMessage(backendApi, team.member, team.workspace, {
-      text: `@${team.owner.displayName} xem giúp mình`,
+      text: format(inputs.mentionRequest, { name: team.owner.displayName }),
     });
 
     const { messages: posted } = await expectSuccess<{ messages: PostedMessage[] }>(response);
@@ -62,19 +67,19 @@ test.describe("SendChannelMessage", { tag: ["@lab2", "@SendChannelMessage"] }, (
   });
 
   test("UTCID07 should refuse a person outside the group", async ({ backendApi, team, createUser }) => {
-    const outsider = await createUser("Hà");
+    const outsider = await createUser(inputs.outsiderName);
 
-    const response = await postMessage(backendApi, outsider, team.workspace, { text: "Chào nhóm" });
+    const response = await postMessage(backendApi, outsider, team.workspace, { text: inputs.greeting });
 
     await expectApiError(response, 403, "NOT_MEMBER", messages.sendChannelMessage.notMember);
   });
 
   test("UTCID08 should refuse a reply to a message of another workspace", async ({ backendApi, team }) => {
-    const otherWorkspace = await backendApi.createWorkspace(team.owner, { name: "Workspace khác" });
+    const otherWorkspace = await backendApi.createWorkspace(team.owner, { name: inputs.otherWorkspaceName });
     const otherMessage = await createOwnMessage(backendApi, team.owner, otherWorkspace, "Tin T9");
 
     const response = await postMessage(backendApi, team.member, team.workspace, {
-      text: "Chào nhóm",
+      text: inputs.greeting,
       replyToId: otherMessage.id,
     });
 
@@ -82,7 +87,7 @@ test.describe("SendChannelMessage", { tag: ["@lab2", "@SendChannelMessage"] }, (
   });
 
   test("UTCID09 should answer not found for a channel that does not exist", async ({ backendApi, team }) => {
-    const response = await postMessage(backendApi, team.member, team.workspace, { text: "Chào nhóm" }, "khong-co");
+    const response = await postMessage(backendApi, team.member, team.workspace, { text: inputs.greeting }, "khong-co");
 
     await expectApiError(response, 404, "NOT_FOUND", messages.sendChannelMessage.channelNotFound);
   });

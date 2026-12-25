@@ -93,6 +93,7 @@ Mã nguồn PlantUML cho các ca sử dụng trong [SRS 0.4](../docs/SRS.md), d�
 | Trạng thái | Biểu đồ trạng thái: Việc trên bảng phân công (Task) | [task.puml](state/task.puml) | [SVG](img/st-task.svg) |
 | Lớp | SpecGate: kiến trúc thành phần (web_ui → backend → CSDL) | [architecture.puml](class/architecture.puml) | [SVG](img/cls-architecture.svg) |
 | Lớp | SpecGate: sơ đồ lớp miền dữ liệu (bảng ws_* trong backend) | [domain.puml](class/domain.puml) | [SVG](img/cls-domain.svg) |
+| Lớp | SpecGate: mô hình dữ liệu trong SRS (Hình 2, 2a đến 2d); chạy `python3 data_model_figures.py <thư mục xuất>` trong `class/`, cần Pillow và rsvg-convert | [data_model_figures.py](class/data_model_figures.py) | PNG trong SRS |
 | Tầm nhìn | Cây tính năng SpecGate Workspace | [feature-tree.puml](vision/feature-tree.puml) | [SVG](img/vs-feature-tree.svg) |
 | Tầm nhìn | Sơ đồ ngữ cảnh SpecGate Workspace | [context-diagram.puml](vision/context-diagram.puml) | [SVG](img/vs-context-diagram.svg) |
 | RBAC | Bảng RBAC SpecGate (✔ được, ✘ không, ◐ có điều kiện) | [rbac.puml](rbac/rbac.puml) | [SVG](img/rbac.svg) |

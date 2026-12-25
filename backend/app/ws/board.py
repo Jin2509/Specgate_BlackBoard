@@ -66,7 +66,7 @@ def _source_messages(s: Session, ws: m.Workspace, message_ids: list[str]) -> lis
     found = []
     for message_id in dict.fromkeys(message_ids):
         msg = s.get(m.Message, message_id)
-        if not msg or msg.workspace_id != ws.id or msg.sender_kind == "system":
+        if not msg or msg.workspace_id != ws.id or msg.sender_kind == "system" or msg.deleted_at:
             raise ApiError(404, "Không tìm thấy tin được chọn trong workspace này.", "NOT_FOUND")
         found.append(msg)
     return found

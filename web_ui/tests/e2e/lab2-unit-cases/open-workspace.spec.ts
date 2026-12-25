@@ -1,9 +1,12 @@
 // Runs the Lab 2 unit test cases of OpenWorkspace (get_workspace) through GET /workspaces/{id}.
 import { format } from "@/lib/i18n";
 
+import caseInputs from "./case-inputs.json";
 import messages from "./expected-messages.json";
 import { expectApiError, expectSuccess } from "./unit-case-api";
 import { expect, test } from "../fixtures/test";
+
+const inputs = caseInputs.openWorkspace;
 
 interface OpenedWorkspace {
   kind: string;
@@ -41,7 +44,7 @@ test.describe("OpenWorkspace", { tag: ["@lab2", "@OpenWorkspace"] }, () => {
   });
 
   test("UTCID05 should refuse a person outside the group", async ({ backendApi, team, createUser }) => {
-    const outsider = await createUser("Hà");
+    const outsider = await createUser(inputs.outsiderName);
 
     const response = await backendApi.call("GET", `/workspaces/${team.workspace.id}`, { token: outsider.token });
 

@@ -223,6 +223,9 @@ class Message(Base):
     # Cards carried by the message (flow §6): quote | conversation-summary. Snapshots.
     cards: Mapped[list | None] = mapped_column(JSON, nullable=True)
     at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    edited_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    # Set when the sender took the message back: the row stays, its words are dropped.
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 
 class Highlight(Base):

@@ -1,8 +1,11 @@
 // Runs the Lab 2 unit test cases of JoinByCode (_create_by_code) through POST /join-requests with a code.
+import caseInputs from "./case-inputs.json";
 import messages from "./expected-messages.json";
 import { expectApiError, expectSuccess } from "./unit-case-api";
 import type { BackendApi, TestUser } from "../fixtures/backend-api";
 import { expect, test } from "../fixtures/test";
+
+const inputs = caseInputs.joinByCode;
 
 interface JoinRequest {
   id: string;
@@ -16,7 +19,7 @@ function sendCode(backendApi: BackendApi, user: TestUser, code: string) {
 
 test.describe("JoinByCode", { tag: ["@lab2", "@JoinByCode"] }, () => {
   test("UTCID01 should create a pending request for a valid code", async ({ backendApi, team, createUser }) => {
-    const applicant = await createUser("Hà");
+    const applicant = await createUser(inputs.applicantName);
 
     const joinRequest = await expectSuccess<JoinRequest>(await sendCode(backendApi, applicant, team.workspace.joinCode));
 
@@ -28,7 +31,7 @@ test.describe("JoinByCode", { tag: ["@lab2", "@JoinByCode"] }, () => {
     team,
     createUser,
   }) => {
-    const applicant = await createUser("Hà");
+    const applicant = await createUser(inputs.applicantName);
     const first = await expectSuccess<JoinRequest>(await sendCode(backendApi, applicant, team.workspace.joinCode));
     const lower = team.workspace.joinCode.toLowerCase();
     const messyCode = ` ${lower.slice(0, 3)}-${lower.slice(3, 6)} ${lower.slice(6)} `;
@@ -41,7 +44,7 @@ test.describe("JoinByCode", { tag: ["@lab2", "@JoinByCode"] }, () => {
   });
 
   test("UTCID03 should refuse a code of 6 characters", async ({ backendApi, team, createUser }) => {
-    const applicant = await createUser("Hà");
+    const applicant = await createUser(inputs.applicantName);
 
     const response = await sendCode(backendApi, applicant, team.workspace.joinCode.slice(0, 6));
 
@@ -49,7 +52,7 @@ test.describe("JoinByCode", { tag: ["@lab2", "@JoinByCode"] }, () => {
   });
 
   test("UTCID04 should refuse a code of 8 characters", async ({ backendApi, team, createUser }) => {
-    const applicant = await createUser("Hà");
+    const applicant = await createUser(inputs.applicantName);
 
     const response = await sendCode(backendApi, applicant, `${team.workspace.joinCode}A`);
 
@@ -57,7 +60,7 @@ test.describe("JoinByCode", { tag: ["@lab2", "@JoinByCode"] }, () => {
   });
 
   test("UTCID05 should refuse a code with a special character", async ({ backendApi, team, createUser }) => {
-    const applicant = await createUser("Hà");
+    const applicant = await createUser(inputs.applicantName);
 
     const response = await sendCode(backendApi, applicant, `${team.workspace.joinCode.slice(0, 6)}!`);
 
@@ -65,7 +68,7 @@ test.describe("JoinByCode", { tag: ["@lab2", "@JoinByCode"] }, () => {
   });
 
   test("UTCID06 should answer not found for a well-formed code no workspace uses", async ({ backendApi, team, createUser }) => {
-    const applicant = await createUser("Hà");
+    const applicant = await createUser(inputs.applicantName);
     const unusedCode = team.workspace.joinCode === "ZZZZZZZ" ? "YYYYYYY" : "ZZZZZZZ";
 
     const response = await sendCode(backendApi, applicant, unusedCode);

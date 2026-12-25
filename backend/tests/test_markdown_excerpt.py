@@ -1,6 +1,9 @@
 """Checks that a passage selected on screen gets its Markdown back for the quote card in the channel."""
 
+import pytest
+
 from app.ws.markdown_excerpt import to_markdown_excerpt
+from app.ws.service import same_words
 
 ANSWER = """## Ba hướng
 
@@ -53,3 +56,20 @@ def test_should_keep_a_link_selected_by_its_text():
 
 def test_should_return_none_when_the_passage_was_edited():
     assert to_markdown_excerpt(ANSWER, "Mình đề xuất Lean cho bước kiểm tra.") is None
+
+
+@pytest.mark.parametrize(
+    "passage",
+    [
+        "Xem thêm tài liệu Z3.",
+        "Coq chậm def check(x): return x * 2",
+        "Trước link sau",
+    ],
+)
+def test_should_accept_a_highlight_selected_on_rendered_markdown(passage):
+    source = ANSWER + "\n\nTrước [link](https://example.com) sau"
+    assert same_words(passage, source)
+
+
+def test_should_reject_a_highlight_with_changed_words():
+    assert not same_words("Xem thêm tài liệu Coq.", ANSWER)

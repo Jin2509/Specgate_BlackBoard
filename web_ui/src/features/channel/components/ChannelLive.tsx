@@ -26,7 +26,8 @@ export function ChannelLive({
 
   useChannelSubscription(workspaceId, channelId, lastSeq ?? 0);
   useRealtimeEvent((event) => {
-    const isThisChannel = event.type === "channel.message.created" && event.message.channelId === channelId;
+    const isMessageEvent = event.type === "channel.message.created" || event.type === "channel.message.updated";
+    const isThisChannel = isMessageEvent && event.message.channelId === channelId;
     const isReplayDone = event.type === "channel.subscription.confirmed" && event.channelId === channelId;
     if (!isThisChannel && !(isReplayDone && wasOpenRef.current)) return;
     window.clearTimeout(timerRef.current);

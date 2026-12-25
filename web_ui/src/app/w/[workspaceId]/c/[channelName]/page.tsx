@@ -49,7 +49,7 @@ async function ChannelPageContent({ params }: PageProps<"/w/[workspaceId]/c/[cha
   const marksByMessageId: Record<string, string[]> = {};
   for (const highlight of page.myHighlights)
     for (const segment of highlight.segments)
-      if (segment.part === null) (marksByMessageId[segment.messageId] ??= []).push(segment.text);
+      if (segment.part === null) (marksByMessageId[segment.messageId] ??= []).push(segment.original ?? segment.text);
 
   return (
     <ChannelFrame

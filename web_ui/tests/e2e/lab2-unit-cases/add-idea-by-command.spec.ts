@@ -1,10 +1,13 @@
 // Runs the Lab 2 unit test cases of AddIdeaByCommand (parse, run, add_item) by posting /idea and /note in #chung.
 import { format } from "@/lib/i18n";
 
+import caseInputs from "./case-inputs.json";
 import messages from "./expected-messages.json";
 import { expectSuccess, listBoardItems, postMessage, type BoardItem } from "./unit-case-api";
 import type { BackendApi, TestUser, TestWorkspace } from "../fixtures/backend-api";
 import { expect, test } from "../fixtures/test";
+
+const inputs = caseInputs.addIdeaByCommand;
 
 const BODY_LENGTH_MAX = 4_000;
 const BOARD_ITEMS_BEFORE = 2;
@@ -15,8 +18,8 @@ interface PostedMessage {
 }
 
 async function prepareBoard(backendApi: BackendApi, owner: TestUser, workspace: TestWorkspace): Promise<void> {
-  await backendApi.createBoardItem(owner, workspace, "Thẻ có sẵn #1");
-  await backendApi.createBoardItem(owner, workspace, "Thẻ có sẵn #2", "note");
+  await backendApi.createBoardItem(owner, workspace, inputs.existingCardOne);
+  await backendApi.createBoardItem(owner, workspace, inputs.existingCardTwo, "note");
 }
 
 async function sendCommand(
@@ -39,9 +42,9 @@ test.describe("AddIdeaByCommand", { tag: ["@lab2", "@AddIdeaByCommand"] }, () =>
   test("UTCID01 should add idea #3 by Long and confirm it", async ({ backendApi, team }) => {
     test.info().annotations.push({
       type: "changed-requirement",
-      description: 'Lab 2 ghi "cột Đề xuất"; từ commit f6d1944 bảng chỉ còn ba cột nên ý mới vào cột Đang bàn.',
+      description: inputs.columnChange,
     });
-    const body = "Dùng SQLite cho bản demo";
+    const body = inputs.idea;
 
     const { posted, items } = await sendCommand(backendApi, team.member, team.workspace, `/idea ${body}`);
 
@@ -55,9 +58,9 @@ test.describe("AddIdeaByCommand", { tag: ["@lab2", "@AddIdeaByCommand"] }, () =>
   test("UTCID02 should add a note outside the columns and confirm it", async ({ backendApi, team }) => {
     test.info().annotations.push({
       type: "isolated-case",
-      description: "Lab 2 ghi thẻ #4 vì chạy nối tiếp sau UTCID01; ở đây mỗi ca có bảng riêng nên ghi chú là thẻ #3.",
+      description: inputs.noteNumberChange,
     });
-    const body = "Họp nhóm lúc 9h thứ Hai";
+    const body = inputs.note;
 
     const { posted, items } = await sendCommand(backendApi, team.member, team.workspace, `/note ${body}`);
 
@@ -73,30 +76,30 @@ test.describe("AddIdeaByCommand", { tag: ["@lab2", "@AddIdeaByCommand"] }, () =>
   });
 
   test("UTCID04 should treat /IDEA in capitals as a plain message", async ({ backendApi, team }) => {
-    const { posted, items } = await sendCommand(backendApi, team.member, team.workspace, "/IDEA Dùng SQLite");
+    const { posted, items } = await sendCommand(backendApi, team.member, team.workspace, inputs.upperCaseCommand);
 
     expect(posted).toHaveLength(1);
     expect(items).toHaveLength(BOARD_ITEMS_BEFORE);
   });
 
   test("UTCID05 should treat a command that is not at the start as a plain message", async ({ backendApi, team }) => {
-    const { posted, items } = await sendCommand(backendApi, team.member, team.workspace, "Mình nghĩ /idea Dùng SQLite");
+    const { posted, items } = await sendCommand(backendApi, team.member, team.workspace, inputs.commandInsideSentence);
 
     expect(posted).toHaveLength(1);
     expect(items).toHaveLength(BOARD_ITEMS_BEFORE);
   });
 
   test("UTCID06 should name an unknown command", async ({ backendApi, team }) => {
-    const { posted, items } = await sendCommand(backendApi, team.member, team.workspace, "/ideas Dùng SQLite");
+    const { posted, items } = await sendCommand(backendApi, team.member, team.workspace, inputs.unknownCommand);
 
     expect(posted[1].text).toBe(format(messages.addIdeaByCommand.unknownCommand, { command: "/ideas" }));
     expect(items).toHaveLength(BOARD_ITEMS_BEFORE);
   });
 
   test("UTCID07 should keep both lines of a multi-line idea", async ({ backendApi, team }) => {
-    const { items } = await sendCommand(backendApi, team.member, team.workspace, "/idea Dòng một\nDòng hai");
+    const { items } = await sendCommand(backendApi, team.member, team.workspace, inputs.twoLineCommand);
 
-    expect(items[2].body).toBe("Dòng một\nDòng hai");
+    expect(items[2].body).toBe(inputs.twoLineBody);
   });
 
   test("UTCID08 should keep an idea of exactly 4 000 characters", async ({ backendApi, team }) => {

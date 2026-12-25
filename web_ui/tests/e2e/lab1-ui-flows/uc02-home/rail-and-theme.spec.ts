@@ -2,7 +2,10 @@
 import type { Locator, Page } from "@playwright/test";
 
 import { t } from "@/lib/i18n";
+import flowInputs from "@e2e/fixtures/flow-inputs.json";
 import { expect, test } from "@e2e/fixtures/test";
+
+const inputs = flowInputs.railAndTheme;
 
 const PHONE_VIEWPORT = { width: 390, height: 844 };
 
@@ -101,13 +104,13 @@ test.describe("UIBasic rail, theme and layout", () => {
     "should fit a 390 px phone screen in the channel and on the task board",
     { tag: "@UIBasic-11" },
     async ({ page, team, backendApi, signIn }) => {
-      await backendApi.createMessage(team.member, team.workspace, "Tin trong kênh trên điện thoại");
-      await backendApi.createTask(team.owner, team.workspace, "Dựng runner", { unassigned: true });
+      await backendApi.createMessage(team.member, team.workspace, inputs.channelMessageOnPhone);
+      await backendApi.createTask(team.owner, team.workspace, inputs.runnerTask, { unassigned: true });
       await page.setViewportSize(PHONE_VIEWPORT);
       await signIn(page, team.owner);
 
       await page.goto(`/w/${team.workspace.id}/c/chung`);
-      await expect(page.getByText("Tin trong kênh trên điện thoại")).toBeVisible();
+      await expect(page.getByText(inputs.channelMessageOnPhone)).toBeVisible();
       expect(await hasHorizontalScroll(page)).toBe(false);
       const composer = page.getByRole("textbox").last();
       await expect(composer).toBeInViewport();
@@ -115,7 +118,7 @@ test.describe("UIBasic rail, theme and layout", () => {
       expect(composerBox!.y + composerBox!.height).toBeGreaterThan(PHONE_VIEWPORT.height / 2);
 
       await page.goto(`/w/${team.workspace.id}/tasks`);
-      await expect(page.getByText("Dựng runner")).toBeVisible();
+      await expect(page.getByText(inputs.runnerTask)).toBeVisible();
       expect(await hasHorizontalScroll(page)).toBe(false);
       for (const button of await page.getByRole("main").getByRole("button").all()) {
         if (await button.isVisible()) {

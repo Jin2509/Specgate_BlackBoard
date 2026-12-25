@@ -1,10 +1,11 @@
 "use client";
 // Renders agent text as Markdown (headings, lists, tables, code) with a copy button on each code block.
 import type { ReactNode } from "react";
-import ReactMarkdown from "react-markdown";
+import ReactMarkdown, { type Options } from "react-markdown";
 import remarkGfm from "remark-gfm";
 
 import { t } from "@/lib/i18n";
+import { cn } from "@/utils/cn";
 
 import { CopyButton } from "./CopyButton";
 
@@ -22,16 +23,28 @@ function toLanguage(children: ReactNode): string | undefined {
   return /language-(\w+)/.exec(className)?.[1];
 }
 
-export function Markdown({ text }: { text: string }) {
+export function Markdown({
+  text,
+  className,
+  rehypePlugins,
+}: {
+  text: string;
+  className?: string;
+  rehypePlugins?: Options["rehypePlugins"];
+}) {
   return (
-    <div className="prose-chat">
+    <div className={cn("prose-chat", className)}>
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
+        rehypePlugins={rehypePlugins}
         components={{
           pre({ children }) {
             return (
               <div className="overflow-hidden rounded-md border border-border">
-                <div className="flex items-center justify-between bg-hover px-3 py-1 text-[0.71875rem] text-subtle select-none">
+                <div
+                  data-no-select
+                  className="flex items-center justify-between bg-hover px-3 py-1 text-[0.71875rem] text-subtle select-none"
+                >
                   <span className="font-mono">{toLanguage(children) ?? t.common.code}</span>
                   <CopyButton text={toPlainText(children).replace(/\n$/, "")} label={t.common.copyCode} />
                 </div>

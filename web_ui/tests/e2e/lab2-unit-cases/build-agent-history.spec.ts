@@ -1,21 +1,23 @@
 // Runs the Lab 2 unit test cases of BuildAgentHistory (_history) through what the fake agent says it was sent.
 import { format } from "@/lib/i18n";
 
+import caseInputs from "./case-inputs.json";
 import messages from "./expected-messages.json";
 import { askAgentForAnswer } from "./unit-case-api";
 import type { BackendApi, TestUser } from "../fixtures/backend-api";
 import { expect, test } from "../fixtures/test";
 
+const inputs = caseInputs.buildAgentHistory;
+
 // The fake agent opens every answer with how many earlier questions reached it, which shows what _history kept.
 const FAKE_ERROR_MARKER = "[fake-error]";
-const NOT_REACHABLE_THROUGH_API =
-  "Không tạo được qua API: hội thoại thật luôn bắt đầu bằng câu hỏi và mỗi câu hỏi được trả lời hoặc báo lỗi ngay, " +
-  "nên danh sách lượt của ca này chỉ dựng được khi gọi thẳng hàm _history (pytest).";
+const NOT_REACHABLE_THROUGH_API = inputs.onlyByUnitTest;
 
 async function askQuestions(backendApi: BackendApi, user: TestUser, conversationId: string, count: number): Promise<string> {
   let lastAnswer = "";
   for (let index = 1; index <= count; index += 1) {
-    lastAnswer = (await askAgentForAnswer(backendApi, user, conversationId, `Hỏi ${index}`)).turn.text;
+    lastAnswer = (await askAgentForAnswer(backendApi, user, conversationId, format(inputs.numberedQuestion, { index: index })))
+      .turn.text;
   }
   return lastAnswer;
 }
@@ -35,10 +37,15 @@ test.describe("BuildAgentHistory", { tag: ["@lab2", "@BuildAgentHistory"] }, () 
 
   test("UTCID02 should leave out a failed answer and the question it failed on", async ({ backendApi, team }) => {
     const conversation = await backendApi.createConversation(team.owner);
-    const failed = await askAgentForAnswer(backendApi, team.owner, conversation.id, `Hỏi 1 ${FAKE_ERROR_MARKER}`);
+    const failed = await askAgentForAnswer(
+      backendApi,
+      team.owner,
+      conversation.id,
+      format(inputs.failingQuestion, { marker: FAKE_ERROR_MARKER }),
+    );
     expect(failed.turn.error).toBeTruthy();
 
-    const answer = await askAgentForAnswer(backendApi, team.owner, conversation.id, "Hỏi 1 lại");
+    const answer = await askAgentForAnswer(backendApi, team.owner, conversation.id, inputs.retryQuestion);
 
     expect(answer.turn.text.startsWith(messages.buildAgentHistory.firstQuestion)).toBe(true);
   });
@@ -58,7 +65,7 @@ test.describe("BuildAgentHistory", { tag: ["@lab2", "@BuildAgentHistory"] }, () 
   test("UTCID06 should keep every turn while the conversation stays under 40 turns", async ({ backendApi, team }) => {
     test.info().annotations.push({
       type: "approximation",
-      description: "Qua API, câu hỏi thứ 20 gửi kèm 39 lượt (19 cặp hỏi đáp và câu hỏi mới) thay cho đúng 40 lượt như ca gốc.",
+      description: inputs.turnCountChange,
     });
     const conversation = await backendApi.createConversation(team.owner);
 

@@ -8,6 +8,7 @@ from sqlalchemy import and_, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.ws import models as m
+from app.ws.markdown_excerpt import is_rendered_text
 from app.ws.realtime import broker, channel_topic, user_topic, workspace_topic
 
 
@@ -78,13 +79,17 @@ def speaker_label(s: Session, msg: m.Message) -> str:
 
 def segment_speaker(s: Session, workspace_id: str, seg: dict) -> str:
     """Speaker of one passage of a "Highlight cho agent": a card keeps the speaker it was posted with, plus
-    "(đã rời)" once that person left (flow §14)."""
+    "(đã rời)" once that person left (flow §14) and "(<tên> đã chỉnh)" when the words were rewritten (flow §6)."""
     if seg.get("speaker"):
         left = seg.get("authorUserId") and has_left(s, workspace_id, seg["authorUserId"])
-        return seg["speaker"] + (f" · {base_name(s, seg['authorUserId'], workspace_id)}{LEFT_SUFFIX}" if left else "")
-    if seg.get("authorKind") == "agent":
-        return agent_label(s, seg["authorUserId"], seg.get("authorModel"), workspace_id)
-    return name_of(s, seg["authorUserId"], workspace_id)
+        label = seg["speaker"] + (f" · {base_name(s, seg['authorUserId'], workspace_id)}{LEFT_SUFFIX}" if left else "")
+    elif seg.get("authorKind") == "agent":
+        label = agent_label(s, seg["authorUserId"], seg.get("authorModel"), workspace_id)
+    else:
+        label = name_of(s, seg["authorUserId"], workspace_id)
+    if seg.get("edited"):
+        return speaker_with_status(label, name_of(s, seg["editorId"], workspace_id), {"edited": True})
+    return label
 
 
 def highlight_speaker(s: Session, h: m.Highlight) -> str:
@@ -389,10 +394,16 @@ def message_out(s: Session, msg: m.Message) -> dict:
         parent = s.get(m.Message, msg.reply_to_id)
         if parent:
             out["replyTo"] = {"id": parent.id, "speaker": speaker_label(s, parent), "text": parent.text[:140]}
+            if parent.deleted_at:
+                out["replyTo"]["isDeleted"] = True
     if msg.attachment:
         out["attachment"] = msg.attachment
     if msg.cards:
         out["cards"] = [card_out(s, c, msg.workspace_id) for c in msg.cards]
+    if msg.edited_at:
+        out["isEdited"] = True
+    if msg.deleted_at:
+        out["isDeleted"] = True
     return out
 
 
@@ -451,7 +462,7 @@ def same_words(passage: str, source: str) -> bool:
     """A highlighted passage comes from its source when its characters appear there in the same order, ignoring
     whitespace and Markdown markup (what a selection on screen loses or adds). No character can be added or changed."""
     squeeze = lambda t: "".join(plain(t).split())  # noqa: E731
-    return norm(passage) in norm(source) or squeeze(passage) in squeeze(source)
+    return norm(passage) in norm(source) or squeeze(passage) in squeeze(source) or is_rendered_text(passage, source)
 
 
 def plain(text: str) -> str:
@@ -546,7 +557,8 @@ def is_channel_summary(msg: m.Message) -> bool:
 
 def is_own(msg: m.Message, user_id: str) -> bool:
     """Messages already in the user's agent context, which therefore cannot be highlighted (flow §10)."""
-    return msg.sender_kind != "system" and msg.sender_id == user_id and not is_channel_summary(msg)
+    return (msg.sender_kind != "system" and msg.sender_id == user_id and not msg.deleted_at
+            and not is_channel_summary(msg))
 
 
 def board_item_out(s: Session, it: m.BoardItem) -> dict:
@@ -602,7 +614,7 @@ def channels_with_unread(s: Session, members: list[m.Member]) -> dict[str, list[
               .outerjoin(m.ChannelRead, and_(m.ChannelRead.channel_id == m.Message.channel_id,
                                              m.ChannelRead.user_id == user_id))
               .where(m.Message.workspace_id.in_(workspace_ids), m.Message.sender_kind != "system",
-                     m.Message.sender_id != user_id,
+                     m.Message.sender_id != user_id, m.Message.deleted_at.is_(None),
                      or_(and_(m.ChannelRead.last_seq.is_not(None), m.Message.seq > m.ChannelRead.last_seq),
                          and_(m.ChannelRead.last_seq.is_(None), m.Message.at > m.Member.joined_at)))
               .subquery())

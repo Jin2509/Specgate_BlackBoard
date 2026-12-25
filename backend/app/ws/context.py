@@ -60,7 +60,8 @@ def message_words(s: Session, msg: m.Message) -> str:
 
 def own_query(ws_id: str, user_id: str):
     return (select(m.Message).where(m.Message.workspace_id == ws_id, m.Message.sender_id == user_id,
-                                    m.Message.sender_kind.in_(("human", "agent")))
+                                    m.Message.sender_kind.in_(("human", "agent")),
+                                    m.Message.deleted_at.is_(None))
             .order_by(m.Message.seq.desc()))
 
 

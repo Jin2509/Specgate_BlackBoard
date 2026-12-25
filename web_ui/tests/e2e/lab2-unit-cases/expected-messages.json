@@ -40,7 +40,7 @@
     "unknownCommand": "Không có lệnh {command}. Gõ /help để xem danh sách lệnh."
   },
   "createAgentHighlight": {
-    "textChanged": "Không sửa được chữ của {name}, chỉ cắt bớt ở hai đầu.",
+    "textChanged": "Đoạn bôi đen không khớp với tin của {name}. Bôi đen lại rồi lưu.",
     "ownMessage": "Agent đã tự đọc tin của bạn, không cần highlight.",
     "systemMessage": "Không highlight được tin của hệ thống.",
     "messageNotFound": "Không tìm thấy tin nhắn.",

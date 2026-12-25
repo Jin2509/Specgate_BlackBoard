@@ -1,14 +1,17 @@
 // Runs the Lab 2 unit test cases of ClassifyPassage (passage_status) through the labels of a saved private highlight.
+import caseInputs from "./case-inputs.json";
 import { askAgentForAnswer, expectSuccess, toPassageStatus, type PassageStatus, type Turn } from "./unit-case-api";
 import type { BackendApi, TestUser } from "../fixtures/backend-api";
 import { expect, test } from "../fixtures/test";
+
+const inputs = caseInputs.classifyPassage;
 
 // A private highlight reports passage_status(source, original, text) as edited, partial, cutStart and cutEnd.
 // The source is the turn the passage came from: the user's question when the case needs an exact source,
 // the agent's answer (which quotes the question) when the case needs an edited passage, since only the agent's
 // words can be marked as edited.
-const SOURCE = "SQLite đủ cho đồ án. Postgres cần khi triển khai. Nên chạy thêm 40 tác vụ.";
-const MIDDLE_SENTENCE = "Postgres cần khi triển khai.";
+const SOURCE = inputs.source;
+const MIDDLE_SENTENCE = inputs.middleSentence;
 
 interface SavedPrivateHighlight extends PassageStatus {
   id: string;
@@ -67,19 +70,19 @@ test.describe("ClassifyPassage", { tag: ["@lab2", "@ClassifyPassage"] }, () => {
   });
 
   test("UTCID03 should report a passage cut mid-sentence as partial", async ({ backendApi, team }) => {
-    expect(await classifyQuestionPassage(backendApi, team.owner, SOURCE, "Postgres cần khi")).toEqual(
+    expect(await classifyQuestionPassage(backendApi, team.owner, SOURCE, inputs.cutSentence)).toEqual(
       status(false, true, true, true),
     );
   });
 
   test("UTCID04 should ignore extra spaces and a line break", async ({ backendApi, team }) => {
-    expect(await classifyQuestionPassage(backendApi, team.owner, SOURCE, "Postgres   cần khi\ntriển khai.")).toEqual(
+    expect(await classifyQuestionPassage(backendApi, team.owner, SOURCE, inputs.respacedSentence)).toEqual(
       status(false, false, true, true),
     );
   });
 
   test("UTCID05 should ignore bold Markdown in the source", async ({ backendApi, team }) => {
-    const boldSource = "SQLite đủ cho đồ án. **Postgres** cần khi triển khai. Nên chạy thêm 40 tác vụ.";
+    const boldSource = inputs.boldSource;
 
     expect(await classifyQuestionPassage(backendApi, team.owner, boldSource, MIDDLE_SENTENCE)).toEqual(
       status(false, false, true, true),
@@ -87,28 +90,24 @@ test.describe("ClassifyPassage", { tag: ["@lab2", "@ClassifyPassage"] }, () => {
   });
 
   test("UTCID06 should report a changed word as edited", async ({ backendApi, team }) => {
-    expect(await classifyEditedAnswerPassage(backendApi, team.owner, "Postgres cần khi demo.")).toEqual(
+    expect(await classifyEditedAnswerPassage(backendApi, team.owner, inputs.editedSentence)).toEqual(
       status(true, false, false, false),
     );
   });
 
   test("UTCID07 should report a word deleted in the middle as edited", async ({ backendApi, team }) => {
-    expect(await classifyEditedAnswerPassage(backendApi, team.owner, "SQLite cho đồ án.")).toEqual(
+    expect(await classifyEditedAnswerPassage(backendApi, team.owner, inputs.shortenedSentence)).toEqual(
       status(true, false, false, false),
     );
   });
 
   test("UTCID08 should stop at the end of a line without calling it partial", async ({ backendApi, team }) => {
-    expect(
-      await classifyQuestionPassage(backendApi, team.owner, "Ý 1: dùng SQLite\nÝ 2: dùng Postgres", "Ý 1: dùng SQLite"),
-    ).toEqual(status(false, false, false, true));
+    expect(await classifyQuestionPassage(backendApi, team.owner, inputs.twoLineSource, inputs.firstLine)).toEqual(
+      status(false, false, false, true),
+    );
   });
 
   test("UTCID09 should fall back to the first saved text when there is no source", () => {
-    test.skip(
-      true,
-      "Không tạo được qua API: highlight lấy từ hội thoại luôn lưu câu gốc; highlight không có câu gốc chỉ sinh ra từ " +
-        'bản "Tóm tắt tin cũ", với chữ do agent giả viết, nên không dựng được bản lưu "Đủ dùng cho đồ án." của ca này.',
-    );
+    test.skip(true, inputs.missingSourceReason);
   });
 });

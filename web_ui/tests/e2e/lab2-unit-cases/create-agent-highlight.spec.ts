@@ -1,13 +1,16 @@
 // Runs the Lab 2 unit test cases of CreateAgentHighlight (add_highlight) through POST .../channels/chung/highlights.
 import { format } from "@/lib/i18n";
 
+import caseInputs from "./case-inputs.json";
 import messages from "./expected-messages.json";
 import { createOwnMessage, expectApiError, expectSuccess } from "./unit-case-api";
 import type { BackendApi, ChannelMessage, TestUser, TestWorkspace } from "../fixtures/backend-api";
 import { expect, test } from "../fixtures/test";
 
+const inputs = caseInputs.createAgentHighlight;
+
 const AGENT_HIGHLIGHTS_MAX = 30;
-const LONG_MESSAGE = "Nên dùng SQLite. Postgres để sau.";
+const LONG_MESSAGE = inputs.longMessage;
 
 interface Segment {
   messageId: string;
@@ -28,7 +31,7 @@ interface ChannelSetup {
 
 async function prepareChannel(backendApi: BackendApi, owner: TestUser, member: TestUser, workspace: TestWorkspace) {
   const longMessage = await createOwnMessage(backendApi, member, workspace, LONG_MESSAGE);
-  const lanMessage = await createOwnMessage(backendApi, owner, workspace, "Mình thấy ổn.");
+  const lanMessage = await createOwnMessage(backendApi, owner, workspace, inputs.ownMessage);
   const helpReply = await backendApi.createMessage(member, workspace, "/help");
   return { longMessage, lanMessage, systemMessage: helpReply[1] } satisfies ChannelSetup;
 }
@@ -62,12 +65,12 @@ test.describe("CreateAgentHighlight", { tag: ["@lab2", "@CreateAgentHighlight"] 
 
     const highlight = await expectSuccess<SavedHighlight>(
       await createHighlight(backendApi, team.owner, team.workspace, [
-        { messageId: lanMessage.id, text: "Mình thấy ổn." },
-        { messageId: longMessage.id, text: "Postgres để sau." },
+        { messageId: lanMessage.id, text: inputs.ownMessage },
+        { messageId: longMessage.id, text: inputs.secondSentence },
       ]),
     );
 
-    expect(highlight.text).toBe("Postgres để sau.");
+    expect(highlight.text).toBe(inputs.secondSentence);
     expect(highlight.skippedMessageIds).toEqual([lanMessage.id]);
   });
 
@@ -75,7 +78,7 @@ test.describe("CreateAgentHighlight", { tag: ["@lab2", "@CreateAgentHighlight"] 
     const { longMessage } = await prepareChannel(backendApi, team.owner, team.member, team.workspace);
 
     const response = await createHighlight(backendApi, team.owner, team.workspace, [
-      { messageId: longMessage.id, text: "Nên dùng MySQL." },
+      { messageId: longMessage.id, text: inputs.foreignSentence },
     ]);
 
     await expectApiError(
@@ -90,7 +93,7 @@ test.describe("CreateAgentHighlight", { tag: ["@lab2", "@CreateAgentHighlight"] 
     const { lanMessage } = await prepareChannel(backendApi, team.owner, team.member, team.workspace);
 
     const response = await createHighlight(backendApi, team.owner, team.workspace, [
-      { messageId: lanMessage.id, text: "Mình thấy ổn." },
+      { messageId: lanMessage.id, text: inputs.ownMessage },
     ]);
 
     await expectApiError(response, 400, "OWN_MESSAGE", messages.createAgentHighlight.ownMessage);
@@ -100,7 +103,7 @@ test.describe("CreateAgentHighlight", { tag: ["@lab2", "@CreateAgentHighlight"] 
     const { systemMessage } = await prepareChannel(backendApi, team.owner, team.member, team.workspace);
 
     const response = await createHighlight(backendApi, team.owner, team.workspace, [
-      { messageId: systemMessage.id, text: "Các lệnh:" },
+      { messageId: systemMessage.id, text: inputs.commandListStart },
     ]);
 
     await expectApiError(response, 400, "SYSTEM_MESSAGE", messages.createAgentHighlight.systemMessage);
@@ -120,7 +123,7 @@ test.describe("CreateAgentHighlight", { tag: ["@lab2", "@CreateAgentHighlight"] 
 
   test("UTCID07 should save the 30th highlight", async ({ backendApi, team }) => {
     const { longMessage } = await prepareChannel(backendApi, team.owner, team.member, team.workspace);
-    const segment = { messageId: longMessage.id, text: "Nên dùng SQLite." };
+    const segment = { messageId: longMessage.id, text: inputs.firstSentence };
     await fillHighlights(backendApi, team.owner, team.workspace, segment, AGENT_HIGHLIGHTS_MAX - 1);
 
     const response = await createHighlight(backendApi, team.owner, team.workspace, [segment]);
@@ -130,7 +133,7 @@ test.describe("CreateAgentHighlight", { tag: ["@lab2", "@CreateAgentHighlight"] 
 
   test("UTCID08 should refuse a 31st highlight", async ({ backendApi, team }) => {
     const { longMessage } = await prepareChannel(backendApi, team.owner, team.member, team.workspace);
-    const segment = { messageId: longMessage.id, text: "Nên dùng SQLite." };
+    const segment = { messageId: longMessage.id, text: inputs.firstSentence };
     await fillHighlights(backendApi, team.owner, team.workspace, segment, AGENT_HIGHLIGHTS_MAX);
 
     const response = await createHighlight(backendApi, team.owner, team.workspace, [segment]);

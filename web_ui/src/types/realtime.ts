@@ -6,6 +6,7 @@ export type RealtimeStatus = "connecting" | "open" | "closed" | "unauthenticated
 export type RealtimeEvent =
   | { type: "realtime.connection.opened" }
   | { type: "channel.message.created"; message: Message }
+  | { type: "channel.message.updated"; message: Message }
   | { type: "channel.subscription.confirmed"; channelId: string; channelRef: string; lastSeq: number }
   | { type: "channel.subscription.refused"; channelId: string }
   | { type: "workspace.channel.updated"; workspaceId: string; channelId: string }

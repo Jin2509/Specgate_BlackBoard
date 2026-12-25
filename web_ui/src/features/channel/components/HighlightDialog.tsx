@@ -1,5 +1,5 @@
 "use client";
-// Lets the viewer trim or drop selected passages and add a private note before saving them for their agent.
+// Lets the viewer rewrite or drop selected passages and add a private note before saving them for their agent.
 import { Info, LoaderCircle, X } from "lucide-react";
 import { useState, useTransition } from "react";
 
@@ -11,13 +11,14 @@ import { Label } from "@/components/ui/Label";
 import { Textarea } from "@/components/ui/Textarea";
 import { format, t } from "@/lib/i18n";
 import type { HighlightLabel } from "@/types/highlight";
-import { toEllipsizedText, toExcerpt } from "@/utils/excerpt";
+import { toEllipsizedText, toExcerpt, toPassageStatus } from "@/utils/excerpt";
 import { HIGHLIGHT_LABEL_META } from "@/utils/status-meta";
 
 import { createHighlight } from "../api/channel-actions";
 import { isNarrowing, type SelectedSegment } from "../utils/selection-segments";
 
 const NOTE_MAX_LENGTH = 1000;
+const PASSAGE_MAX_LENGTH = 5000;
 const LABELS: readonly HighlightLabel[] = ["important", "review"];
 
 export interface HighlightDraft {
@@ -71,7 +72,7 @@ function DraftForm({
   const keptSegments = otherSegments
     .map((segment, index) => ({ segment, index, text: texts[index] }))
     .filter((kept) => !removedIndexes.includes(kept.index));
-  const hasInvalidEdit = keptSegments.some((kept) => !isNarrowing(kept.segment.text, kept.text));
+  const hasEmptyPassage = keptSegments.some((kept) => !kept.text.trim());
 
   function handleSave() {
     startTransition(async () => {
@@ -84,6 +85,7 @@ function DraftForm({
           part: kept.segment.part,
           turn: kept.segment.turn ?? null,
           text: kept.text,
+          original: kept.segment.text,
         })),
         label,
         note: note.trim() || undefined,
@@ -102,7 +104,11 @@ function DraftForm({
       <ul className="max-h-[45vh] space-y-2.5 overflow-y-auto">
         {otherSegments.map((segment, index) => {
           if (removedIndexes.includes(index)) return null;
-          const cut = toExcerpt(segment.source, texts[index]);
+          const text = texts[index];
+          // A trimmed selection counts as verbatim even when the source Markdown cannot be matched here.
+          const status = isNarrowing(segment.text, text)
+            ? { edited: false, ...toExcerpt(segment.source, text) }
+            : toPassageStatus(segment.source, segment.text, text);
           const isRelayed = segment.speaker.startsWith(t.channel.relayedPrefix);
           return (
             <li key={index} className="rounded-md bg-muted p-2">
@@ -110,7 +116,8 @@ function DraftForm({
                 <span className="font-semibold text-foreground">{segment.speaker}</span>
                 <span className="text-subtle">
                   {isRelayed ? t.channel.verbWrote : t.channel.verbSaid}
-                  {cut.partial ? t.channel.partialTag : ""}
+                  {status.partial ? t.channel.partialTag : ""}
+                  {status.edited ? t.privateHighlights.editedByYou : ""}
                 </span>
                 <button
                   type="button"
@@ -124,17 +131,19 @@ function DraftForm({
               <Textarea
                 aria-label={format(t.channel.segmentOf, { speaker: segment.speaker })}
                 rows={2}
-                value={texts[index]}
+                maxLength={PASSAGE_MAX_LENGTH}
+                value={text}
                 onChange={(event) =>
-                  setTexts((current) => current.map((text, position) => (position === index ? event.target.value : text)))
+                  setTexts((current) => current.map((value, position) => (position === index ? event.target.value : value)))
                 }
               />
-              {!isNarrowing(segment.text, texts[index]) ? (
-                <p className="mt-1 text-xs text-destructive">{format(t.channel.narrowOnly, { speaker: segment.speaker })}</p>
+              {!text.trim() ? (
+                <p className="mt-1 text-xs text-destructive">{t.channel.emptyPassage}</p>
               ) : (
                 <p className="mt-1 text-xs text-subtle">
-                  {format(t.channel.agentReads, { text: toEllipsizedText(texts[index].trim(), cut) })}
-                  {cut.partial ? t.channel.agentReadsPartial : ""}
+                  {format(t.channel.agentReads, { text: toEllipsizedText(text.trim(), status) })}
+                  {status.partial ? t.channel.agentReadsPartial : ""}
+                  {status.edited ? t.channel.agentReadsEdited : ""}
                   {isRelayed ? t.channel.agentReadsRelayed : ""}.
                 </p>
               )}
@@ -178,7 +187,7 @@ function DraftForm({
         <Button variant="secondary" onClick={onClose}>
           {t.common.cancel}
         </Button>
-        <Button onClick={handleSave} disabled={isPending || keptSegments.length === 0 || hasInvalidEdit}>
+        <Button onClick={handleSave} disabled={isPending || keptSegments.length === 0 || hasEmptyPassage}>
           {isPending ? <LoaderCircle className="animate-spin" /> : null} {t.channel.saveHighlight}
         </Button>
       </DialogFooter>

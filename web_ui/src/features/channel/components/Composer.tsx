@@ -66,7 +66,7 @@ export function Composer({
   const [quoteIds, setQuoteIds] = useState<string[]>([]);
   const [isPickerOpen, setIsPickerOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
   /** The send waiting for the person to accept that the idea cannot be undone. */
   const [pendingIdea, setPendingIdea] = useState<{ form: HTMLFormElement; submitter: HTMLElement | null } | null>(null);
   const isIdeaAccepted = useRef(false);
@@ -132,8 +132,18 @@ export function Composer({
     setPendingIdea({ form: event.currentTarget, submitter: (event.nativeEvent as SubmitEvent).submitter });
   }
 
-  function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
-    if (!trigger || items.length === 0) return;
+  function submitOnEnter(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (event.key !== "Enter") return;
+    event.preventDefault();
+    // The Enter that confirms a word in Telex or VNI must not send the message.
+    if (isImeComposing(event.nativeEvent) || !canSend || isPending) return;
+    event.currentTarget.form?.requestSubmit();
+  }
+
+  function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+    // Shift+Enter always starts a new line, also while suggestions are open.
+    if (event.key === "Enter" && event.shiftKey) return;
+    if (!trigger || items.length === 0) return submitOnEnter(event);
     if (event.key === "ArrowDown") {
       event.preventDefault();
       setActiveIndex((index) => (index + 1) % items.length);
@@ -229,10 +239,11 @@ export function Composer({
             ))}
           </ul>
         ) : null}
-        <div className="flex items-center gap-1 pr-2 pl-3">
-          <input
+        <div className="flex items-end gap-1 pr-2 pl-3">
+          <textarea
             ref={inputRef}
             name="text"
+            rows={1}
             value={value}
             onChange={(event) => {
               updateValue(event.target.value);
@@ -242,28 +253,30 @@ export function Composer({
             placeholder={
               quoteIds.length ? t.channel.placeholderWithQuotes : format(t.channel.placeholder, { channel: channelName })
             }
-            className="h-11 min-w-0 flex-1 bg-transparent text-[0.9375rem] text-foreground outline-none placeholder:text-subtle"
+            className="block field-sizing-content max-h-48 min-h-11 min-w-0 flex-1 resize-none scrollbar-thin overflow-y-auto bg-transparent py-2.75 text-[0.9375rem] leading-5.5 text-foreground outline-none placeholder:text-subtle"
             aria-label={t.channel.messageLabel}
             autoComplete="off"
           />
-          <ChannelDocumentButton workspaceId={workspaceId} channelId={channelId} />
-          <ComposerButton label={t.channel.insertHighlight} onClick={() => setIsPickerOpen((isOpen) => !isOpen)}>
-            <Highlighter className="size-5" />
-          </ComposerButton>
-          <ComposerButton label={t.channel.mentionPerson} onClick={() => appendTrigger("@")}>
-            <AtSign className="size-5" />
-          </ComposerButton>
-          <ComposerButton label={t.channel.useCommand} onClick={() => appendTrigger("/")}>
-            <SquareSlash className="size-5" />
-          </ComposerButton>
-          <ComposerButton
-            label={t.common.send}
-            type="submit"
-            isDisabled={!canSend || isPending}
-            className={canSend ? "text-primary" : "opacity-40"}
-          >
-            {isPending ? <LoaderCircle className="size-5 animate-spin" /> : <SendHorizontal className="size-5" />}
-          </ComposerButton>
+          <div className="flex h-11 shrink-0 items-center gap-1">
+            <ChannelDocumentButton workspaceId={workspaceId} channelId={channelId} />
+            <ComposerButton label={t.channel.insertHighlight} onClick={() => setIsPickerOpen((isOpen) => !isOpen)}>
+              <Highlighter className="size-5" />
+            </ComposerButton>
+            <ComposerButton label={t.channel.mentionPerson} onClick={() => appendTrigger("@")}>
+              <AtSign className="size-5" />
+            </ComposerButton>
+            <ComposerButton label={t.channel.useCommand} onClick={() => appendTrigger("/")}>
+              <SquareSlash className="size-5" />
+            </ComposerButton>
+            <ComposerButton
+              label={t.common.send}
+              type="submit"
+              isDisabled={!canSend || isPending}
+              className={canSend ? "text-primary" : "opacity-40"}
+            >
+              {isPending ? <LoaderCircle className="size-5 animate-spin" /> : <SendHorizontal className="size-5" />}
+            </ComposerButton>
+          </div>
         </div>
       </div>
       {state.code === ALREADY_SENT_CODE && quoteIds.length ? (

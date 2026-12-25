@@ -1,12 +1,15 @@
 // Covers the Lab 1 Summary-9 case: the owner's /summarize posts an unfiltered summary and the board lists it.
 import { format, t } from "@/lib/i18n";
+import flowInputs from "@e2e/fixtures/flow-inputs.json";
 import { expect, test } from "@e2e/fixtures/test";
 
-const DISCUSSION = "Nên chọn đề tài kiểm thử hộp đen cho ứng dụng đặt vé";
+const inputs = flowInputs.channelSummary;
+
+const DISCUSSION = inputs.discussion;
 const SUMMARY_EXCERPT_LENGTH = 40;
 
 test(
-  "should post the channel summary by the owner's agent and list it under Tóm tắt kênh on the board",
+  "should post the channel summary by the owner's agent and list it under the channel summary section of the board",
   {
     tag: "@Summary-9",
   },

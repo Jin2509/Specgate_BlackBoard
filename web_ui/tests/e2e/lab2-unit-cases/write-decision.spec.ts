@@ -1,14 +1,17 @@
 // Runs the Lab 2 unit test cases of WriteDecision (write_decision) through POST /workspaces/{id}/board/decisions.
 import { format } from "@/lib/i18n";
 
+import caseInputs from "./case-inputs.json";
 import messages from "./expected-messages.json";
 import { createOwnMessage, expectApiError, expectSuccess, type BoardItem } from "./unit-case-api";
 import type { BackendApi, TestUser, TestWorkspace } from "../fixtures/backend-api";
 import { expect, test } from "../fixtures/test";
 
+const inputs = caseInputs.writeDecision;
+
 const SOURCES_MAX = 20;
-const BODY = "Dùng SQLite cho bản demo";
-const REASON = "Nhẹ, đủ cho đồ án";
+const BODY = inputs.body;
+const REASON = inputs.reason;
 
 function writeDecision(
   backendApi: BackendApi,
@@ -27,7 +30,7 @@ async function createMessages(
 ): Promise<string[]> {
   const ids: string[] = [];
   for (let index = 1; index <= count; index += 1) {
-    ids.push((await createOwnMessage(backendApi, user, workspace, `Tin ${index} của Long`)).id);
+    ids.push((await createOwnMessage(backendApi, user, workspace, format(inputs.numberedMessage, { index: index }))).id);
   }
   return ids;
 }
@@ -49,8 +52,8 @@ test.describe("WriteDecision", { tag: ["@lab2", "@WriteDecision"] }, () => {
   });
 
   test("UTCID02 should credit each speaker once and link the first source message", async ({ backendApi, team }) => {
-    const longMessage = await createOwnMessage(backendApi, team.member, team.workspace, "Nên dùng SQLite");
-    const lanMessage = await createOwnMessage(backendApi, team.owner, team.workspace, "Đồng ý, nhẹ hơn");
+    const longMessage = await createOwnMessage(backendApi, team.member, team.workspace, inputs.firstMessage);
+    const lanMessage = await createOwnMessage(backendApi, team.owner, team.workspace, inputs.secondMessage);
 
     const item = await expectSuccess<BoardItem>(
       await writeDecision(backendApi, team.owner, team.workspace, {
@@ -63,7 +66,7 @@ test.describe("WriteDecision", { tag: ["@lab2", "@WriteDecision"] }, () => {
     expect(item.authorName).toBe(
       format(messages.writeDecision.rewrittenFrom, {
         owner: team.owner.displayName,
-        source: `${team.member.displayName} và ${team.owner.displayName}`,
+        source: format(inputs.twoSenders, { first: team.member.displayName, second: team.owner.displayName }),
       }),
     );
     expect(item.source.messageId).toBe(longMessage.id);
@@ -114,7 +117,7 @@ test.describe("WriteDecision", { tag: ["@lab2", "@WriteDecision"] }, () => {
   });
 
   test("UTCID08 should refuse a message of another workspace", async ({ backendApi, team }) => {
-    const otherWorkspace = await backendApi.createWorkspace(team.owner, { name: "Workspace khác" });
+    const otherWorkspace = await backendApi.createWorkspace(team.owner, { name: inputs.otherWorkspaceName });
     const otherMessage = await createOwnMessage(backendApi, team.owner, otherWorkspace, "Tin T9");
 
     const response = await writeDecision(backendApi, team.owner, team.workspace, {

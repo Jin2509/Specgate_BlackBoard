@@ -1,24 +1,30 @@
 "use client";
 // Renders one channel message (a person's words with cards, or a system line), with the viewer's chalk marks.
-import { CornerDownRight, Info, PenLine, Reply } from "lucide-react";
+import { CornerDownRight, Info, Pencil, PenLine, Reply } from "lucide-react";
+import { useState } from "react";
 
 import { ActorAvatar } from "@/components/ActorAvatar";
 import { AiTag } from "@/components/AiTag";
-import { MarkedText } from "@/components/MarkedText";
 import { format, t } from "@/lib/i18n";
 import type { Message } from "@/types/message";
 import { toAvatarColor } from "@/utils/avatar-color";
 import { toClock } from "@/utils/date-format";
 
+import { DeleteMessageButton } from "./DeleteMessageButton";
 import { MessageAttachment } from "./MessageAttachment";
+import { MessageBody } from "./MessageBody";
 import { MessageCards } from "./MessageCards";
+import { MessageEditor } from "./MessageEditor";
 import { MessageSegment } from "./MessageSegment";
 import { setDecisionDraft } from "../stores/decision-draft-store";
 import { setReplyTarget } from "../stores/reply-target-store";
+import { isCommandText } from "../utils/commands";
 
 const REPLY_FLASH_MS = 1600;
-const HOVER_ACTION_CLASS =
-  "absolute top-1 rounded p-1 text-subtle opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 hover:bg-hover hover:text-foreground focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
+const TOOLBAR_CLASS =
+  "absolute -top-2 right-2 z-10 flex flex-row-reverse rounded-md border border-border bg-card p-0.5 opacity-0 shadow-sm transition-opacity group-focus-within:opacity-100 group-hover:opacity-100";
+const ACTION_CLASS =
+  "rounded p-1 text-subtle hover:bg-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
 
 /** Whether the message is already in the viewer's agent context; a channel summary (/summarize) is not. */
 export function isOwnMessage(message: Pick<Message, "senderKind" | "senderId" | "attachment">, viewerId: string): boolean {
@@ -59,6 +65,7 @@ export function MessageItem({
   isViewerOwner?: boolean;
   marks?: string[];
 }) {
+  const [isEditing, setIsEditing] = useState(false);
   const isOwn = isOwnMessage(message, viewerId);
   const cards = message.cards ?? [];
 
@@ -90,6 +97,9 @@ export function MessageItem({
   const isChannelSummary = message.attachment?.type === "summary";
   const owner = message.sender;
   const ownerTint = toAvatarColor(owner?.color);
+  const hasWords = message.body.length > 0;
+  const isSender = message.senderId === viewerId && !message.isDeleted;
+  const canEdit = isSender && !isAgent && hasWords && !message.attachment && !isCommandText(message.text);
 
   return (
     <article
@@ -106,44 +116,60 @@ export function MessageItem({
         title={toNameTitle(message)}
         className="absolute left-4 mt-0.5"
       />
-      {message.body.length > 0 ? (
-        <button
-          type="button"
-          aria-label={t.channel.replyAction}
-          title={t.channel.replyAction}
-          onClick={() =>
-            setReplyTarget({
-              channelId: message.channelId,
-              id: message.id,
-              speaker: message.senderName,
-              text: message.body.map((segment) => segment.v).join(" "),
-            })
-          }
-          className={`${HOVER_ACTION_CLASS} right-2`}
-        >
-          <Reply className="size-4" />
-        </button>
-      ) : null}
-      {isViewerOwner && message.body.length > 0 ? (
-        <button
-          type="button"
-          aria-label={t.channel.rewriteAsDecision}
-          title={t.channel.rewriteAsDecision}
-          onClick={() =>
-            setDecisionDraft([
-              {
-                messageId: message.id,
-                speaker: message.senderName,
-                text: message.body.map((segment) => segment.v).join(" "),
-              },
-            ])
-          }
-          className={`${HOVER_ACTION_CLASS} right-9`}
-        >
-          <PenLine className="size-4" />
-        </button>
-      ) : null}
-      {message.replyTo ? (
+      {isEditing || !(hasWords || isSender) ? null : (
+        <div className={TOOLBAR_CLASS} data-no-select>
+          {hasWords ? (
+            <button
+              type="button"
+              aria-label={t.channel.replyAction}
+              title={t.channel.replyAction}
+              onClick={() =>
+                setReplyTarget({
+                  channelId: message.channelId,
+                  id: message.id,
+                  speaker: message.senderName,
+                  text: message.body.map((segment) => segment.v).join(" "),
+                })
+              }
+              className={ACTION_CLASS}
+            >
+              <Reply className="size-4" />
+            </button>
+          ) : null}
+          {isViewerOwner && hasWords ? (
+            <button
+              type="button"
+              aria-label={t.channel.rewriteAsDecision}
+              title={t.channel.rewriteAsDecision}
+              onClick={() =>
+                setDecisionDraft([
+                  {
+                    messageId: message.id,
+                    speaker: message.senderName,
+                    text: message.body.map((segment) => segment.v).join(" "),
+                  },
+                ])
+              }
+              className={ACTION_CLASS}
+            >
+              <PenLine className="size-4" />
+            </button>
+          ) : null}
+          {canEdit ? (
+            <button
+              type="button"
+              aria-label={t.channel.editMessage}
+              title={t.channel.editMessage}
+              onClick={() => setIsEditing(true)}
+              className={ACTION_CLASS}
+            >
+              <Pencil className="size-4" />
+            </button>
+          ) : null}
+          {isSender ? <DeleteMessageButton message={message} className={ACTION_CLASS} /> : null}
+        </div>
+      )}
+      {message.replyTo && !message.isDeleted ? (
         <button
           type="button"
           data-no-select
@@ -153,7 +179,10 @@ export function MessageItem({
         >
           <CornerDownRight className="size-3 shrink-0" />
           <span className="truncate">
-            {format(t.channel.replyTo, { speaker: message.replyTo.speaker, text: message.replyTo.text })}
+            {format(t.channel.replyTo, {
+              speaker: message.replyTo.speaker,
+              text: message.replyTo.isDeleted ? t.channel.deletedMessage : message.replyTo.text,
+            })}
           </span>
         </button>
       ) : null}
@@ -179,20 +208,23 @@ export function MessageItem({
         <time dateTime={message.at} className="text-xs text-subtle">
           {toClock(message.at)}
         </time>
+        {message.isEdited && !message.isDeleted ? <span className="text-xs text-subtle">{t.channel.editedTag}</span> : null}
       </header>
 
-      {message.body.length > 0 ? (
-        <p data-part-body className="text-[0.9375rem] leading-[1.375rem] whitespace-pre-line text-foreground">
-          {message.body.map((segment, index) =>
-            segment.t === "text" ? (
-              <span key={index}>
-                <MarkedText text={segment.v} marks={marks} />
-              </span>
-            ) : (
-              <MessageSegment key={index} segment={segment} />
-            ),
-          )}
+      {message.isDeleted ? (
+        <p className="text-[0.875rem] text-subtle italic" data-no-select>
+          {t.channel.deletedMessage}
         </p>
+      ) : null}
+      {isEditing && !message.isDeleted ? (
+        <MessageEditor message={message} onClose={() => setIsEditing(false)} />
+      ) : hasWords ? (
+        <MessageBody
+          text={message.text}
+          segments={message.body}
+          marks={marks}
+          className={isAgent ? "prose-chat-reply" : "prose-chat-message"}
+        />
       ) : null}
 
       {cards.length ? <MessageCards cards={cards} ownerColor={owner?.color} /> : null}

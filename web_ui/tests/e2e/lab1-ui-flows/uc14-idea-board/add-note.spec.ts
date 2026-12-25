@@ -1,8 +1,11 @@
-// Covers the Lab 1 IdeaBoard-3 case that had no test: adding a note with the "Thêm ý" button.
+// Covers the Lab 1 IdeaBoard-3 case that had no test: adding a note with the add-idea button.
 import { format, t } from "@/lib/i18n";
+import flowInputs from "@e2e/fixtures/flow-inputs.json";
 import { expect, test } from "@e2e/fixtures/test";
 
-const NOTE = "Nộp đồ án trước 20/12";
+const inputs = flowInputs.addNote;
+
+const NOTE = inputs.note;
 
 test(
   "should add a note from the board button into the notes section, outside the idea columns",
@@ -12,8 +15,7 @@ test(
   async ({ page, team, signIn }) => {
     test.info().annotations.push({
       type: "changed-requirement",
-      description:
-        'Lab 1 ghi "không nằm ở cột Đề xuất"; từ commit f6d1944 bảng chỉ còn ba cột, nên bài kiểm ghi chú không nằm ở cột nào.',
+      description: inputs.changedRequirement,
     });
     await signIn(page, team.owner);
     await page.goto(`/w/${team.workspace.id}/board`);
@@ -29,7 +31,7 @@ test(
     await expect(dialog).toBeHidden();
     await expect(page.getByText(format(t.board.pageMeta, { ideas: 0, notes: 1 }))).toBeVisible();
     await expect(page.getByText(NOTE)).toHaveCount(1);
-    for (const column of ["Đang bàn", "Đã chốt", "Đã loại"]) {
+    for (const column of [inputs.discussingColumn, inputs.decidedColumn, inputs.rejectedColumn]) {
       await expect(page.getByRole("region", { name: column }).getByText(NOTE)).toHaveCount(0);
     }
   },

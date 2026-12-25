@@ -1,0 +1,112 @@
+# The team's conversation, one block per use case. Facts and defect codes follow docs/DEFECT_LIST.md.
+# Speaker "O" is the owner, "A", "B" and "C" the members; a trailing ">" replies to the message just before.
+# "{O}", "{A}" and "{B}" become the names those accounts have in the workspace.
+
+# A line starting with one of these opens a new morning or evening of conversation.
+SESSION_OPENERS = ("UC01", "UC03", "UC05", "UC07", "UC09", "UC11", "UC13", "UC15", "UC17", "UC19",
+                   "Trước khi gom", "Với bài chập chờn", "TF-24", "Giảng viên", "Cảm ơn cả nhóm")
+
+PLANNING = [
+    ("O", "Chào cả nhóm. Đây là không gian cho phần **kiểm thử** đồ án BlackBoard: kế hoạch, ca kiểm thử, lỗi và quyết định."),
+    ("O", "Phạm vi đợt này là UC01 đến UC19. Mỗi use case cần luồng chính, luồng ngoại lệ và ít nhất một ca biên."),
+    ("A", "Mình nhận phần hộp đen: phân vùng tương đương, giá trị biên và bảng quyết định."),
+    ("B", "Mình lo tự động hoá: Playwright cho giao diện, pytest cho API."),
+    ("C", "Mình làm unit test hộp trắng cho hàm tạo highlight cho agent, mục tiêu 100% độ phủ nhánh."),
+    ("O", "Thống nhất mức lỗi trước nhé: Nghiêm trọng, Cao, Trung bình, Thấp. Severity là mức ảnh hưởng, còn thứ tự sửa là priority."),
+    ("O", "Tiêu chí ra: không còn lỗi Nghiêm trọng đang mở, lỗi Cao phải có người phụ trách và hướng sửa."),
+]
+
+SIGN_IN_TO_SENDING = [
+    ("O", "UC01 đăng nhập: mã email hết hạn sau 10 phút và cho nhập sai tối đa 5 lần. Hai biên này mình muốn có ca riêng."),
+    ("A>", "Mình sẽ thử 9 phút 59 giây, đúng 10 phút và 10 phút 01 giây. Số lần sai thử lần 4, 5 và 6."),
+    ("B", "Test e2e không cần hộp thư thật: đặt MAIL_OUTBOX_DIR thì mã được ghi ra tệp để đọc lại."),
+    ("O", "Tốt. Đừng chờ 10 phút thật trong test tự động, hãy chỉnh đồng hồ."),
+    ("O", "UC02 Trang chủ: kiểm cả người chưa vào nhóm nào và người đang chờ duyệt, đó là hai phân vùng khác nhau."),
+    ("A", "Dấu báo tin chưa đọc mình kiểm bằng hai trình duyệt: một bên gửi, bên kia không tải lại trang."),
+    ("O>", "Nhớ thêm ca mở lại đúng workspace dùng gần nhất."),
+    ("O", "UC03 API key: chỉ được thấy 4 ký tự cuối sau khi lưu. Ai kiểm giúp cả nhật ký máy chủ?"),
+    ("B>", "Mình kiểm rồi: phản hồi và log không có key đầy đủ. Key sai thì không được lưu."),
+    ("A", "Phát hiện TF-28: xoá key xong mở lại hội thoại cũ thì bị đẩy về màn nhập key, dù API vẫn trả tin cũ. Mình ghi mức Trung bình."),
+    ("O", "Đồng ý Trung bình: không mất dữ liệu nhưng người dùng không đọc được lịch sử."),
+    ("O", "UC04 chat riêng là chức năng chính nên mình muốn thêm kiểm thử đoán lỗi: ngắt mạng đúng lúc bấm Gửi."),
+    ("B>", "Ra lỗi thật: TF-04, web báo lỗi nhưng xoá luôn câu hỏi khỏi ô soạn. Mình xếp mức Cao."),
+    ("B", "Thêm TF-05: tạo lại câu trả lời xong thì không quay về bản trước được, dù API lưu đủ hai bản."),
+    ("O", "@{B} đính kèm bài test vào Defect Log giúp mình, lỗi Cao phải tái hiện được trên CI."),
+    ("B>", "Cả hai đều đỏ trên máy và trên CI, mình ghi kèm mã TC-UC04-15 và TC-UC04-04."),
+    ("O", "UC05 highlight riêng có giới hạn 200. Theo giá trị biên thì cần ca ở 199, 200 và 201."),
+    ("A>", "Mình tạo dữ liệu bằng API cho nhanh, chỉ thao tác tay ở đúng cái thứ 200 và 201."),
+    ("O", "Lọc theo màu nữa: chọn hồng thì đoạn vàng phải biến mất."),
+    ("O", "UC06 ngữ cảnh nhóm: khi tin của mình quá 50 thì có nút tóm tắt tin cũ, khối dưới 5 tin giữ nguyên văn."),
+    ("C>", "Đây là hai biên rõ ràng: 50 và 51 tin, khối 4 và 5 tin. Mình viết ở mức API."),
+    ("A", "Rời nhóm khi hội thoại đang gắn nhóm thì agent không được đọc ngữ cảnh nữa, mình thêm một ca bảo mật."),
+    ("O", "Ca đó quan trọng, ưu tiên chạy sớm."),
+    ("O", "UC07 gửi highlight vào kênh: thẻ phải ghi đúng ai nói, có nhãn trích một phần hoặc đã chỉnh."),
+    ("A>", "Mình lập bảng quyết định: cắt giữa câu hay không, sửa chữ hay không, gửi lại đúng kênh hay không."),
+    ("O", "Nhớ cả cảnh báo khi đoạn được viết lúc agent đọc ngữ cảnh của nhóm khác."),
+    ("O", "UC08 tóm tắt cho nhóm: bản tóm tắt không được tự gửi, người dùng xem và sửa rồi mới gửi."),
+    ("C>", "Đính kèm tối đa 4 lượt gốc, mình thử 4 và 5 lượt."),
+    ("O", "UC09 tạo workspace: thiếu tên hoặc đề bài, trùng tên, và workspace thứ 11 đều phải bị từ chối."),
+    ("A>", "Tên 80 ký tự được, 81 ký tự mình kỳ vọng báo lỗi chứ không âm thầm cắt."),
+    ("O", "Đúng. Nếu máy chủ cắt mà không báo thì ghi vào Defect Log."),
+]
+
+JOINING_TO_MCP = [
+    ("O", "UC10 xin vào nhóm: mã gồm 7 ký tự, gõ chữ thường kèm gạch nối vẫn phải nhận."),
+    ("A>", "Phân vùng của mình: đúng 7 ký tự, 6, 8, có ký tự lạ và mã đã bị đổi."),
+    ("O", "UC11 duyệt yêu cầu là kiểm thử chuyển trạng thái: chờ duyệt, đã duyệt, từ chối, đã huỷ."),
+    ("C>", "Mình thêm chuyển tiếp bị cấm: duyệt lại một yêu cầu đã xử lý phải bị từ chối."),
+    ("O", "UC12 nhắn tin: kiểm cả sửa và xoá tin, chỉ người gửi mới làm được."),
+    ("B>", "Playwright của mình đã có ca hai người cùng mở kênh, sửa tin ở bên này thì bên kia thấy đã chỉnh."),
+    ("O", "Thành viên gõ /decide phải bị từ chối kèm lý do, đừng quên ca đó."),
+    ("O", "UC13 highlight cho agent: không highlight tin của mình, tin hệ thống, hay đoạn đã đổi. Giới hạn 30."),
+    ("C>", "Hàm add_highlight có đủ các nhánh đó, mình đặt mỗi ca một UTCID để truy vết về nhánh."),
+    ("C", "Một mẹo cho cả nhóm: phủ hết câu lệnh chưa chắc đã phủ hết nhánh, nhất là if không có else."),
+    ("O", "UC14 bảng ý tưởng: chỉ chủ chốt hoặc loại, bắt buộc có lý do, ý còn việc dở thì không đưa về Đang bàn được."),
+    ("A>", "TF-26: /pin tin vừa có lời mình vừa có trích dẫn thì web hỏi ghim phần nào nhưng thiếu nút Ghim cả hai."),
+    ("O", "Gọi API thì ghim cả hai được, vậy lỗi nằm ở giao diện. Mức Trung bình."),
+    ("O", "UC15 bản tổng hợp: thử workspace chưa có ý nào, và kiểm mục Tóm tắt kênh sau khi gõ /summarize."),
+    ("B>", "Hai ca đó đều lỗi: TF-32 vẫn hiện bản tổng hợp rỗng, TF-33 không thấy bản tóm tắt ở Bảng ý tưởng."),
+    ("O", "UC16 phân công việc tối đa 3 cấp. Khoá việc và khoá cả bảng nên đưa vào bảng quyết định."),
+    ("A>", "Hai người cùng bấm Nhận việc một lúc thì người thứ hai phải được báo đã có người nhận."),
+    ("O", "UC17 mạng chập chờn: kiểm cả ngắt sớm ngay khi vừa mở kênh, không chỉ ngắt lúc trang đã ổn định."),
+    ("B>", "TF-29: ngắt ngay sau khi đăng ký kênh thì 3/3 lượt ra trang lỗi của trình duyệt. Đợi trang ổn định thì 3/3 lượt đạt."),
+    ("O", "Cùng một thao tác mà khác thời điểm ra kết quả khác, ghi rõ thời điểm vào bước tái hiện nhé."),
+    ("O", "UC18 token MCP: chỉ hiện một lần, thu hồi là mất hiệu lực ngay."),
+    ("B>", "21/21 bài UC18 đạt qua ba lượt chạy."),
+    ("O", "UC19 đọc dữ liệu qua MCP: token chỉ đọc tuyệt đối không được ghi."),
+    ("C>", "Gửi tin, tạo token, xoá key bằng token MCP đều trả 403. Còn TF-18: read_channel thiếu nhãn dữ liệu người dùng viết."),
+]
+
+QUALITY = [
+    ("O", "Trước khi gom báo cáo, mình rà lại truy vết: mỗi yêu cầu trong SRS phải trỏ tới ít nhất một ca kiểm thử."),
+    ("A>", "Ma trận truy vết mình làm theo mã UC và FR, chỗ trống thì ghi rõ lý do."),
+    ("O", "Ca nào chỉ kiểm tay thì ghi ngày, người kiểm và ảnh bằng chứng."),
+    ("O", "Kết quả mong đợi phải cụ thể: mã lỗi hay câu thông báo, đừng ghi chung chung là hệ thống xử lý đúng."),
+    ("B>", "Bài e2e của mình kiểm cả mã lỗi trả về, không chỉ chữ trên màn hình."),
+    ("O", "Tốt, vì chữ có thể đổi theo bản dịch còn mã lỗi thì không."),
+    ("O", "Dữ liệu thử của mỗi bài nên tự tạo qua API, không dựa vào bài chạy trước."),
+    ("C>", "Unit test của mình không chạm cơ sở dữ liệu thật, mỗi bài một SQLite trống."),
+    ("O", "Đúng. Bài nào phải chạy đúng thứ tự mới đạt thì coi như lỗi của bộ test."),
+    ("O", "Với bài chập chờn, chạy lại 3 lượt và ghi tỷ lệ đạt trước khi kết luận."),
+    ("A", "TF-27 và TF-30 chạy lại 3/3 lượt đều đạt, mình chuyển sang Chưa tái hiện."),
+    ("O", "Chưa tái hiện thì vẫn giữ mã và ghi môi trường của lần đầu gặp."),
+    ("O", "TF-24 chỉ thấy khi trình duyệt nhận là Windows. Ai có máy Windows kiểm lại giúp mình?"),
+    ("B>", "Mình thử 3 múi giờ, lỗi React vẫn xuất hiện, nên chưa thể kết luận là do múi giờ."),
+    ("O", "Ghi đúng như vậy: quan sát được gì thì ghi, nguyên nhân chưa chắc thì nói là chưa chắc."),
+    ("O", "Chạy lại đúng kịch bản xong mới đổi trạng thái sang Đã kiểm lại, kèm commit sửa."),
+    ("O", "TF-14 từng cho token chỉ đọc ghi được, mức Nghiêm trọng. Giữ bài kiểm bảo mật đó trong bộ chạy đêm."),
+    ("C>", "Bài đó chạy dưới một phút, mình đưa luôn vào smoke."),
+    ("O", "Giảng viên hay hỏi vì sao chọn kỹ thuật đó, nên mỗi bảng ca kiểm thử thêm một dòng lý do."),
+    ("O", "Độ phủ thì báo cả câu lệnh lẫn nhánh, đừng chỉ đưa con số đẹp nhất."),
+    ("O", "Phần rủi ro trong Test Plan mình viết, @{A} viết môi trường, @{B} viết lịch chạy."),
+    ("O", "Lúc demo thì chạy smoke trước, đừng sửa code sát giờ."),
+]
+
+REPORT = [
+    ("O", "Cảm ơn cả nhóm, giờ mình gom kết quả lại để làm Test Summary Report."),
+    ("B", "Lượt chạy gần nhất trên nhánh dev: **189/193 bài đạt**, 4 bài không đạt là TF-04, TF-05, TF-18 và TF-26. Không bỏ qua bài nào."),
+    ("A", "Tổng hợp Defect Log tới giờ:\n\n| Mức | Đang mở | Đã kiểm lại |\n| --- | ---: | ---: |\n| Nghiêm trọng | 0 | 3 |\n| Cao | 1 | 2 |\n| Trung bình | 8 | 4 |\n| Thấp | 11 | 1 |\n\n_Còn 3 mã chưa tái hiện, tổng cộng 33 mã._"),
+    ("O", "Lỗi Cao còn mở là TF-04. Mình đề nghị sửa nó trước khi nộp."),
+    ("C", "Phần unit test mình viết theo mẫu này, mỗi nhánh một hàm:\n\n```python\ndef test_should_reject_text_that_is_not_in_the_message():\n    response = create_highlight(text=\"câu không có trong tin\")\n    assert response.json()[\"error\"][\"code\"] == \"TEXT_CHANGED\"\n```"),
+    ("O", "Chiến lược hồi quy mình đề xuất cho tuần nộp bài:\n\n1. Trước mỗi lần gộp code chạy smoke: đăng nhập, tạo workspace, gửi tin.\n2. Chạy theo rủi ro: chat riêng, highlight cho agent và gửi highlight vào kênh.\n3. Toàn bộ 193 bài chạy hằng đêm trên CI, bài đỏ phải có mã lỗi đi kèm.\n4. Mỗi bản vá kèm một bài tái hiện đúng lỗi đó trước khi sửa.\n5. Bài chập chờn thì cách ly và ghi lý do, không xoá.\n6. Sau khi sửa, người phát hiện chạy lại đúng kịch bản rồi mới đổi trạng thái sang đã kiểm lại.\n7. Kết quả cũ giữ nguyên theo ngày, không ghi đè.\n\nMọi người góp ý trước khi mình chốt."),
+]

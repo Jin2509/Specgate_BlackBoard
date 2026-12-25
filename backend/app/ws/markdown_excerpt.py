@@ -62,12 +62,22 @@ def _balance_marks(excerpt: str) -> str:
     return excerpt
 
 
+def _needle(passage: str) -> str:
+    return "".join(char for char in passage if not char.isspace() and char not in _INLINE_MARKS)
+
+
+def is_rendered_text(passage: str, source: str) -> bool:
+    """True when the passage is one unbroken piece of what a reader sees once `source` is rendered."""
+    needle = _needle(passage)
+    return bool(needle) and needle in "".join(char for char, _ in _visible_chars(source))
+
+
 def to_markdown_excerpt(source: str | None, passage: str) -> str | None:
     """The part of `source` the passage was selected from, Markdown kept; None when the passage is not found word for
     word (it was edited) so the card falls back to plain text."""
     if not source:
         return None
-    needle = "".join(char for char in passage if not char.isspace() and char not in _INLINE_MARKS)
+    needle = _needle(passage)
     visible = _visible_chars(source)
     found = "".join(char for char, _ in visible).find(needle) if needle else -1
     if found < 0:

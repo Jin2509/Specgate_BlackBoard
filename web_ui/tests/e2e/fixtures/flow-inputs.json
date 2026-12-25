@@ -1,0 +1,34 @@
+{
+  "railAndTheme": {
+    "channelMessageOnPhone": "Tin trong kênh trên điện thoại",
+    "runnerTask": "Dựng runner"
+  },
+  "newConversation": {
+    "conversationToDelete": "Hội thoại thử để xóa"
+  },
+  "addNote": {
+    "note": "Nộp đồ án trước 20/12",
+    "changedRequirement": "Lab 1 ghi \"không nằm ở cột Đề xuất\"; từ commit f6d1944 bảng chỉ còn ba cột, nên bài kiểm ghi chú không nằm ở cột nào.",
+    "discussingColumn": "Đang bàn",
+    "decidedColumn": "Đã chốt",
+    "rejectedColumn": "Đã loại"
+  },
+  "channelSummary": {
+    "discussion": "Nên chọn đề tài kiểm thử hộp đen cho ứng dụng đặt vé"
+  },
+  "emptyBrief": {
+    "changedRequirement": "Lab 1 ghi \"ý ở cột Đề xuất\"; từ commit f6d1944 ý mới nằm ở cột Đang bàn.",
+    "undecidedIdea": "Ý đang bàn, chưa chốt"
+  },
+  "taskBoardLayout": {
+    "unclaimedTask": "Việc chờ nhận",
+    "memberHintChange": "Lab 1 trích câu \"Trưởng nhóm thêm việc. Bấm \"Nhận việc\"...\" (tasks.memberHint); trang hiện thay câu đó bằng lời chú linh vật guide.tasksMember, nên bài kiểm câu đang hiện.",
+    "emptyTaskError": "Mô tả việc đang trống.",
+    "finishedTask": "Việc đã xong",
+    "taskAlreadyDone": "Việc {number} đã xong.",
+    "dueInTwoDays": "Hạn hai ngày",
+    "dueIn23Hours": "Hạn 23 giờ",
+    "dueInSeconds": "Hạn vài giây",
+    "finishedDueTomorrow": "Việc xong hạn mai"
+  }
+}

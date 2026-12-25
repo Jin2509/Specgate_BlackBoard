@@ -1,8 +1,10 @@
 // Lists the Lab 2 unit test cases of MoveIdeaToDiscussing, whose function and Proposed column no longer exist.
+import caseInputs from "./case-inputs.json";
 import { test } from "../fixtures/test";
 
-const REMOVED_FUNCTION =
-  "N/A: commit f6d1944 bỏ cột Đề xuất và hàm move_to_discussing; ý mới vào thẳng cột Đang bàn nên không còn gì để chuyển.";
+const inputs = caseInputs.moveIdeaToDiscussing;
+
+const REMOVED_FUNCTION = inputs.removedColumn;
 
 test.describe("MoveIdeaToDiscussing", { tag: ["@lab2", "@MoveIdeaToDiscussing"] }, () => {
   test("UTCID01 should move a proposed idea to Discussing", () => {

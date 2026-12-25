@@ -21,6 +21,7 @@ from app.config import settings
 from app.ws import commands as cmd
 from app.ws import context as cx
 from app.ws import documents as dc
+from app.ws import messages as ms
 from app.ws import models as m
 from app.ws import providers as pv
 from app.ws import service as sv
@@ -110,7 +111,7 @@ async def post_message(ws_id: str, channel_id: str, body: Post, user: m.User = D
     reply_to = None
     if body.replyToId:
         reply_to = s.get(m.Message, body.replyToId)
-        if not reply_to or reply_to.workspace_id != ws.id:
+        if not reply_to or reply_to.workspace_id != ws.id or reply_to.deleted_at:
             raise not_found("Không tìm thấy tin đang trả lời.")
     if not quotes and (cmd.parse(text) or ("",))[0] == "/pin" and reply_to and cmd.pin_needs_choice(reply_to) \
             and not body.pinPart:
@@ -136,6 +137,33 @@ async def post_message(ws_id: str, channel_id: str, body: Post, user: m.User = D
     return {"messages": [sv.message_out(s, x) for x in posted]}
 
 
+class MessageUpdate(BaseModel):
+    text: str = Field(max_length=20000)
+
+
+@router.patch("/messages/{message_id}")
+def update_message(ws_id: str, channel_id: str, message_id: str, body: MessageUpdate,
+                   user: m.User = Depends(current_user), s: Session = Depends(db)) -> dict:
+    """The sender rewrites their own words; the message is then marked as edited."""
+    ws, _ = require_member(s, ws_id, user)
+    msg = ms.get_message(s, channel_of(s, ws, channel_id), message_id)
+    ms.update_message(s, ws, msg, user.id, body.text)
+    s.commit()
+    ms.publish_update(s, msg)
+    return sv.message_out(s, msg)
+
+
+@router.delete("/messages/{message_id}", status_code=204)
+def delete_message(ws_id: str, channel_id: str, message_id: str, user: m.User = Depends(current_user),
+                   s: Session = Depends(db)) -> None:
+    """The sender takes a message back, including a file they posted."""
+    ws, _ = require_member(s, ws_id, user)
+    msg = ms.get_message(s, channel_of(s, ws, channel_id), message_id)
+    ms.delete_message(s, msg, user.id)
+    s.commit()
+    ms.publish_update(s, msg)
+
+
 @router.post("/documents", status_code=201)
 async def post_document(ws_id: str, channel_id: str, file: UploadFile = File(...), user: m.User = Depends(current_user),
                         s: Session = Depends(db)) -> dict:
@@ -153,6 +181,16 @@ async def post_document(ws_id: str, channel_id: str, file: UploadFile = File(...
     return {"messages": [sv.message_out(s, msg)]}
 
 
+CHANNEL_SUMMARY_FRAME = (
+    "Tóm tắt đoạn chat của kênh bằng tiếng Việt, viết bằng Markdown, đúng các mục sau và không thêm mục nào:\n"
+    "## Các ý chính\n## Điểm còn tranh luận\n"
+    "Mỗi ý là một gạch đầu dòng, bắt đầu bằng tên người đưa ra ý trong ngoặc vuông và in đậm, ví dụ "
+    "\"- **[Khang]** cho rằng…\"; lời của agent do ai gửi thì ghi như \"- **[Claude của Lan]** đề xuất…\". "
+    "Không gộp ý của hai người thành một. Mục không có ý nào thì ghi \"- Chưa có\". "
+    "Chỉ dùng đoạn chat bên dưới, không thêm điều gì kênh chưa nói. Không tự chốt hay loại ý nào."
+)
+
+
 async def _summarize(ws_id: str, ch_id: str, owner: m.User) -> m.Message:
     """FR-55: the owner's agent summarizes the channel with the owner's key; the result is posted under it."""
     with SessionLocal() as s:
@@ -166,7 +204,8 @@ async def _summarize(ws_id: str, ch_id: str, owner: m.User) -> m.Message:
             sv.publish(s, [msg])
             return msg
         rows = list(reversed(list(s.scalars(select(m.Message).where(m.Message.channel_id == ch.id,
-                                                                     m.Message.sender_kind != "system")
+                                                                     m.Message.sender_kind != "system",
+                                                                     m.Message.deleted_at.is_(None))
                                             .order_by(m.Message.seq.desc()).limit(300)))))
         transcript = "\n".join(f"{sv.speaker_label(s, x)}: {cx.message_words(s, x)}" for x in rows
                                if not x.text.startswith("/summarize") and not sv.is_channel_summary(x))
@@ -175,10 +214,7 @@ async def _summarize(ws_id: str, ch_id: str, owner: m.User) -> m.Message:
         # flow §12: the agent reads exactly two things, the brief and this channel's messages that every member has
         # seen. No group context of the owner (§5), no private conversation or highlight, no other channel.
         system = (f"Bạn là agent riêng của {owner_name}, chủ workspace \"{ws.name}\". Đề bài: {ws.brief}\n"
-                  "Tóm tắt đoạn chat của kênh bằng tiếng Việt: các ý chính, ai đề xuất gì, điểm còn tranh luận. "
-                  "Mỗi ý bắt đầu bằng tên người đưa ra ý trong ngoặc vuông, ví dụ \"[Khang] cho rằng…\"; lời của agent "
-                  "do ai gửi thì ghi như \"[Claude của Lan] đề xuất…\". Không gộp ý của hai người thành một. "
-                  "Chỉ dùng đoạn chat bên dưới, không thêm điều gì kênh chưa nói. Không tự chốt hay loại ý nào.")
+                  f"{CHANNEL_SUMMARY_FRAME}")
     try:
         summary = await pv.complete(target, model, system,
                                     [{"role": "user", "content": f"Đoạn chat của #{ch.name}:\n{transcript or '(trống)'}"}])
@@ -234,6 +270,9 @@ async def stream(ws_id: str, channel_id: str, request: Request,
                     yield "event: ping\ndata: {}\n\n"
                     continue
                 msg = ev["message"]
+                if ev["type"] == ms.EVENT_MESSAGE_UPDATED:
+                    yield f"event: message-updated\ndata: {json.dumps(msg, ensure_ascii=False)}\n\n"
+                    continue
                 if msg["seq"] <= seen:
                     continue
                 seen = msg["seq"]
@@ -250,7 +289,8 @@ async def stream(ws_id: str, channel_id: str, request: Request,
 
 class Segment(BaseModel):
     messageId: str
-    text: str = Field(max_length=5000, description="Đoạn đã bôi đen; chỉ được thu hẹp, không được sửa chữ")
+    text: str = Field(max_length=5000, description="Đoạn agent sẽ đọc; khác đoạn bôi đen thì được ghi là đã chỉnh")
+    original: str | None = Field(None, max_length=5000, description="Đoạn đã bôi đen trước khi sửa; bỏ trống = không sửa")
     part: int | None = Field(None, description="Chỉ số thẻ trong tin (thẻ trích dẫn, tóm tắt, số liệu); bỏ trống = nội dung tin")
     turn: int | None = Field(None, description="Thẻ tóm tắt hội thoại: chỉ số lượt hỏi đáp gốc đính kèm; bỏ trống = phần tóm tắt")
 
@@ -303,8 +343,9 @@ def _source(s: Session, msg: m.Message, part: int | None, turn: int | None = Non
 def add_highlight(ws_id: str, channel_id: str, body: NewHighlight, user: m.User = Depends(current_user),
                   s: Session = Depends(db)) -> dict:
     """One or more passages, across consecutive messages, each with its own speaker and source message.
-    The user's own messages are left out ("đã tự vào ngữ cảnh"); the rest is saved. Words are never changed: each
-    passage must be a piece of its source. At most AGENT_HIGHLIGHTS_MAX per workspace; nothing is dropped silently."""
+    The user's own messages are left out ("đã tự vào ngữ cảnh"); the rest is saved. Each selection must be a piece of
+    its source; a text the user rewrote is kept and labelled as edited, so it is never read as the speaker's words.
+    At most AGENT_HIGHLIGHTS_MAX per workspace; nothing is dropped silently."""
     ws, _ = require_member(s, ws_id, user)
     ch = channel_of(s, ws, channel_id)
     count = len(list(s.scalars(select(m.Highlight.id).where(m.Highlight.owner_id == user.id,
@@ -318,18 +359,23 @@ def add_highlight(ws_id: str, channel_id: str, body: NewHighlight, user: m.User 
         if not text:
             continue
         msg = s.get(m.Message, seg.messageId)
-        if not msg or msg.channel_id != ch.id:
+        if not msg or msg.channel_id != ch.id or msg.deleted_at:
             raise not_found("Không tìm thấy tin nhắn.")
         if sv.is_own(msg, user.id):
             skipped.append(msg.id)
             continue
         source, who = _source(s, msg, seg.part, seg.turn)
-        if not sv.same_words(text, source):
+        original = " ".join((seg.original or "").split()) or text
+        if not sv.same_words(original, source):
             who_name = who.get("speaker") or sv.segment_speaker(s, ws.id, who)
-            raise ApiError(400, f"Không sửa được chữ của {who_name}, chỉ cắt bớt ở hai đầu.", "TEXT_CHANGED")
-        # flow §10: "…" where the passage was cut, "trích một phần" when cut mid-sentence; the words stay verbatim.
+            raise ApiError(400, f"Đoạn bôi đen không khớp với tin của {who_name}. Bôi đen lại rồi lưu.", "TEXT_CHANGED")
+        # flow §6: "…" where the passage was cut, "trích một phần" when cut mid-sentence, "đã chỉnh" when rewritten.
+        status = sv.passage_status(source, original, text)
+        if status["edited"]:
+            # The selection is kept so the channel can still mark the words that were picked.
+            status |= {"original": original, "editorId": user.id}
         kept.append({"messageId": msg.id, "channelId": ch.id, "part": seg.part, "turn": seg.turn, "text": text,
-                     "at": sv.iso(msg.at), **who, **sv.excerpt(source, text)})
+                     "at": sv.iso(msg.at), **who, **status})
         first_msg = first_msg or msg
     if not kept:
         raise ApiError(400, "Agent đã tự đọc tin của bạn, không cần highlight.", "OWN_MESSAGE")

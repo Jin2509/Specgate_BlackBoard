@@ -196,7 +196,7 @@ def tasks(
 
 def messages(data: dict, limit: int) -> dict:
     """A page of channel messages, flattened to plain text that keeps who said what."""
-    rows = data.get("messages") or []
+    rows = [m for m in data.get("messages") or [] if not m.get("isDeleted")]
     page = rows[-limit:] if len(rows) > limit else rows
     return {
         "channel": (data.get("channel") or {}).get("name"),

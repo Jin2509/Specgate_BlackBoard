@@ -108,8 +108,8 @@ def document_attachment(file_name: str, media_type: str, size_bytes: int, text: 
 def create_document(s: Session, conversation: m.Conversation, file_name: str, content: bytes) -> m.ConversationDocument:
     """Check the limits, read the file's text and keep it with the conversation (the file itself is dropped)."""
     if len(list_documents(s, conversation.id)) >= settings.documents_per_conversation_max:
-        raise ApiError(409, f"Mỗi hội thoại đính kèm tối đa {settings.documents_per_conversation_max} file.",
-                       "DOCUMENT_LIMIT")
+        raise ApiError(409, f"Mỗi hội thoại đính kèm tối đa {settings.documents_per_conversation_max} file. "
+                            "Gỡ bớt file cũ bằng nút × trên ô soạn rồi thêm file mới.", "DOCUMENT_LIMIT")
     name, media_type, text = read_upload(file_name, content)
     doc = m.ConversationDocument(conversation_id=conversation.id, owner_id=conversation.owner_id, file_name=name,
                                  media_type=media_type, size_bytes=len(content),

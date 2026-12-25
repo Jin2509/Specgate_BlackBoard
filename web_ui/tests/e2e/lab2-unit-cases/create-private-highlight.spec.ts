@@ -1,12 +1,17 @@
 // Runs the Lab 2 unit test cases of CreatePrivateHighlight (create_private) through POST /private-highlights.
+import { format } from "@/lib/i18n";
+
+import caseInputs from "./case-inputs.json";
 import messages from "./expected-messages.json";
 import { askAgentForAnswer, expectApiError, expectSuccess, type Turn } from "./unit-case-api";
 import type { BackendApi, TestUser } from "../fixtures/backend-api";
 import { expect, test } from "../fixtures/test";
 
+const inputs = caseInputs.createPrivateHighlight;
+
 const PRIVATE_HIGHLIGHTS_MAX = 200;
-const QUESTION = "Nên chọn cơ sở dữ liệu nào?";
-const ANSWER_SENTENCE = "Đây là câu hỏi đầu tiên của hội thoại";
+const QUESTION = inputs.question;
+const ANSWER_SENTENCE = inputs.answerSentence;
 const FAKE_ERROR_MARKER = "[fake-error]";
 
 interface SavedPrivateHighlight {
@@ -93,7 +98,12 @@ test.describe("CreatePrivateHighlight", { tag: ["@lab2", "@CreatePrivateHighligh
 
   test("UTCID04 should refuse a failed turn", async ({ backendApi, team }) => {
     const conversation = await prepareConversation(backendApi, team.owner);
-    const failed = await askAgentForAnswer(backendApi, team.owner, conversation.id, `Hỏi tiếp ${FAKE_ERROR_MARKER}`);
+    const failed = await askAgentForAnswer(
+      backendApi,
+      team.owner,
+      conversation.id,
+      format(inputs.failingFollowUp, { marker: FAKE_ERROR_MARKER }),
+    );
     expect(failed.turn.error).toBeTruthy();
 
     const response = await createPrivateHighlight(backendApi, team.owner, {
@@ -123,7 +133,7 @@ test.describe("CreatePrivateHighlight", { tag: ["@lab2", "@CreatePrivateHighligh
     const response = await createPrivateHighlight(backendApi, team.owner, {
       conversationId: conversation.id,
       turnId: conversation.answer.id,
-      text: "Câu này agent không hề viết",
+      text: inputs.neverWritten,
     });
 
     await expectApiError(response, 400, "NOT_IN_TURN", messages.createPrivateHighlight.notInTurn);

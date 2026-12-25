@@ -13,6 +13,12 @@ export interface SelectedSegment {
 
 const BLOCK_SELECTOR = "p,li,div,h1,h2,h3,h4,h5,h6,blockquote,pre,tr,td,th";
 
+// Labels drawn around a text (a code block's language and copy button) are not words anyone wrote.
+function isLabel(node: Text, root: Element): boolean {
+  const label = node.parentElement?.closest("[data-no-select]");
+  return Boolean(label && root.contains(label));
+}
+
 // Range.toString() glues block lines (li, p) together, so a space is inserted at each block boundary.
 function toClippedText(range: Range, el: Element): string {
   const r = document.createRange();
@@ -23,7 +29,7 @@ function toClippedText(range: Range, el: Element): string {
   let out = "";
   let lastBlock: Element | null = null;
   for (let n = walker.nextNode() as Text | null; n; n = walker.nextNode() as Text | null) {
-    if (!r.intersectsNode(n)) continue;
+    if (!r.intersectsNode(n) || isLabel(n, el)) continue;
     const start = n === r.startContainer ? r.startOffset : 0;
     const end = n === r.endContainer ? r.endOffset : n.data.length;
     const block = n.parentElement?.closest(BLOCK_SELECTOR) ?? null;
@@ -40,6 +46,7 @@ function toBlockText(el: Element): string {
   let out = "";
   let lastBlock: Element | null = null;
   for (let n = walker.nextNode() as Text | null; n; n = walker.nextNode() as Text | null) {
+    if (isLabel(n, el)) continue;
     const block = n.parentElement?.closest(BLOCK_SELECTOR) ?? null;
     if (lastBlock && block !== lastBlock) out += "\n";
     out += n.data;

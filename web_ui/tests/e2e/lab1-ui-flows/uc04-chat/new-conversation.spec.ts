@@ -1,6 +1,9 @@
 // Covers the Lab 1 PersonalWorkspace cases that had no test: opening a new conversation and deleting one without highlights.
 import { format, t } from "@/lib/i18n";
+import flowInputs from "@e2e/fixtures/flow-inputs.json";
 import { expect, test } from "@e2e/fixtures/test";
+
+const inputs = flowInputs.newConversation;
 
 test.describe("PersonalWorkspace new and deleted conversations", () => {
   test(
@@ -29,11 +32,11 @@ test.describe("PersonalWorkspace new and deleted conversations", () => {
     },
     async ({ page, team, backendApi, signIn }) => {
       const conversation = await backendApi.createConversation(team.owner);
-      await backendApi.createTurn(team.owner, conversation.id, "Hội thoại thử để xóa");
+      await backendApi.createTurn(team.owner, conversation.id, inputs.conversationToDelete);
       const conversationUrl = `/w/${team.owner.personalWorkspaceId}/chat/${conversation.id}`;
       await signIn(page, team.owner);
       await page.goto(conversationUrl);
-      await expect(page.getByRole("link", { name: /Hội thoại thử để xóa/ }).first()).toBeVisible();
+      await expect(page.getByRole("link", { name: new RegExp(inputs.conversationToDelete) }).first()).toBeVisible();
 
       await page.getByRole("button", { name: t.personal.deleteConversation }).click();
       const dialog = page.getByRole("dialog", { name: t.personal.confirmDeleteTitle });
@@ -42,11 +45,11 @@ test.describe("PersonalWorkspace new and deleted conversations", () => {
       await dialog.getByRole("button", { name: t.personal.deleteConversation }).click();
 
       await expect(page).not.toHaveURL(new RegExp(conversation.id));
-      await expect(page.getByRole("link", { name: /Hội thoại thử để xóa/ })).toHaveCount(0);
+      await expect(page.getByRole("link", { name: new RegExp(inputs.conversationToDelete) })).toHaveCount(0);
       const reopened = await backendApi.call("GET", `/conversations/${conversation.id}`, { token: team.owner.token });
       expect(reopened.status()).toBe(404);
       await page.goto(conversationUrl);
-      await expect(page.getByText("Hội thoại thử để xóa")).toHaveCount(0);
+      await expect(page.getByText(inputs.conversationToDelete)).toHaveCount(0);
     },
   );
 });

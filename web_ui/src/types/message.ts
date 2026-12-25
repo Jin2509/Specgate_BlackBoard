@@ -71,7 +71,10 @@ export interface Message {
   body: Segment[];
   text: string;
   replyToId?: string;
-  replyTo?: { id: string; speaker: string; text: string };
+  replyTo?: { id: string; speaker: string; text: string; isDeleted?: boolean };
+  isEdited?: boolean;
+  /** The sender took it back: the row stays, its words, cards and file text are gone. */
+  isDeleted?: boolean;
   attachment?: Attachment;
   cards?: Card[];
 }

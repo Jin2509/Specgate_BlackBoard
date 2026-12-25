@@ -468,7 +468,7 @@ def test_fr20_fr24_highlight(team):
     assert r.status_code == 201
     h = r.json()
     assert h["text"] == "dữ liệu, seed" and h["speaker"] == "Long" and h["channelName"] == "chung"
-    # flow §10: the speaker's words cannot be changed, only narrowed.
+    # Words that are not in the message are accepted only next to the selection they were rewritten from.
     changed = hl(api, lan, ws, long_msg["id"], "dữ liệu, seed, GPU")
     assert changed.status_code == 400 and changed.json()["error"]["code"] == "TEXT_CHANGED"
     mine = api.get("/api/v1/highlights", headers=lan).json()
@@ -479,6 +479,25 @@ def test_fr20_fr24_highlight(team):
     assert api.patch(f"/api/v1/highlights/{h['id']}", headers=lan, json={"note": "ghi chú", "label": "review"}).json()["note"] == "ghi chú"
     assert api.delete(f"/api/v1/highlights/{h['id']}", headers=long).status_code == 404
     assert api.delete(f"/api/v1/highlights/{h['id']}", headers=lan).status_code == 204
+
+
+def test_agent_highlight_keeps_a_rewritten_passage_and_labels_it_edited(team):
+    api, lan, long, ws = team
+    message = post(api, long, ws, "Runner cần ba thứ: **dữ liệu**, seed, ngân sách")[0]
+    path = f"/api/v1/workspaces/{ws['id']}/channels/chung/highlights"
+
+    def save(text, original):
+        segment = {"messageId": message["id"], "text": text, "original": original}
+        return api.post(path, headers=lan, json={"label": "important", "segments": [segment]})
+
+    rewritten = save("dữ liệu, seed và GPU", "dữ liệu, seed").json()
+    segment = rewritten["segments"][0]
+    assert segment["edited"] and segment["original"] == "dữ liệu, seed" and not segment["partial"]
+    assert segment["speaker"] == "Long (Lan đã chỉnh)" and rewritten["speaker"] == "Long (Lan đã chỉnh)"
+    trimmed = save("dữ liệu", "dữ liệu, seed").json()["segments"][0]
+    assert not trimmed["edited"] and trimmed["speaker"] == "Long" and "original" not in trimmed
+    invented = save("GPU", "GPU")
+    assert invented.status_code == 400 and invented.json()["error"]["code"] == "TEXT_CHANGED"
 
 
 def test_agent_highlight_spans_messages_and_skips_own(team, monkeypatch):
@@ -714,6 +733,20 @@ def test_fr55_summarize_with_owner_agent(team):
     conv = api.post("/api/v1/conversations", headers=lan, json={"workspaceId": ws["id"]}).json()
     ctx = api.get(f"/api/v1/conversations/{conv['id']}/context", headers=lan).json()["context"]
     assert all(x["id"] != summary["id"] for x in ctx["timeline"] if x["kind"] == "own")
+
+
+def test_fr55_summarize_asks_for_markdown_sections(team, monkeypatch):
+    api, lan, long, ws = team
+    prompts = []
+
+    async def complete(target, model, system, messages):
+        prompts.append(system)
+        return "## Các ý chính\n- **[Long]** muốn dùng HumanEval"
+
+    monkeypatch.setattr(pv, "complete", complete)
+    summary = post(api, lan, ws, "/summarize")[-1]
+    assert summary["text"].startswith("## Các ý chính")
+    assert "viết bằng Markdown" in prompts[0] and "## Điểm còn tranh luận" in prompts[0]
 
 
 def test_fr55_summarize_without_owner_key(api):

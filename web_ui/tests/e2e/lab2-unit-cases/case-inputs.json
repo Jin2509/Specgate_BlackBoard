@@ -1,0 +1,101 @@
+{
+  "addIdeaByCommand": {
+    "existingCardOne": "Thẻ có sẵn #1",
+    "existingCardTwo": "Thẻ có sẵn #2",
+    "columnChange": "Lab 2 ghi \"cột Đề xuất\"; từ commit f6d1944 bảng chỉ còn ba cột nên ý mới vào cột Đang bàn.",
+    "idea": "Dùng SQLite cho bản demo",
+    "noteNumberChange": "Lab 2 ghi thẻ #4 vì chạy nối tiếp sau UTCID01; ở đây mỗi ca có bảng riêng nên ghi chú là thẻ #3.",
+    "note": "Họp nhóm lúc 9h thứ Hai",
+    "upperCaseCommand": "/IDEA Dùng SQLite",
+    "commandInsideSentence": "Mình nghĩ /idea Dùng SQLite",
+    "unknownCommand": "/ideas Dùng SQLite",
+    "twoLineCommand": "/idea Dòng một\nDòng hai",
+    "twoLineBody": "Dòng một\nDòng hai"
+  },
+  "askAgent": {
+    "databaseQuestion": "Nên chọn SQLite hay Postgres?",
+    "followUpQuestion": "Còn MySQL thì sao?",
+    "twoLineQuestion": "Dòng một của câu hỏi\nDòng hai của câu hỏi",
+    "twoLineTitle": "Dòng một của câu hỏi",
+    "greeting": "Chào"
+  },
+  "buildAgentHistory": {
+    "onlyByUnitTest": "Không tạo được qua API: hội thoại thật luôn bắt đầu bằng câu hỏi và mỗi câu hỏi được trả lời hoặc báo lỗi ngay, nên danh sách lượt của ca này chỉ dựng được khi gọi thẳng hàm _history (pytest).",
+    "numberedQuestion": "Hỏi {index}",
+    "failingQuestion": "Hỏi 1 {marker}",
+    "retryQuestion": "Hỏi 1 lại",
+    "turnCountChange": "Qua API, câu hỏi thứ 20 gửi kèm 39 lượt (19 cặp hỏi đáp và câu hỏi mới) thay cho đúng 40 lượt như ca gốc."
+  },
+  "classifyPassage": {
+    "source": "SQLite đủ cho đồ án. Postgres cần khi triển khai. Nên chạy thêm 40 tác vụ.",
+    "middleSentence": "Postgres cần khi triển khai.",
+    "cutSentence": "Postgres cần khi",
+    "respacedSentence": "Postgres   cần khi\ntriển khai.",
+    "boldSource": "SQLite đủ cho đồ án. **Postgres** cần khi triển khai. Nên chạy thêm 40 tác vụ.",
+    "editedSentence": "Postgres cần khi demo.",
+    "shortenedSentence": "SQLite cho đồ án.",
+    "twoLineSource": "Ý 1: dùng SQLite\nÝ 2: dùng Postgres",
+    "firstLine": "Ý 1: dùng SQLite",
+    "missingSourceReason": "Không tạo được qua API: highlight lấy từ hội thoại luôn lưu câu gốc; highlight không có câu gốc chỉ sinh ra từ bản \"Tóm tắt tin cũ\", với chữ do agent giả viết, nên không dựng được bản lưu \"Đủ dùng cho đồ án.\" của ca này."
+  },
+  "createAgentHighlight": {
+    "longMessage": "Nên dùng SQLite. Postgres để sau.",
+    "ownMessage": "Mình thấy ổn.",
+    "secondSentence": "Postgres để sau.",
+    "foreignSentence": "Nên dùng MySQL.",
+    "commandListStart": "Các lệnh:",
+    "firstSentence": "Nên dùng SQLite."
+  },
+  "createPrivateHighlight": {
+    "question": "Nên chọn cơ sở dữ liệu nào?",
+    "answerSentence": "Đây là câu hỏi đầu tiên của hội thoại",
+    "failingFollowUp": "Hỏi tiếp {marker}",
+    "neverWritten": "Câu này agent không hề viết"
+  },
+  "createSharedWorkspace": {
+    "brief": "Chọn đề tài",
+    "name": "Đồ án SpecGate",
+    "spacedName": "  Nhóm   Kiểm   thử  ",
+    "collapsedName": "Nhóm Kiểm thử",
+    "lowerCaseName": "đồ án specgate"
+  },
+  "decideIdea": {
+    "fixedClockChange": "Ca gốc cố định đồng hồ 09/12/2026 10:00 UTC; qua API chỉ kiểm thời điểm chốt nằm trong lúc gọi.",
+    "idea": "Dùng SQLite",
+    "decideReason": "Đủ nhanh cho đồ án",
+    "otherIdea": "Dùng Postgres",
+    "spacedReason": "  Quá   tốn\nchi phí ",
+    "collapsedReason": "Quá tốn chi phí",
+    "changedMind": "Đổi ý",
+    "approvedValueChange": "Qua API, bước kiểm dữ liệu vào chặn \"approved\" trước khi tới hàm decide, nên thông báo là thông báo kiểm dữ liệu chung thay cho \"Quyết định phải là chốt hoặc loại.\"; ca chỉ kiểm mã 400 VALIDATION_ERROR.",
+    "note": "Họp lúc 9h",
+    "reopenChange": "Lab 2 ghi thông báo \"Ý #3 đã chốt, không đổi được nữa.\" (ca N/A, lỗi DFID01). Từ commit f6d1944 ý đã đóng mở lại được, nên thông báo hiện tại hướng dẫn đưa ý về Đang bàn trước.",
+    "decidedReason": "Chốt"
+  },
+  "joinByCode": {
+    "applicantName": "Hà"
+  },
+  "moveIdeaToDiscussing": {
+    "removedColumn": "N/A: commit f6d1944 bỏ cột Đề xuất và hàm move_to_discussing; ý mới vào thẳng cột Đang bàn nên không còn gì để chuyển."
+  },
+  "openWorkspace": {
+    "outsiderName": "Hà"
+  },
+  "sendChannelMessage": {
+    "spacedProposal": "  Mình đề xuất dùng SQLite  ",
+    "proposal": "Mình đề xuất dùng SQLite",
+    "mentionRequest": "@{name} xem giúp mình",
+    "outsiderName": "Hà",
+    "greeting": "Chào nhóm",
+    "otherWorkspaceName": "Workspace khác"
+  },
+  "writeDecision": {
+    "body": "Dùng SQLite cho bản demo",
+    "reason": "Nhẹ, đủ cho đồ án",
+    "numberedMessage": "Tin {index} của Long",
+    "firstMessage": "Nên dùng SQLite",
+    "secondMessage": "Đồng ý, nhẹ hơn",
+    "twoSenders": "{first} và {second}",
+    "otherWorkspaceName": "Workspace khác"
+  }
+}

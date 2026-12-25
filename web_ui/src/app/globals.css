@@ -492,6 +492,21 @@
   border-color: var(--border);
 }
 
+/* A person's chat message is tighter than an agent's reply; in both, a single line break stays a line break. */
+.prose-chat.prose-chat-message {
+  line-height: 1.375rem;
+}
+.prose-chat.prose-chat-message > * + * {
+  margin-top: 0.5em;
+}
+.prose-chat.prose-chat-message > :first-child {
+  margin-top: 0;
+}
+.prose-chat-message p,
+.prose-chat-reply p {
+  white-space: pre-line;
+}
+
 @keyframes caret-blink {
   0%,
   50% {

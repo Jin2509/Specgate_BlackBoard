@@ -1,12 +1,15 @@
 // Runs the Lab 2 unit test cases of CreateSharedWorkspace (create_workspace) through POST /workspaces.
 import { format } from "@/lib/i18n";
 
+import caseInputs from "./case-inputs.json";
 import messages from "./expected-messages.json";
 import { expectApiError, expectSuccess } from "./unit-case-api";
 import type { BackendApi, TestUser } from "../fixtures/backend-api";
 import { expect, test } from "../fixtures/test";
 
-const BRIEF = "Chọn đề tài";
+const inputs = caseInputs.createSharedWorkspace;
+
+const BRIEF = inputs.brief;
 const OWNED_WORKSPACES_MAX = 10;
 const NAME_LENGTH_MAX = 80;
 
@@ -37,10 +40,10 @@ test.describe("CreateSharedWorkspace", { tag: ["@lab2", "@CreateSharedWorkspace"
     const owner = await createUser("Lan");
 
     const workspace = await expectSuccess<CreatedWorkspace>(
-      await createWorkspace(backendApi, owner, { name: "Đồ án SpecGate", brief: BRIEF }),
+      await createWorkspace(backendApi, owner, { name: inputs.name, brief: BRIEF }),
     );
 
-    expect(workspace).toMatchObject({ kind: "shared", name: "Đồ án SpecGate", visibility: "hidden", myRole: "owner" });
+    expect(workspace).toMatchObject({ kind: "shared", name: inputs.name, visibility: "hidden", myRole: "owner" });
     expect(workspace.channels.map((channel) => channel.name)).toContain("chung");
     expect(workspace.joinCode).toMatch(/^[A-Z0-9]{7}$/);
   });
@@ -49,10 +52,10 @@ test.describe("CreateSharedWorkspace", { tag: ["@lab2", "@CreateSharedWorkspace"
     const owner = await createUser("Lan");
 
     const workspace = await expectSuccess<CreatedWorkspace>(
-      await createWorkspace(backendApi, owner, { name: "  Nhóm   Kiểm   thử  ", brief: BRIEF }),
+      await createWorkspace(backendApi, owner, { name: inputs.spacedName, brief: BRIEF }),
     );
 
-    expect(workspace.name).toBe("Nhóm Kiểm thử");
+    expect(workspace.name).toBe(inputs.collapsedName);
   });
 
   test("UTCID03 should refuse a name made of spaces only", async ({ backendApi, createUser }) => {
@@ -66,7 +69,7 @@ test.describe("CreateSharedWorkspace", { tag: ["@lab2", "@CreateSharedWorkspace"
   test("UTCID04 should refuse a brief made of spaces only", async ({ backendApi, createUser }) => {
     const owner = await createUser("Lan");
 
-    const response = await createWorkspace(backendApi, owner, { name: "Đồ án SpecGate", brief: "  " });
+    const response = await createWorkspace(backendApi, owner, { name: inputs.name, brief: "  " });
 
     await expectApiError(response, 400, "MISSING_FIELDS", messages.createSharedWorkspace.missingBrief);
   });
@@ -99,22 +102,22 @@ test.describe("CreateSharedWorkspace", { tag: ["@lab2", "@CreateSharedWorkspace"
   test("UTCID08 should refuse a visibility outside hidden and discoverable", async ({ backendApi, createUser }) => {
     const owner = await createUser("Lan");
 
-    const response = await createWorkspace(backendApi, owner, { name: "Đồ án SpecGate", brief: BRIEF, visibility: "public" });
+    const response = await createWorkspace(backendApi, owner, { name: inputs.name, brief: BRIEF, visibility: "public" });
 
     await expectApiError(response, 400, "VALIDATION_ERROR");
   });
 
   test("UTCID09 should refuse a name the owner already uses, ignoring letter case", async ({ backendApi, createUser }) => {
     const owner = await createUser("Lan");
-    await backendApi.createWorkspace(owner, { name: "Đồ án SpecGate", brief: BRIEF });
+    await backendApi.createWorkspace(owner, { name: inputs.name, brief: BRIEF });
 
-    const response = await createWorkspace(backendApi, owner, { name: "đồ án specgate", brief: BRIEF });
+    const response = await createWorkspace(backendApi, owner, { name: inputs.lowerCaseName, brief: BRIEF });
 
     await expectApiError(
       response,
       409,
       "NAME_TAKEN",
-      format(messages.createSharedWorkspace.nameTaken, { name: "đồ án specgate" }),
+      format(messages.createSharedWorkspace.nameTaken, { name: inputs.lowerCaseName }),
     );
   });
 
@@ -122,7 +125,7 @@ test.describe("CreateSharedWorkspace", { tag: ["@lab2", "@CreateSharedWorkspace"
     const owner = await createUser("Lan");
     await createOwnedWorkspaces(backendApi, owner, OWNED_WORKSPACES_MAX - 1);
 
-    const response = await createWorkspace(backendApi, owner, { name: "Đồ án SpecGate", brief: BRIEF });
+    const response = await createWorkspace(backendApi, owner, { name: inputs.name, brief: BRIEF });
 
     expect(response.status()).toBe(201);
   });
@@ -131,7 +134,7 @@ test.describe("CreateSharedWorkspace", { tag: ["@lab2", "@CreateSharedWorkspace"
     const owner = await createUser("Lan");
     await createOwnedWorkspaces(backendApi, owner, OWNED_WORKSPACES_MAX);
 
-    const response = await createWorkspace(backendApi, owner, { name: "Đồ án SpecGate", brief: BRIEF });
+    const response = await createWorkspace(backendApi, owner, { name: inputs.name, brief: BRIEF });
 
     await expectApiError(response, 409, "OWNED_LIMIT", messages.createSharedWorkspace.ownedLimit);
   });

@@ -1,6 +1,9 @@
 // Covers the Lab 1 TaskBoard cases that had no Playwright test: layout by role, description length, done tasks, deadline labels.
 import { format, t } from "@/lib/i18n";
+import flowInputs from "@e2e/fixtures/flow-inputs.json";
 import { expect, test } from "@e2e/fixtures/test";
+
+const inputs = flowInputs.taskBoardLayout;
 
 const BODY_LENGTH_MAX = 200;
 const HOUR_MS = 60 * 60 * 1000;
@@ -13,7 +16,7 @@ test.describe("TaskBoard layout and rules", () => {
       tag: "@TaskBoard-1",
     },
     async ({ page, team, backendApi, signIn }) => {
-      await backendApi.createTask(team.owner, team.workspace, "Việc chờ nhận", { unassigned: true });
+      await backendApi.createTask(team.owner, team.workspace, inputs.unclaimedTask, { unassigned: true });
       await signIn(page, team.owner);
 
       await page.goto(`/w/${team.workspace.id}/tasks`);
@@ -35,21 +38,20 @@ test.describe("TaskBoard layout and rules", () => {
       tag: "@TaskBoard-2",
     },
     async ({ page, team, backendApi, signIn }) => {
-      await backendApi.createTask(team.owner, team.workspace, "Việc chờ nhận", { unassigned: true });
+      await backendApi.createTask(team.owner, team.workspace, inputs.unclaimedTask, { unassigned: true });
       await signIn(page, team.member);
 
       await page.goto(`/w/${team.workspace.id}/tasks`);
 
       test.info().annotations.push({
         type: "changed-requirement",
-        description:
-          'Lab 1 trích câu "Trưởng nhóm thêm việc. Bấm "Nhận việc"..." (tasks.memberHint); trang hiện thay câu đó bằng lời chú linh vật guide.tasksMember, nên bài kiểm câu đang hiện.',
+        description: inputs.memberHintChange,
       });
       await expect(page.getByText(t.tasks.memberHint)).toHaveCount(0);
       await expect(page.getByText(t.guide.tasksMember)).toBeVisible();
       await expect(page.getByRole("button", { name: t.tasks.add })).toHaveCount(0);
       await expect(page.getByRole("button", { name: t.tasks.lock })).toHaveCount(0);
-      const row = page.getByRole("listitem").filter({ hasText: "Việc chờ nhận" });
+      const row = page.getByRole("listitem").filter({ hasText: inputs.unclaimedTask });
       await expect(row.getByRole("button", { name: t.tasks.claim })).toBeVisible();
     },
   );
@@ -79,7 +81,7 @@ test.describe("TaskBoard layout and rules", () => {
         token: team.owner.token,
         body: { body: "   " },
       });
-      expect([emptyByApi.status(), (await emptyByApi.json()).error.message]).toEqual([400, "Mô tả việc đang trống."]);
+      expect([emptyByApi.status(), (await emptyByApi.json()).error.message]).toEqual([400, inputs.emptyTaskError]);
 
       for (const body of ["A", "b".repeat(BODY_LENGTH_MAX)]) {
         const dialog = await openDialog();
@@ -104,7 +106,7 @@ test.describe("TaskBoard layout and rules", () => {
       tag: "@TaskBoard-10",
     },
     async ({ page, team, backendApi, signIn }) => {
-      const task = await backendApi.createTask(team.owner, team.workspace, "Việc đã xong", { unassigned: true });
+      const task = await backendApi.createTask(team.owner, team.workspace, inputs.finishedTask, { unassigned: true });
       const done = await backendApi.call("PUT", `/workspaces/${team.workspace.id}/tasks/${task.number}/status`, {
         token: team.owner.token,
         body: { status: "done" },
@@ -117,13 +119,16 @@ test.describe("TaskBoard layout and rules", () => {
       const row = page
         .getByRole("region", { name: t.tasks.statusDone })
         .getByRole("listitem")
-        .filter({ hasText: "Việc đã xong" });
+        .filter({ hasText: inputs.finishedTask });
       await expect(row).toBeVisible();
       await expect(row.getByRole("button", { name: t.tasks.claim })).toHaveCount(0);
       const claim = await backendApi.call("POST", `/workspaces/${team.workspace.id}/tasks/${task.number}/claim`, {
         token: team.member.token,
       });
-      expect([claim.status(), (await claim.json()).error.message]).toEqual([409, `Việc ${task.number} đã xong.`]);
+      expect([claim.status(), (await claim.json()).error.message]).toEqual([
+        409,
+        format(inputs.taskAlreadyDone, { number: task.number }),
+      ]);
     },
   );
 
@@ -138,10 +143,10 @@ test.describe("TaskBoard layout and rules", () => {
           token: team.owner.token,
           body: { body, unassigned: true, dueAt: new Date(Date.now() + dueInMs).toISOString() },
         });
-      await createWithDeadline("Hạn hai ngày", 48 * HOUR_MS);
-      await createWithDeadline("Hạn 23 giờ", 23 * HOUR_MS);
-      await createWithDeadline("Hạn vài giây", OVERDUE_DELAY_MS);
-      const finished = await createWithDeadline("Việc xong hạn mai", 20 * HOUR_MS);
+      await createWithDeadline(inputs.dueInTwoDays, 48 * HOUR_MS);
+      await createWithDeadline(inputs.dueIn23Hours, 23 * HOUR_MS);
+      await createWithDeadline(inputs.dueInSeconds, OVERDUE_DELAY_MS);
+      const finished = await createWithDeadline(inputs.finishedDueTomorrow, 20 * HOUR_MS);
       await backendApi.callJson("PUT", `/workspaces/${team.workspace.id}/tasks/${finished.number}/status`, {
         token: team.owner.token,
         body: { status: "done" },
@@ -155,18 +160,22 @@ test.describe("TaskBoard layout and rules", () => {
         .poll(
           async () => {
             await page.goto(`/w/${team.workspace.id}/tasks`);
-            return taskIn(t.tasks.statusTodo, "Hạn vài giây").innerText();
+            return taskIn(t.tasks.statusTodo, inputs.dueInSeconds).innerText();
           },
           { timeout: 20_000 },
         )
         .toContain(format(t.tasks.dueOverdue, { time: "" }).trim());
 
-      await expect(taskIn(t.tasks.statusTodo, "Hạn hai ngày")).toContainText(format(t.tasks.dueLater, { time: "" }).trim());
-      await expect(taskIn(t.tasks.statusTodo, "Hạn hai ngày")).not.toContainText(format(t.tasks.dueSoon, { time: "" }).trim());
-      await expect(taskIn(t.tasks.statusTodo, "Hạn 23 giờ")).toContainText(format(t.tasks.dueSoon, { time: "" }).trim());
+      await expect(taskIn(t.tasks.statusTodo, inputs.dueInTwoDays)).toContainText(format(t.tasks.dueLater, { time: "" }).trim());
+      await expect(taskIn(t.tasks.statusTodo, inputs.dueInTwoDays)).not.toContainText(
+        format(t.tasks.dueSoon, { time: "" }).trim(),
+      );
+      await expect(taskIn(t.tasks.statusTodo, inputs.dueIn23Hours)).toContainText(format(t.tasks.dueSoon, { time: "" }).trim());
       await expect(page.getByText(format(t.tasks.overdueMeta, { count: 1 }).trim()).first()).toBeVisible();
-      await expect(taskIn(t.tasks.statusDone, "Việc xong hạn mai")).toContainText(format(t.tasks.dueDone, { time: "" }).trim());
-      await expect(taskIn(t.tasks.statusDone, "Việc xong hạn mai")).not.toContainText(
+      await expect(taskIn(t.tasks.statusDone, inputs.finishedDueTomorrow)).toContainText(
+        format(t.tasks.dueDone, { time: "" }).trim(),
+      );
+      await expect(taskIn(t.tasks.statusDone, inputs.finishedDueTomorrow)).not.toContainText(
         format(t.tasks.dueSoon, { time: "" }).trim(),
       );
     },

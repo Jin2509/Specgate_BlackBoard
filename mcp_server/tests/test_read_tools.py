@@ -387,3 +387,13 @@ async def test_read_channel_refuses_after_and_before_together(mcp, workspace):
     )
     assert result.is_error
     assert "INVALID_ARGUMENT" in result.content[0].text
+
+
+def test_should_leave_deleted_messages_out_of_a_channel_page():
+    from app.specgate import shapes
+
+    page = shapes.messages(
+        {"messages": [{"seq": 1, "text": "", "isDeleted": True}, {"seq": 2, "text": "Còn lại"}]}, 50
+    )
+
+    assert [row["text"] for row in page["messages"]] == ["Còn lại"]

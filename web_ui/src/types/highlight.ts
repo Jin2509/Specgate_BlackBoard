@@ -18,6 +18,9 @@ export interface HighlightSegment {
   /** Index of an attached original turn inside a conversation summary card; absent for the summary itself. */
   turn?: number | null;
   partial?: boolean;
+  /** The viewer rewrote the words; `original` then holds what they had selected. */
+  edited?: boolean;
+  original?: string;
   cutStart?: boolean;
   cutEnd?: boolean;
   /** Taken from a summary: a retelling, not anyone's own position. */
