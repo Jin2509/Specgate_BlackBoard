@@ -3,8 +3,8 @@
 | Mục | Nội dung |
 | --- | --- |
 | Tài liệu | Test Plan (TP) |
-| Phiên bản | 1.3 |
-| Ngày | 07/12/2026 |
+| Phiên bản | 1.4 |
+| Ngày | 26/12/2026 |
 | Dự án | SpecGate Workspace, website cho nhóm cùng lên ý tưởng với agent AI riêng của từng người |
 | Mẫu áp dụng | Cấu trúc Test Plan của môn Kiểm thử phần mềm (UIT, mẫu FPT Software): Giới thiệu, Yêu cầu kiểm thử, Chiến lược kiểm thử, Nguồn lực, Mốc kiểm thử, Sản phẩm bàn giao |
 | Căn cứ | [`flow.md`](flow.md), [SRS 0.8](SRS.md), [use-cases.md](use-cases.md) 1.4, [mcp-flow.md](mcp-flow.md), [DEFECT_LIST.md](DEFECT_LIST.md), mã nguồn `web_ui/`, `backend/` và `mcp_server/` ở nhánh `dev` (07/12/2026) |
@@ -66,7 +66,7 @@ Khi một nhóm cùng lên ý tưởng, mỗi người hỏi một agent AI riê
 | [`docs/SRS.md`](SRS.md) | 19 ca sử dụng (UC18, UC19 về MCP), FR-01 đến FR-174, BR-01 đến BR-48, NFR-01 đến NFR-24; mã luồng A, E dùng làm mã Test Case |
 | [`docs/use-cases.md`](use-cases.md), [`docs/business-rules.md`](business-rules.md) | Bảng ca sử dụng và quy tắc nghiệp vụ đi cùng SRS 0.8 |
 | [`docs/DEFECT_LIST.md`](DEFECT_LIST.md), [`docs/test-findings.md`](test-findings.md) | Danh sách lỗi đã tìm (mã TF-xx), trạng thái sửa, và kết quả các lượt kiểm thử |
-| [`docs/lab1-black-box-test-cases.xls`](lab1-black-box-test-cases.xls), [`docs/lab2-unit-test-cases.xls`](lab2-unit-test-cases.xls) | Test case hộp đen (Lab 1) và unit test case (Lab 2) theo mẫu của môn |
+| [Group16 Lab1.xlsx](../Docs_Sua_2612/Th%E1%BB%B1c%20h%C3%A0nh/Group16%20Lab1.xlsx), [Group16 Lab2.xls](../Docs_Sua_2612/Th%E1%BB%B1c%20h%C3%A0nh/Group16%20Lab2.xls) | Test case hộp đen (Lab 1) và unit test case (Lab 2 bản 1.8) theo mẫu của môn |
 | [`docs/mcp-flow.md`](mcp-flow.md) | Kế hoạch MCP server: thao tác, giới hạn, cách kiểm thử và nghiệm thu |
 | [`docs/Kichban_Kiemthu.md`](Kichban_Kiemthu.md) | Kịch bản kiểm thử theo từng ca, kể cả UC18, UC19 |
 | [`uml/README.md`](../uml/README.md), [`docs/diagram-reading-guide.md`](diagram-reading-guide.md) | Biểu đồ hoạt động, tuần tự, trạng thái của từng luồng: căn cứ thiết kế test theo luồng và theo chuyển trạng thái |
@@ -81,7 +81,7 @@ Khi một nhóm cùng lên ý tưởng, mỗi người hỏi một agent AI riê
 
 | Giai đoạn | Đối tượng | Người làm | Tự động |
 | --- | --- | --- | --- |
-| Unit test | Hàm và thành phần giao diện riêng lẻ (Vitest); hàm nghiệp vụ ở máy chủ (pytest) | Lập trình viên | Có |
+| Unit test | Hàm và thành phần giao diện riêng lẻ (Vitest); hàm nghiệp vụ ở máy chủ (pytest); unit case của Lab 2 ở `backend/tests/lab2_unit_cases` và `mcp_server/tests/lab2_unit_cases` | Lập trình viên | Có |
 | Integration test | Từng đường API cùng CSDL và agent giả (pytest + TestClient); kiểm thử theo hợp đồng OpenAPI | Lập trình viên, Tester | Có |
 | System test | Toàn website trên trình duyệt thật, nhiều người dùng cùng lúc (Playwright); phi chức năng (hiệu năng, tải, bảo mật, giao diện) | Tester | Phần lớn có |
 | Acceptance test | "Vòng làm việc mẫu" 10 bước của `flow.md` với hai người, hai agent khác nhau | Cả nhóm, giảng viên | Có kịch bản tự động và một lượt chạy thủ công |
@@ -134,9 +134,10 @@ Function test, User interface test, Data and database integrity test, Business c
 | R4 | Một số quyết định còn mở (ai được chốt ý, giới hạn số lượng; SRS mục 9) | Kết quả mong đợi đổi | Test đọc giới hạn từ cấu hình; ghi rõ phương án đang áp dụng trong TC |
 | R5 | SQLite khi kiểm thử khác Postgres khi triển khai | Lỗi chỉ có trên Postgres (ví dụ kiểu boolean khi thêm cột) | Một lượt chạy bộ test API với Postgres (container hoặc Supabase) trước khi phát hành |
 | R6 | Thiếu thời gian vì kiểm thử song song với phát triển | Bỏ sót loại kiểm thử ưu tiên thấp | Ưu tiên theo mục 2.4; tự động hóa sớm để chạy lại rẻ |
-| R7 | Bộ pytest của MCP server cần backend thật đang chạy và chưa nằm trong CI (TF-20) | Lỗi MCP chỉ lộ khi có người chạy tay | Chạy bộ này trước mỗi lần gộp phần MCP; kiểm thử đầu-cuối UC18, UC19 trong `e2e.yml` là lưới an toàn; thêm một job CI bật backend rồi chạy pytest của MCP |
+| R7 | Bộ pytest của MCP server cần backend thật đang chạy và chưa nằm trong CI; CI mới chạy unit case Lab 2 của MCP (TF-20) | Lỗi MCP chỉ lộ khi có người chạy tay | Chạy bộ này trước mỗi lần gộp phần MCP; kiểm thử đầu-cuối UC18, UC19 trong `e2e.yml` là lưới an toàn; thêm một job CI bật backend rồi chạy pytest của MCP |
 | R8 | Harness thật đổi cách nối MCP giữa các phiên bản | Nghiệm thu với harness thất bại dù máy chủ đúng | Ghi phiên bản harness trong TC; giữ cấu hình mẫu trong README của MCP server và một lượt thử với `curl` |
 | R9 | Unit test giao diện đỏ: 7 test của `MascotNoticeDock.test.tsx` và `Toaster.test.tsx` (commit `32fc459`) không đạt vì tệp ngôn ngữ thiếu các chuỗi `common.mascotNotice*`, `Toaster` chưa xuất `DURATION_MS_BY_TONE` và chưa chuyển lỗi hết giờ sang mascot; `MascotNoticeDock` chưa được gắn vào trang nào | `pnpm check` và CI `web.yml` đỏ, che mất lỗi mới | Nối xong thành phần hoặc tạm bỏ test chưa có mã; không gộp thêm khi bộ đơn vị còn đỏ (mục 3.2) |
+| R10 | Unit test viết sau mã dễ lấy chính hành vi của mã làm kết quả mong đợi | Test xanh trong khi mã làm khác yêu cầu | Lấy kết quả mong đợi từ SRS, Use Cases, Business Rules; dùng mutation testing tìm chỗ kiểm còn lỏng; ca chờ sửa lỗi đánh dấu `xfail` kèm lý do |
 
 ---
 
@@ -326,7 +327,7 @@ Mỗi loại ghi theo bốn ý của mẫu: Mục tiêu, Cách làm, Tiêu chí 
 | Ý | Nội dung |
 | --- | --- |
 | Mục tiêu | Thay đổi mới không làm hỏng phần cũ |
-| Cách làm | Toàn bộ bộ test tự động là bộ hồi quy: chạy ở mỗi pull request bằng GitHub Actions (đơn vị, API, kiểm mã, build) và chạy Playwright ở mỗi lần gộp vào `dev`, `main`. Mỗi lỗi được sửa phải kèm một test tái hiện lỗi đó. Trước mỗi bản phát hành chạy thêm bộ đầy đủ: Playwright trên ba trình duyệt, bộ test API trên Postgres, Schemathesis |
+| Cách làm | Toàn bộ bộ test tự động là bộ hồi quy: GitHub Actions chạy test API, unit case Lab 2 của MCP, kiểm mã và build ở mỗi pull request và mỗi lần đẩy lên `dev`, và chạy Playwright khi mã thay đổi. Unit case Lab 2 còn chạy khi build image, nên ca trượt ngoài các lỗi đã ghi làm bản triển khai dừng. Mỗi lỗi được sửa phải kèm một test tái hiện lỗi đó. Trước mỗi bản phát hành chạy thêm bộ đầy đủ: Playwright trên ba trình duyệt, bộ test API trên Postgres, Schemathesis |
 | Tiêu chí hoàn thành | CI xanh trên commit phát hành; không có test bị tắt mà không có lý do ghi trong issue |
 | Lưu ý đặc biệt | Test chập chờn được đánh dấu và mở issue ngay, không bỏ qua im lặng |
 
@@ -334,7 +335,7 @@ Mỗi loại ghi theo bốn ý của mẫu: Mục tiêu, Cách làm, Tiêu chí 
 
 | Giai đoạn | Tiêu chí bắt đầu | Tiêu chí kết thúc |
 | --- | --- | --- |
-| Unit test | Mã của chức năng đã viết | `pnpm test` và test đơn vị pytest xanh; độ phủ dòng ≥ 70% cho `web_ui/src/features/*/utils` và `backend/app/ws` |
+| Unit test | Mã của chức năng đã viết | `pnpm test` và test đơn vị pytest xanh; unit case Lab 2 không có ca trượt ngoài các lỗi đã ghi trong defect log; độ phủ dòng ≥ 70% cho `web_ui/src/features/*/utils` và `backend/app/ws` |
 | Integration test | Unit test xanh; API có trong OpenAPI | Mọi FR mức M có ít nhất một test API; ma trận quyền đạt; Schemathesis không lỗi 500 |
 | System test | Integration xanh; bản build chạy được bằng Docker Compose | Mục 3.1 đạt tiêu chí; không còn lỗi Critical, Major |
 | Acceptance test | System test đạt | Vòng làm việc mẫu chạy xanh; giảng viên và nhóm xác nhận |
@@ -356,8 +357,8 @@ Số liệu đếm ngày 07/12/2026 trên nhánh `dev`.
 | Đầu-cuối | Playwright 1.65, Chromium | 38 tệp, 157 test trong `web_ui/tests/e2e/`, một thư mục mỗi ca sử dụng từ `uc01-sign-in` đến `uc19-mcp-read`; tự bật backend (`LLM_FAKE`, CSDL `specgate-e2e.db`, `MAIL_OUTBOX_DIR`), MCP server và web; lệnh `pnpm test:e2e` |
 | MCP | pytest, SDK `mcp` làm client | 5 tệp, 69 test trong `mcp_server/tests/`: `test_read_tools.py`, `test_auth.py`, `test_resources_prompts.py`, `test_tool_surface.py` (đúng mười thao tác đọc, không có thao tác ghi khi cờ tắt), `test_traversal.py` (mã sai dạng); cần backend thật (R7) |
 | Kiểm mã | ESLint, luật kiểm mã nguồn riêng, TypeScript, Prettier | Chạy chung bằng `pnpm check` |
-| CI | GitHub Actions | `backend.yml` chạy `pytest -q` kèm độ phủ; `web.yml` chạy `pnpm check` và build; `e2e.yml` chạy Playwright khi đổi `web_ui/`, `backend/` hoặc `mcp_server/`; bộ pytest của MCP chưa có trong CI |
-| Hộp đen và đơn vị theo mẫu môn | Bảng tính | Lab 1: 52 test case hộp đen cho 7 chức năng; Lab 2: 68 unit test case cho 10 hàm lõi (lệnh trong kênh, bảng ý tưởng, highlight, ngữ cảnh agent, MCP), 67 đạt, 1 không đạt (`board.decide` báo "đã đã chốt" khi chốt lại một ý đã chốt) |
+| CI | GitHub Actions | `backend.yml` chạy `pytest -q` kèm độ phủ; `web.yml` chạy `pnpm check` và build; `e2e.yml` chạy Playwright khi đổi `web_ui/`, `backend/` hoặc `mcp_server/`; `deploy.yml` chỉ triển khai từ nhánh `dev` sau khi `backend.yml` đạt; trong pytest của MCP, CI mới chạy unit case Lab 2 |
+| Hộp đen và đơn vị theo mẫu môn | Bảng tính | Lab 1 bản 1.3 (25/12/2026): 143 test case hộp đen cho 8 module, 136 đạt, 7 không đạt. Lab 2 bản 1.8 (26/12/2026): 193 unit test case cho 25 hàm, 185 đạt, 8 không đạt (DFID02 đến DFID08 và TF-18); độ phủ của 25 hàm: câu lệnh 96,4%, nhánh 91,3%; mutation testing phát hiện 74,9% lỗi cài vào |
 
 #### 3.3.2. Công nghệ đề xuất
 
@@ -374,7 +375,8 @@ Số liệu đếm ngày 07/12/2026 trên nhánh `dev`.
 | Ảnh chụp so sánh giao diện | **Playwright `toHaveScreenshot`** | Percy, Chromatic | Miễn phí, không cần dịch vụ ngoài |
 | Bảo mật | **OWASP ZAP** (baseline scan), **pip-audit**, **pnpm audit** | Burp Suite Community | Quét tự động lỗi web phổ biến và thư viện có lỗ hổng |
 | Sinh dữ liệu thử | **Faker** + script nạp dữ liệu; `python -m app.ws.seed` | Mockaroo | Tạo dữ liệu cho volume test và dữ liệu mẫu ba người Lan, Long, Trang |
-| Độ phủ mã | **pytest-cov**, **@vitest/coverage-v8** | Codecov | Số liệu độ phủ cho Test Report |
+| Độ phủ mã | **pytest-cov**, **coverage.py**, **@vitest/coverage-v8** | Codecov | Số liệu độ phủ cho Test Report |
+| Đánh giá độ chặt của unit test | **mutmut** (mutation testing) | cosmic-ray | Cài lỗi vào mã rồi xem ca nào bắt được; dùng cho 25 hàm của Lab 2 |
 | Báo cáo kết quả | **Playwright HTML report**, **Allure Report** | | Báo cáo trực quan cho giảng viên: từng TC, ảnh, video khi lỗi |
 | Quản lý TC và lỗi | **GitHub Issues + GitHub Projects**; TC trong bảng tính | Jira, Qase, TestRail | Gần mã nguồn; liên kết lỗi với pull request sửa lỗi |
 | Chạy tự động | **GitHub Actions** (đang có) | | Chạy mọi bộ test khi mở pull request và khi gộp |
@@ -502,6 +504,16 @@ export default function () {
 
 ```bash
 cd backend && pytest -q -m "not slow" --cov=app/ws
+
+# Unit case của Lab 2 (chạy tiếp lệnh tương tự trong mcp_server)
+cd backend && pytest tests/lab2_unit_cases
+
+# Unit test của một hàm trên máy chủ triển khai
+./deploy/unit-test.sh send
+
+# Độ phủ và mutation testing của Lab 2
+backend/.venv/bin/python backend/tests/verification/run_coverage.py
+backend/.venv/bin/python backend/tests/verification/run_mutation.py
 ```
 
 ```bash
@@ -528,9 +540,10 @@ docker run --rm -t ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t https://sta
 
 | Khi nào | Chạy gì |
 | --- | --- |
-| Mỗi pull request | `pnpm check`, `pnpm build`, pytest (không chậm), Playwright trên Chromium (đang chạy bằng `e2e.yml`), Schemathesis (cần thêm) |
+| Mỗi pull request và lần đẩy lên `dev` | `pnpm check`, `pnpm build`, pytest, unit case Lab 2 của MCP, Playwright trên Chromium (đang chạy bằng `e2e.yml`), Schemathesis (cần thêm) |
+| Mỗi lần build image để triển khai | Unit case Lab 2 trong stage `unit-test` của Dockerfile; có ca trượt ngoài ca `xfail` thì build dừng |
 | Mỗi lần gộp vào `dev` | Thêm Playwright trên Firefox, WebKit; ảnh chụp so sánh; axe |
-| Trước phát hành (`main`) | Thêm pytest trên Postgres; vòng làm việc mẫu 3 lần; Lighthouse CI; ZAP baseline trên staging |
+| Trước phát hành (nhánh `dev`) | Thêm pytest trên Postgres; vòng làm việc mẫu 3 lần; Lighthouse CI; ZAP baseline trên staging |
 | Hằng tuần trong đợt | k6 tải và quá tải; volume test |
 
 ### 3.4. Công cụ kiểm thử
@@ -544,7 +557,7 @@ Theo nhóm công cụ của mẫu:
 | Kiểm thử hiệu năng | k6, Lighthouse CI, Playwright đo thời gian giữa hai trình duyệt |
 | Sinh dữ liệu tự động | Faker, `python -m app.ws.seed`, Hypothesis, Schemathesis |
 | Kiểm thử đồ họa, giao diện | Playwright `toHaveScreenshot`, @axe-core/playwright, DevTools của trình duyệt (thay Eye Dropper, VRuler để đo màu và khoảng cách) |
-| Kiểm thử đơn vị | Vitest, Testing Library, pytest |
+| Kiểm thử đơn vị | Vitest, Testing Library, pytest, coverage.py, mutmut |
 | Kiểm thử chức năng | Playwright Test (Selenium WebDriver là phương án thay thế) |
 | Bảo mật | OWASP ZAP, pip-audit, pnpm audit |
 | Báo cáo | Playwright HTML report, Allure, pytest-cov, coverage của Vitest |
@@ -627,6 +640,7 @@ Ngày là đề xuất, nhóm chỉnh theo lịch nộp đồ án.
 | Test evaluation | Tổng hợp số liệu, độ phủ, lỗi; viết Test Cases và Test Report; tổng duyệt nghiệm thu | 8 | 30/11/2026 | 02/12/2026 |
 | Kiểm thử tuần 2 (đã làm) | Dựng Playwright và kịch bản cho UC01 – UC19, đưa vào CI; test OAuth và quyền của token; kiểm MCP, sửa TF-14 – TF-17, TF-23; ghi [DEFECT_LIST.md](DEFECT_LIST.md) | | 02/12/2026 | 06/12/2026 |
 | Hoàn tất | Sửa 7 unit test đỏ (R9) và các lỗi còn mở (TF-18 và các lỗi khác ở DEFECT_LIST); đưa pytest của MCP vào CI; cập nhật Lab 1, Lab 2 và Test Report theo kết quả chạy lại | | 07/12/2026 | Theo lịch nộp |
+| Cập nhật unit test Lab 2 | Chọn lại ca theo luồng chính, lấy kết quả mong đợi từ tài liệu yêu cầu, đo độ phủ và mutation testing, cho unit test chạy khi build image và trên máy chủ (`./deploy/unit-test.sh <hàm>`) | | 26/12/2026 | 26/12/2026 |
 
 ---
 
@@ -634,8 +648,8 @@ Ngày là đề xuất, nhóm chỉnh theo lịch nộp đồ án.
 
 | Sản phẩm | Nội dung | Ngày bàn giao | Người lập | Người nhận |
 | --- | --- | --- | --- | --- |
-| Test Plan | Tài liệu này | 20/11/2026 | Test Leader | Nhóm, giảng viên |
-| Test Cases | Bảng TC (mã `TC-UCxx-‹mã luồng›-nn`, tiền điều kiện, các bước, dữ liệu, kết quả mong đợi, mức ưu tiên, tự động hay thủ công); mã nguồn kịch bản tự động trong `web_ui/tests/e2e/`, `backend/tests/`, `mcp_server/tests/`; bảng Lab 1 (hộp đen) và Lab 2 (đơn vị) theo mẫu môn | 30/11/2026, cập nhật 07/12/2026 | Tester | Test Leader |
+| Test Plan | Tài liệu này | 20/11/2026, cập nhật 26/12/2026 | Test Leader | Nhóm, giảng viên |
+| Test Cases | Bảng TC (mã `TC-UCxx-‹mã luồng›-nn`, tiền điều kiện, các bước, dữ liệu, kết quả mong đợi, mức ưu tiên, tự động hay thủ công); mã nguồn kịch bản tự động trong `web_ui/tests/e2e/`, `backend/tests/`, `mcp_server/tests/`; bảng Lab 1 (hộp đen) và Lab 2 (đơn vị) theo mẫu môn | 30/11/2026, cập nhật 07/12/2026; Lab 2 bản 1.8 ngày 26/12/2026 | Tester | Test Leader |
 | Test Data | Script nạp dữ liệu, tệp lỗi cho ngoại lệ | 25/11/2026 | Tester | Test Leader |
 | Báo cáo lỗi | [DEFECT_LIST.md](DEFECT_LIST.md) theo mức độ và trạng thái, kèm commit sửa | Liên tục trong đợt | Tester | Test Leader, lập trình viên |
 | Test Report | Số TC đã chạy, đạt, lỗi theo ca sử dụng; độ phủ yêu cầu (mục 7.2); độ phủ mã; số lỗi theo mức độ và trạng thái; kết quả hiệu năng, tải; báo cáo Playwright HTML hoặc Allure; kết luận đạt hay chưa đạt | 30/11/2026 | Test Leader | Giảng viên |

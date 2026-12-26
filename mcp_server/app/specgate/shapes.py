@@ -9,7 +9,7 @@ def clip(value: str, limit: int) -> tuple[str, bool]:
     """Cut a long text at the limit and say so, so the model knows it is reading an excerpt."""
     if len(value) <= limit:
         return value, False
-    return value[:limit].rstrip() + "…", True
+    return value[: limit - 1].rstrip() + "…", True
 
 
 def fit(payload: Any) -> str:

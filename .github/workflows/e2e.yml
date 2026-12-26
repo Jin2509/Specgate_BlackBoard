@@ -2,7 +2,7 @@ name: e2e
 
 on:
   push:
-    branches: [main, dev]
+    branches: [dev]
     paths: ["web_ui/**", "backend/**", "mcp_server/**", ".github/workflows/e2e.yml"]
   pull_request:
     paths: ["web_ui/**", "backend/**", "mcp_server/**", ".github/workflows/e2e.yml"]

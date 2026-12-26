@@ -125,11 +125,25 @@ Giữ TF-29 mở cho tình huống ngắt sớm. Lần kiểm tay ngày 05/12 ch
 
 Các thử nghiệm bổ sung dùng dữ liệu riêng. Kết quả TF-24 được ghi riêng vì các bài UC18 hiện có kiểm tra chức năng nhưng chưa kiểm tra lỗi React lúc tải trang. [Trang token](../web_ui/src/app/w/%5BworkspaceId%5D/chat/tokens/page.tsx) định dạng thời gian ở máy chủ. [Hướng dẫn cấu hình MCP](../web_ui/src/features/personal/components/McpSetupGuide.tsx) chọn loại shell theo môi trường. Cần đối chiếu văn bản hiển thị ban đầu ở hai phía trước khi kết luận nguyên nhân.
 
+## Lỗi từ unit test ngày 26/12/2026
+
+Bảy lỗi dưới đây do unit test của Lab 2 tìm ra, với kỳ vọng lấy từ SRS, Use Cases và Business Rules trong `Docs_Sua_2612`. Chúng mang mã DFID của kiểm thử đơn vị và đã ghi vào Unit Test Defect Log của Lab 4. Bảng tổng hợp ở đầu tài liệu chỉ đếm mã TF. Ca `ReadChannel` UTCID09 trượt vì TF-18 đã ghi ở trên.
+
+| Mã | Mức | Hàm (ca) | Mô tả | Căn cứ | Trạng thái |
+| --- | --- | --- | --- | --- | --- |
+| DFID02 | Trung bình | `send` (UTCID10) | Xóa trống nội dung một highlight trong hộp thoại gửi thì hệ thống vẫn gửi bản đã lưu. | UC07.SEND.E2 | Mở |
+| DFID03 | Thấp | `update_join_request` (UTCID08) | Tên tạm của người mới trùng tên dài hơn 40 ký tự. | BR-31 | Mở |
+| DFID04 | Trung bình | `build_brief` (UTCID05) | Tiến độ của ý không tính việc con của việc làm ý đó. | BR-52 | Mở |
+| DFID05 | Thấp | `_create_by_code` (UTCID03) | Mã sai định dạng không được gợi ý xin mã mới. | UC10.CODE.E1 | Mở |
+| DFID06 | Thấp | `passage_status` (UTCID10) | Đoạn bắt đầu sau từ viết tắt như "TP." không ghi "trích một phần". | BR-11 | Mở |
+| DFID07 | Cao | `create_email_session` (UTCID08) | Tham số `next` dạng `/\evil.example` qua được kiểm tra, trình duyệt chuyển sang website khác. | FR-01 | Mở |
+| DFID08 | Thấp | `create_token` (UTCID06) | Tên chỉ gồm khoảng trắng tạo ra token tên trống. | UC18.CREATE.E1 | Mở |
+
 ## Đối chiếu các lần kiểm thử
 
 ### Kịch bản và báo cáo Lab 4
 
-- SYS-02 trong Lab 4 ứng với TF-26, SYS-03 ứng với TF-27 và SYS-04 ứng với TF-28. Mỗi cặp chỉ tính một lần. Lab 4 ghi 34 lỗi vào hai tệp defect log. Unit Test Defect Log gồm DFID01, TF-06 và TF-23 vì mỗi lỗi nằm gọn trong một hàm và gọi thẳng hàm là thấy. System Test Defect Log gồm 31 mã TF còn lại. TF-07 và TF-21 ở lại tệp hệ thống vì TF-07 tìm ra khi rà mã, còn TF-21 phụ thuộc bảng mã của môi trường.
+- SYS-02 trong Lab 4 ứng với TF-26, SYS-03 ứng với TF-27 và SYS-04 ứng với TF-28. Mỗi cặp chỉ tính một lần. Lab 4 ghi 41 lỗi vào hai tệp defect log. Unit Test Defect Log gồm DFID01 đến DFID08, TF-06 và TF-23 vì mỗi lỗi nằm gọn trong một hàm và gọi thẳng hàm là thấy. System Test Defect Log gồm 31 mã TF còn lại. TF-07 và TF-21 ở lại tệp hệ thống vì TF-07 tìm ra khi rà mã, còn TF-21 phụ thuộc bảng mã của môi trường.
 - SYS-01 lưu kết quả TC-UC02-04 ngày 11/12 theo tiêu chí cũ. Theo [luồng 2](flow.md), mở đúng workspace dùng gần nhất ở kênh #chung vẫn đạt. Bài 23 đạt theo tiêu chí hiện hành. Khi kiểm tay lại, đối chiếu mã workspace và trạng thái nhóm đang chờ duyệt.
 - TC-UC16-14 còn thiếu xác nhận tin hệ thống ở bước 3 và 5. Đây là phần kiểm tay chưa hoàn tất. DFID01 của bảng kiểm thử đơn vị nằm trong Unit Test Defect Log của Lab 4.
 - TF-31 liên quan đến các bước trong [kịch bản kiểm tay](Kichban_Kiemthu.md) sau khi [luồng 11](flow.md#11-bảng-ý-tưởng) chuyển sang ba cột. Ý mới vào thẳng Đang bàn. Cần cập nhật bước 11 của TC-UC12-04, bước 6 của TC-UC14-01, thao tác chuyển cột của TC-UC14-02 và điều kiện đầu của TC-UC14-09. Giữ kết quả cũ theo ngày đã thử.

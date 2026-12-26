@@ -21,7 +21,12 @@ test(
 
     await page.getByLabel(t.personal.questionLabel).fill("Which benchmark should we use?");
     await page.getByRole("button", { name: t.personal.sendQuestion }).click();
-    await expect(page.locator('[data-role="assistant"]').getByText(selectedModel, { exact: true })).toBeVisible();
+    // The router keeps the new-conversation page hidden in the DOM, so only the visible answer counts.
+    const answerModel = page
+      .locator('[data-role="assistant"]')
+      .getByText(selectedModel, { exact: true })
+      .filter({ visible: true });
+    await expect(answerModel).toBeVisible();
   },
 );
 

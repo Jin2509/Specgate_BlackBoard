@@ -6,4 +6,3 @@ smoke*
 .pytest_cache/
 **/__pycache__/
 .git/
-tests/

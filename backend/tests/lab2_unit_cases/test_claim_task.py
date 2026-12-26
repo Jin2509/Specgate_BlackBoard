@@ -1,4 +1,4 @@
-# Runs the Lab 2 unit cases of ClaimTask by calling tasks.claim_task directly.
+# Runs the Lab 2 unit cases of claim_task by calling it directly.
 import pytest
 from sqlalchemy.orm import Session
 
@@ -24,7 +24,7 @@ def claim(session: Session, team: Team, task: m.Task) -> m.Task:
 
 
 class TestClaimTask:
-    def test_utcid01_starts_task_and_writes_notice(self, session, team, task):
+    def test_claim_task_utcid01_starts_task_and_writes_notice(self, session, team, task):
         claimed = claim(session, team, task)
 
         actor = sv.membership_of(session, team.workspace.id, team.long.id)
@@ -32,25 +32,25 @@ class TestClaimTask:
         assert tasks.assigned_text(session, team.workspace, claimed, actor) == (
             "Long đã nhận việc 1: Dựng khung báo cáo.")
 
-    def test_utcid02_refuses_task_somebody_holds(self, session, team, task):
+    def test_claim_task_utcid02_refuses_task_somebody_holds(self, session, team, task):
         task.assignee_id = team.lan.id
 
         with expect_api_error(409, "TASK_TAKEN", "Việc 1 đã có người phụ trách."):
             claim(session, team, task)
 
-    def test_utcid03_refuses_finished_task(self, session, team, task):
+    def test_claim_task_utcid03_refuses_finished_task(self, session, team, task):
         task.status = "done"
 
         with expect_api_error(409, "TASK_DONE", "Việc 1 đã xong."):
             claim(session, team, task)
 
-    def test_utcid04_refuses_locked_board(self, session, team, task):
+    def test_claim_task_utcid04_refuses_locked_board(self, session, team, task):
         team.workspace.tasks_locked = True
 
         with expect_api_error(409, "TASKS_LOCKED", "Bảng phân công đang khóa. Chờ chủ workspace mở khóa."):
             claim(session, team, task)
 
-    def test_utcid05_refuses_locked_task(self, session, team, task):
+    def test_claim_task_utcid05_refuses_locked_task(self, session, team, task):
         task.locked = True
 
         with expect_api_error(409, "TASK_LOCKED", "Việc 1 đang khóa. Chờ chủ workspace mở khóa."):

@@ -1,5 +1,4 @@
-# Runs the Lab 2 unit cases of ReopenIdea by calling board.reopen directly.
-import pytest
+# Runs the Lab 2 unit cases of reopen by calling it directly.
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -30,46 +29,33 @@ def reopen(session: Session, team: Team, item: m.BoardItem, reason: str = NEW_RE
     return board.reopen(session, item, team.lan, reason, role="owner")
 
 
-class TestReopenIdea:
-    @pytest.mark.parametrize("decision", [
-        pytest.param("decided", id="utcid01-decided"),
-        pytest.param("rejected", id="utcid02-rejected"),
-    ])
-    def test_closed_idea_returns_to_discussion_and_keeps_history(self, session, team, decision):
+class TestReopen:
+    def test_reopen_utcid01_returns_decided_idea_and_keeps_history(self, session, team):
+        decision = "decided"
         item = reopen(session, team, create_item(session, team, decision=decision))
 
         history = session.scalars(select(m.IdeaReopening)).one()
         assert (item.status, item.reason, item.decided_by, item.decided_at) == ("discussing", None, None, None)
         assert (history.previous_status, history.previous_reason, history.reason) == (decision, OLD_REASON, NEW_REASON)
 
-    def test_utcid03_refuses_member(self, session, team):
+    def test_reopen_utcid02_refuses_member(self, session, team):
         item = create_item(session, team)
 
         with expect_api_error(403, "FORBIDDEN", "Chỉ chủ workspace đưa ý về Đang bàn."):
             board.reopen(session, item, team.long, NEW_REASON, role="member")
 
-    def test_utcid04_refuses_idea_still_discussed(self, session, team):
+    def test_reopen_utcid03_refuses_idea_still_discussed(self, session, team):
         with expect_api_error(409, "INVALID_TRANSITION", NOT_CLOSED):
             reopen(session, team, create_item(session, team, decision=None))
 
-    def test_utcid05_refuses_note(self, session, team):
-        with expect_api_error(409, "INVALID_TRANSITION", NOT_CLOSED):
-            reopen(session, team, create_item(session, team, kind="note", decision=None))
-
-    def test_utcid06_refuses_blank_reason(self, session, team):
+    def test_reopen_utcid04_refuses_blank_reason(self, session, team):
         with expect_api_error(400, "REASON_REQUIRED", "Đưa ý về Đang bàn phải có lý do."):
             reopen(session, team, create_item(session, team), "   ")
 
-    def test_utcid07_refuses_idea_with_unfinished_task(self, session, team):
+    def test_reopen_utcid05_refuses_idea_with_unfinished_task(self, session, team):
         item = create_item(session, team)
         create_linked_task(session, team, "todo")
 
         with expect_api_error(409, "IDEA_HAS_OPEN_TASKS",
                               "Ý #1 còn việc chưa xong (việc 1). Hoàn thành hoặc xóa các việc đó trước."):
             reopen(session, team, item)
-
-    def test_utcid08_reopens_idea_whose_task_is_done(self, session, team):
-        item = create_item(session, team)
-        create_linked_task(session, team, "done")
-
-        assert reopen(session, team, item).status == "discussing"

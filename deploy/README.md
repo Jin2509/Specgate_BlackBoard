@@ -19,7 +19,8 @@ Backend, web và mcp không mở cổng ra ngoài, chỉ nói chuyện trong m�
 | `Caddyfile` | HTTPS tự động, basic auth, chia `/mcp`, `/api/*` và phần còn lại |
 | `env.prod.example` | Mẫu `deploy/.env.prod` (tên miền, mật khẩu, giới hạn RAM/CPU) |
 | `update.sh` | `git pull` repo này, build lại, khởi động lại |
-| `../.github/workflows/deploy.yml` | Tự chạy `update.sh` qua SSH khi push lên `main` (khi đã cấu hình) |
+| `unit-test.sh` | Chạy unit case của một hàm trên mã đang có ở server |
+| `../.github/workflows/deploy.yml` | Chạy unit test, rồi chạy `update.sh` qua SSH khi push lên `dev` (khi đã cấu hình) |
 
 ## Chuẩn bị
 
@@ -111,6 +112,29 @@ Chạy lại `./deploy/update.sh`, rồi kiểm tra từng bước:
 | Ô email không hiện | Thiếu `SMTP_HOST` hoặc `SMTP_FROM_ADDRESS` |
 | Báo "Không gửi được email" | Sai app password, hoặc nhà mạng chặn port 587; xem log backend (log không chứa mã) |
 
+## Unit test chạy trong mỗi lần deploy
+
+Image `backend` và `mcp` có một bước `unit-test` trong Dockerfile: unit case Lab 2 chạy bằng đúng Python và thư viện mà server sẽ dùng. Test trượt thì `docker compose ... up -d --build` dừng ở bước build, container đang chạy được giữ nguyên. Bước này có cả khi chạy tay `./deploy/update.sh` lẫn khi GitHub Actions deploy. Muốn thử trước trên máy (cần Docker đang chạy), ở thư mục gốc:
+
+```bash
+docker compose build backend mcp
+```
+
+## Chạy unit test của một hàm trên server
+
+Dùng khi cần chạy test của đúng một hàm trên bản deploy, ví dụ hàm do giảng viên chỉ định. Tên hàm là tên sheet trong Lab 2, số phía sau là mã UTCID (không bắt buộc):
+
+```bash
+ssh <user>@<server>
+cd /opt/specgate/spec_gate
+./deploy/unit-test.sh decide
+./deploy/unit-test.sh run 3
+```
+
+Gõ `./deploy/unit-test.sh` không kèm tên để xem danh sách hàm. Script dựng bước `test-runner` của Dockerfile rồi chạy pytest trong một container tạm: không gắn volume dữ liệu, không có mạng, chạy xong tự xoá, nên không đụng tới web đang phục vụ. Dòng `code:` cho biết commit đang được test.
+
+Ca đang chờ sửa lỗi được đánh dấu `xfail` trong mã test nên build image và CI vẫn qua. Script này chạy với `--runxfail`, vì vậy các ca đó hiện `FAILED` đúng như cột Passed/Failed của Lab 2.
+
 ## Tự deploy khi push (GitHub Actions)
 
 `deploy.yml` chỉ chạy khi repo có biến `DEPLOY_HOST`, nên chưa cấu hình thì không đỏ. Vào **Settings → Environments → production** của repo:
@@ -118,7 +142,9 @@ Chạy lại `./deploy/update.sh`, rồi kiểm tra từng bước:
 - Variables: `DEPLOY_HOST` (IP hoặc tên miền VPS), `DEPLOY_USER` (user SSH), `DEPLOY_DIR` (mặc định `/opt/specgate/spec_gate`).
 - Secret: `DEPLOY_SSH_KEY` là khoá riêng của một cặp khoá chỉ dùng để deploy; khoá công khai thêm vào `~/.ssh/authorized_keys` của user đó trên VPS. User này cần chạy được `docker`.
 
-Từ đó mỗi lần push lên `main` có thay đổi ở `web_ui/`, `backend/`, `deploy/` hoặc `compose.yaml`, workflow SSH vào VPS và chạy `./deploy/update.sh`. Chạy tay ở tab Actions → deploy → Run workflow.
+Từ đó mỗi lần push lên `dev` có thay đổi ở `web_ui/`, `backend/`, `mcp_server/`, `deploy/` hoặc `compose.yaml`, workflow chạy test trước (`backend.yml`: toàn bộ pytest của backend và unit case Lab 2 của MCP). Test đạt thì mới SSH vào VPS, chuyển mã trên server sang nhánh `dev` và chạy `./deploy/update.sh`; test trượt thì bản đang chạy được giữ nguyên. Chạy tay ở tab Actions → deploy → Run workflow.
+
+Nếu environment `production` có giới hạn **Deployment branches**, hãy cho phép nhánh `dev`. Trước lần deploy đầu từ một bản cũ, sao lưu SQLite theo lệnh ở mục Vận hành.
 
 ## Vận hành
 
