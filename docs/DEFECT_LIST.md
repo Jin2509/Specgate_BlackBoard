@@ -23,11 +23,11 @@ pnpm test:e2e --grep "@TC-UC04-04|@TC-UC04-15|@TC-UC14-05|@TC-UC19-10"
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Nghiêm trọng | 0 | 0 | 0 | 3 | 0 | 3 |
 | Cao | 1 | 0 | 0 | 2 | 0 | 3 |
-| Trung bình | 8 | 0 | 0 | 4 | 0 | 12 |
+| Trung bình | 9 | 0 | 0 | 4 | 0 | 13 |
 | Thấp | 11 | 0 | 0 | 1 | 3 | 15 |
-| Tổng | 20 | 0 | 0 | 10 | 3 | 33 |
+| Tổng | 21 | 0 | 0 | 10 | 3 | 34 |
 
-Có 20 mã đang mở. Bộ 193 bài phát hiện TF-04, TF-05, TF-18 và TF-26. Hai bài Playwright thêm ngày 21/12/2026 cho ca Lab 1 Summary-2 và Summary-9 ghi nhận TF-32 và TF-33. Các phép thử bổ sung ngoài bộ này ghi nhận TF-28 và TF-29. Mỗi mã TF được tính một lần. Bảng bao gồm lỗi sản phẩm, công cụ, cấu hình và tài liệu. Một mã có thể liên quan đến nhiều bài kiểm thử. Một bài cũng có thể kiểm tra nhiều lỗi, như TC-UC19-13 kiểm tra TF-15 và TF-16.
+Có 21 mã đang mở. Bộ 193 bài phát hiện TF-04, TF-05, TF-18 và TF-26. Hai bài Playwright thêm ngày 21/12/2026 cho ca Lab 1 Summary-2 và Summary-9 ghi nhận TF-32 và TF-33. Ca Lab 1 IdeaBoard-17 chạy ngày 25/12/2026 ghi nhận TF-34. Các phép thử bổ sung ngoài bộ này ghi nhận TF-28 và TF-29. Mỗi mã TF được tính một lần. Bảng bao gồm lỗi sản phẩm, công cụ, cấu hình và tài liệu. Một mã có thể liên quan đến nhiều bài kiểm thử. Một bài cũng có thể kiểm tra nhiều lỗi, như TC-UC19-13 kiểm tra TF-15 và TF-16.
 
 - **Mở** gồm các lỗi còn tái hiện hoặc còn thấy nguyên nhân trong mã nguồn, cấu hình hay tài liệu hiện tại.
 - **Cần kiểm lại** dành cho các ghi nhận chưa đủ bằng chứng kết luận trên phiên bản hiện tại. Các mã này vẫn cần theo dõi.
@@ -83,6 +83,7 @@ Giữ người phụ trách TF-01 đến TF-25 theo bảng trước. Theo phần
 | TF-31 | Thấp | Kịch bản | Một số bước kiểm tay còn yêu cầu cột Đề xuất hoặc chuyển ý sang Đang bàn dù bảng đã chuyển sang ba cột. | TC-UC12-04, TC-UC14-01, TC-UC14-02, TC-UC14-09 | Tân | Mở | Đối chiếu luồng 11 và 4 ca đã chạy |
 | TF-32 | Thấp | Bản tổng hợp | Workspace chưa có ý nào vẫn hiện bản tổng hợp rỗng với các mục bằng 0. Chủ và thành viên đều không thấy câu “Chưa có bản tổng hợp cho {tên}” cùng lời nhắc theo vai. | Lab 1 Summary-2 | Khang | Mở | [`brief-empty-state.spec.ts`](../web_ui/tests/e2e/lab1-ui-flows/uc15-summary-and-brief/brief-empty-state.spec.ts), Chromium cục bộ 21/12 |
 | TF-33 | Trung bình | Bảng ý tưởng | Chủ gõ `/summarize` thì kênh có bản tóm tắt của agent, nhãn “tóm tắt kênh, chưa ai lọc”. Mục “Tóm tắt kênh” trên Bảng ý tưởng chỉ có dòng hướng dẫn, không hiện bản vừa tạo. | Lab 1 Summary-9 | Khang | Mở | [`channel-summary.spec.ts`](../web_ui/tests/e2e/lab1-ui-flows/uc15-summary-and-brief/channel-summary.spec.ts), `BoardFooter.tsx` chỉ in câu hướng dẫn cố định |
+| TF-34 | Trung bình | Bảng ý tưởng | Chủ bấm nút Chốt trên Bảng ý tưởng thì ý sang cột Đã chốt nhưng kênh `#chung` không có tin hệ thống. Chốt bằng lệnh `/decide` thì có. FR-91 yêu cầu kênh có tin về quyết định. | Lab 1 IdeaBoard-17 | Khang | Mở | `update_decision` trong `routers/workspaces.py` không gửi tin vào kênh |
 
 ## Kiểm tra bổ sung TF-26 đến TF-31 ngày 20/12/2026
 
